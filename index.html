@@ -155,7 +155,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var resultsBox = document.getElementById('search-results');
     var articles = [];
 
-    fetch('https://codeshy-1119.github.io/search.json')
+    fetch('https://codeshy-1119.github.io/search.json', { cache: 'no-cache' })
         .then(response => response.json())
         .then(data => {
             articles = data;
@@ -174,7 +174,12 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         var matches = articles.filter(function(item) {
-            var searchable = [item.title, item.summary, item.tags].filter(Boolean).join(' ').toLowerCase();
+            var searchable = [
+                item.title,
+                item.summary,
+                (item.tags || []).join(' '),
+                item.keywords
+            ].filter(Boolean).join(' ').toLowerCase();
             return searchable.includes(query);
         }).slice(0, 10);
         if (matches.length > 0) {
