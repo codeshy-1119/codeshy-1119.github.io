@@ -28,5 +28,11 @@
     "url": "/sign-language-glasses/",
     "summary": "一副佩戴在聋哑人身上的AI手语翻译眼镜，从第一人称视角实时识别手语并语音播报。文章介绍基于 MediaPipe 手部关键点的新方案：从 CNN 整图识别升级为 21 关键点 + 轻量 MLP，测试集准确率 85%，涵盖数据采集、关键点特征设计、模型训练、实时识别与语音播报的完整实现。",
     "image": "/posts/sign-language-glasses/封面.png"
+  },
+  {
+    "title": "企业网综合实验：MSTP + VRRP、多区域 OSPF、跨 AS BGP 与 GRE over IPsec 主备隧道",
+    "url": "/enterprise-vpn-bgp-lab/",
+    "summary": "基于 Eve-NG 5.1 与锐捷 RGOS 的企业网综合实验，从二层高可用、多区域 OSPF、跨 AS 的 BGP 到 GRE over IPsec 主备隧道，附每台设备的完整命令、配置顺序与验证记录。",
+    "image": "/posts/enterprise-vpn-bgp-lab/封面.png"
   }
 ]

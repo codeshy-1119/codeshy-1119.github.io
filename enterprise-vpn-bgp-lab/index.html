@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="chinese (simplified)">
+<head>
+    <title>才华恒毅的blog</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://codeshy-1119.github.io/theme/css/style.min.css" />
+    <link rel="stylesheet" href="https://codeshy-1119.github.io/theme/css/dark-theme.min.css" />
+    <link rel="stylesheet" href="https://codeshy-1119.github.io/custom.css" />
+</head>
+
+<body>
+
+    <!-- ===== 全局随机动态图片背景 ===== -->
+    <div id="global-hero">
+        <img src="https://codeshy-1119.github.io/images/blog.webp" alt="" decoding="async" id="bg-video">
+    </div>
+
+    <!-- ===== 顶部导航栏（固定） ===== -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="https://codeshy-1119.github.io/" class="nav-brand">才华恒毅的blog</a>
+            </div>
+            <div class="nav-right">
+                <a href="https://codeshy-1119.github.io/" class="nav-link">首页</a>
+                <a href="https://codeshy-1119.github.io/archives.html" class="nav-link">归档</a>
+                <a href="https://codeshy-1119.github.io/categories.html" class="nav-link">分类</a>
+                <a href="https://codeshy-1119.github.io/tags.html" class="nav-link">标签</a>
+                <a href="https://codeshy-1119.github.io/author/cai-hua-heng-yi.html" class="nav-link">关于</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== 页面内容（子模板填充） ===== -->
+
+<!-- ===== 目录切换按钮（固定在左侧） ===== -->
+<button id="toc-toggle">📑 目录</button>
+
+<!-- ===== 目录面板（左侧滑出） ===== -->
+<div id="toc-panel">
+    <div id="toc-header">
+        <span>📖 文章目录</span>
+        <button id="toc-close">✕</button>
+    </div>
+    <nav id="toc-content"></nav>
+</div>
+
+<!-- ===== 文章内容（浮在背景上的卡片） ===== -->
+<div id="article-content">
+    <article>
+        <header>
+            <h1 class="article-title">企业网综合实验：MSTP + VRRP、多区域 OSPF、跨 AS BGP 与 GRE over IPsec 主备隧道</h1>
+            <p class="article-meta">
+                周六 28 十一月 2026
+                    · <a href="https://codeshy-1119.github.io/category/wang-luo-ji-zhu.html">网络技术</a>
+                    · Tagged with
+                        <a href="https://codeshy-1119.github.io/tag/wang-luo.html">网络</a>,                        <a href="https://codeshy-1119.github.io/tag/rui-jie.html">锐捷</a>,                        <a href="https://codeshy-1119.github.io/tag/shi-yan.html">实验</a>,                        <a href="https://codeshy-1119.github.io/tag/mstp.html">MSTP</a>,                        <a href="https://codeshy-1119.github.io/tag/vrrp.html">VRRP</a>,                        <a href="https://codeshy-1119.github.io/tag/ospf.html">OSPF</a>,                        <a href="https://codeshy-1119.github.io/tag/bgp.html">BGP</a>,                        <a href="https://codeshy-1119.github.io/tag/vpn.html">VPN</a>,                        <a href="https://codeshy-1119.github.io/tag/ipsec.html">IPsec</a>,                        <a href="https://codeshy-1119.github.io/tag/gre.html">GRE</a>,                        <a href="https://codeshy-1119.github.io/tag/eve-ng.html">Eve-NG</a>            </p>
+        </header>
+        <div class="article-body">
+            <h1>企业网综合实验：从二层高可用到跨 AS 的 VPN 主备</h1>
+<p><strong>实验平台：</strong> Eve-NG 5.1<br>
+<strong>设备厂商：</strong> 锐捷 RGOS（RSR 系列路由器 + 三层/二层交换机）<br>
+<strong>涉及技术：</strong> VLAN 与 Trunk、LACP、MSTP、VRRP、OSPF 多区域、BGP（eBGP + IBGP 全互联）、GRE over IPsec、NAT、静态路由主备与双向重分布</p>
+<hr>
+<h2>目录</h2>
+<ol>
+<li><a href="#实验环境与拓扑">实验环境与拓扑</a></li>
+<li><a href="#需求拆解">需求拆解</a></li>
+<li><a href="#地址规划">地址规划</a></li>
+<li><a href="#配置顺序最关键的一节">配置顺序（最关键的一节）</a></li>
+<li><a href="#阶段一二层与网关高可用">阶段一：二层与网关高可用</a></li>
+<li><a href="#阶段二总公司-ospf-10">阶段二：总公司 OSPF 10</a></li>
+<li><a href="#阶段三gre-over-ipsec-隧道与-nat">阶段三：GRE over IPsec 隧道与 NAT</a></li>
+<li><a href="#阶段四承载网-bgp-与分公司接入">阶段四：承载网 BGP 与分公司接入</a></li>
+<li><a href="#阶段五vpn-主备路径">阶段五：VPN 主备路径</a></li>
+<li><a href="#终端与-pc-配置">终端与 PC 配置</a></li>
+<li><a href="#验证记录">验证记录</a></li>
+<li><a href="#踩坑汇总与版本差异">踩坑汇总与版本差异</a></li>
+<li><a href="#小结">小结</a></li>
+</ol>
+<hr>
+<h2>实验环境与拓扑</h2>
+<p>整个实验模拟一家企业由<strong>总公司、承载网（运营商）、分公司、网点</strong>四部分构成的广域网络：总公司内部要求网关高可用，分公司与网点通过不同 AS 接入运营商的承载网，网点另有 VPN 隧道直连总公司作为主用路径。</p>
+<p><img alt="企业网综合实验拓扑" src="/posts/enterprise-vpn-bgp-lab/topology.png"></p>
+<!-- 拓扑图占位说明（渲染时不可见）：
+     用 Eve-NG 5.1 截图后，保存为 topology.png 放到本目录
+     content/posts/enterprise-vpn-bgp-lab/topology.png，图片会自动显示。
+     建议截图时展开所有设备名与接口标注，方便读者对照下文的地址表。 -->
+
+<h3>设备清单</h3>
+<table>
+<thead>
+<tr>
+<th>设备</th>
+<th>角色</th>
+<th>关键配置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Internet</td>
+<td>模拟公网，两台公网路由器之间的中转</td>
+<td><code>100.1.1.254/24</code>、<code>200.1.1.254/24</code></td>
+</tr>
+<tr>
+<td>R11</td>
+<td>总公司边界路由器，AS 65410</td>
+<td>OSPF 10、eBGP、OSPF↔BGP 双向重分布</td>
+</tr>
+<tr>
+<td>R12</td>
+<td>总公司 Internet 出口，VPN 一端</td>
+<td>OSPF 10、NAT、GRE over IPsec、隧道静态路由</td>
+</tr>
+<tr>
+<td>SW11</td>
+<td>总公司核心交换机 1，VLAN11 主根 + VRRP Master</td>
+<td>MSTP + VRRP + OSPF 10</td>
+</tr>
+<tr>
+<td>SW12</td>
+<td>总公司核心交换机 2，VLAN12 主根 + VRRP Master</td>
+<td>MSTP + VRRP + OSPF 10</td>
+</tr>
+<tr>
+<td>SW13</td>
+<td>接入交换机，PC1/PC2 接入</td>
+<td>MSTP + portfast</td>
+</tr>
+<tr>
+<td>R21 / R22 / R23</td>
+<td>承载网，AS 65420</td>
+<td>OSPF 20 + IBGP 全互联</td>
+</tr>
+<tr>
+<td>R31</td>
+<td>分公司边界，AS 65430</td>
+<td>OSPF 30（ABR）、eBGP</td>
+</tr>
+<tr>
+<td>R41</td>
+<td>网点路由器，VPN 另一端</td>
+<td>GRE over IPsec、OSPF 30（区域 1）、静态主备</td>
+</tr>
+<tr>
+<td>PC1 / PC2</td>
+<td>总公司生产网 / 办公网终端</td>
+<td><code>192.168.11.1</code>、<code>192.168.12.1</code></td>
+</tr>
+<tr>
+<td>PC3 / PC4</td>
+<td>分公司 / 网点终端</td>
+<td><code>192.168.30.1</code>、<code>192.168.40.1</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>需求拆解</h2>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>业务需求</th>
+<th>采用技术</th>
+<th>落地点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>总公司生产网访问网点，走 R12 的 VPN</td>
+<td>GRE over IPsec 隧道</td>
+<td>R12 ↔ R41</td>
+</tr>
+<tr>
+<td>a</td>
+<td>总公司访问分公司，走 R11 专线</td>
+<td>OSPF 10 → BGP → 承载网</td>
+<td>R11、R21~R23、R31</td>
+</tr>
+<tr>
+<td>b</td>
+<td>总公司办公网访问互联网，走 R12</td>
+<td>NAT（PAT）+ 默认路由</td>
+<td>R12</td>
+</tr>
+<tr>
+<td>c</td>
+<td>终端接入即转发，网关双机冗余</td>
+<td>MSTP + VRRP + portfast</td>
+<td>SW11、SW12、SW13</td>
+</tr>
+<tr>
+<td>d</td>
+<td>网点访问总公司生产服务器，主用 VPN</td>
+<td>隧道静态路由（AD 1）</td>
+<td>R41</td>
+</tr>
+<tr>
+<td>d</td>
+<td>VPN 异常时才绕行分公司</td>
+<td>浮动静态路由（AD 100）+ OSPF 外部 metric</td>
+<td>R41、R11</td>
+</tr>
+</tbody>
+</table>
+<p>四个业务网段贯穿全实验：</p>
+<table>
+<thead>
+<tr>
+<th>网段</th>
+<th>归属</th>
+<th>网关设备</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>192.168.11.0/24</code></td>
+<td>总公司生产网（VLAN 11）</td>
+<td>SW11/SW12 的 VRRP 虚拟 <code>.254</code></td>
+</tr>
+<tr>
+<td><code>192.168.12.0/24</code></td>
+<td>总公司办公网（VLAN 12）</td>
+<td>SW11/SW12 的 VRRP 虚拟 <code>.254</code></td>
+</tr>
+<tr>
+<td><code>192.168.30.0/24</code></td>
+<td>分公司业务网</td>
+<td>R31 <code>G0/2</code></td>
+</tr>
+<tr>
+<td><code>192.168.40.0/24</code></td>
+<td>网点办公网</td>
+<td>R41 <code>G0/2</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>地址规划</h2>
+<h3>互联链路（全部 /30）</h3>
+<table>
+<thead>
+<tr>
+<th>链路</th>
+<th>网段</th>
+<th>本端</th>
+<th>对端</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SW11 ↔ R11</td>
+<td><code>10.0.0.0/30</code></td>
+<td>SW11 <code>.1</code></td>
+<td>R11 <code>.2</code></td>
+</tr>
+<tr>
+<td>SW12 ↔ R12</td>
+<td><code>10.0.0.4/30</code></td>
+<td>SW12 <code>.5</code></td>
+<td>R12 <code>.6</code></td>
+</tr>
+<tr>
+<td>R11 ↔ R12</td>
+<td><code>10.0.0.8/30</code></td>
+<td>R11 <code>.9</code></td>
+<td>R12 <code>.10</code></td>
+</tr>
+<tr>
+<td>R11 ↔ R21</td>
+<td><code>100.11.21.0/30</code></td>
+<td>R11 <code>.1</code></td>
+<td>R21 <code>.2</code></td>
+</tr>
+<tr>
+<td>R21 ↔ R22</td>
+<td><code>20.0.0.0/30</code></td>
+<td>R21 <code>.1</code></td>
+<td>R22 <code>.2</code></td>
+</tr>
+<tr>
+<td>R22 ↔ R23</td>
+<td><code>20.0.0.4/30</code></td>
+<td>R22 <code>.5</code></td>
+<td>R23 <code>.6</code></td>
+</tr>
+<tr>
+<td>R23 ↔ R31</td>
+<td><code>100.23.31.0/30</code></td>
+<td>R23 <code>.1</code></td>
+<td>R31 <code>.2</code></td>
+</tr>
+<tr>
+<td>R31 ↔ R41</td>
+<td><code>100.31.41.0/30</code></td>
+<td>R31 <code>.2</code></td>
+<td>R41 <code>.1</code></td>
+</tr>
+<tr>
+<td>R12 ↔ Internet</td>
+<td><code>100.1.1.0/24</code></td>
+<td>R12 <code>.1</code></td>
+<td>Internet <code>.254</code></td>
+</tr>
+<tr>
+<td>R41 ↔ Internet</td>
+<td><code>200.1.1.0/24</code></td>
+<td>R41 <code>.1</code></td>
+<td>Internet <code>.254</code></td>
+</tr>
+<tr>
+<td><strong>R12 ↔ R41（隧道）</strong></td>
+<td><code>10.0.0.12/30</code></td>
+<td>R12 <code>.13</code></td>
+<td>R41 <code>.14</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>规律：每台路由器<strong>左侧 <code>G0/0</code> 朝上游、右侧 <code>G0/1</code> 朝下游</strong>，配置前先按这张表核对，能省掉一半排错时间。</p>
+</blockquote>
+<h3>Loopback 与 AS</h3>
+<table>
+<thead>
+<tr>
+<th>设备</th>
+<th>Loopback 0</th>
+<th>AS / 区域</th>
+<th>Router-ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SW11</td>
+<td><code>10.1.1.1/32</code></td>
+<td>OSPF 10 Area 0</td>
+<td><code>10.1.1.1</code></td>
+</tr>
+<tr>
+<td>SW12</td>
+<td><code>10.2.2.2/32</code></td>
+<td>OSPF 10 Area 0</td>
+<td><code>10.2.2.2</code></td>
+</tr>
+<tr>
+<td>R11</td>
+<td><code>10.3.3.3/32</code></td>
+<td>AS 65410</td>
+<td><code>10.3.3.3</code></td>
+</tr>
+<tr>
+<td>R12</td>
+<td><code>10.4.4.4/32</code></td>
+<td>OSPF 10 Area 0</td>
+<td><code>10.4.4.4</code></td>
+</tr>
+<tr>
+<td>R21</td>
+<td><code>20.1.1.1/32</code></td>
+<td>AS 65420</td>
+<td><code>20.1.1.1</code></td>
+</tr>
+<tr>
+<td>R22</td>
+<td><code>20.2.2.2/32</code></td>
+<td>AS 65420</td>
+<td><code>20.2.2.2</code></td>
+</tr>
+<tr>
+<td>R23</td>
+<td><code>20.3.3.3/32</code></td>
+<td>AS 65420</td>
+<td><code>20.3.3.3</code></td>
+</tr>
+<tr>
+<td>R31</td>
+<td><code>30.1.1.1/32</code></td>
+<td>AS 65430</td>
+<td><code>30.1.1.1</code></td>
+</tr>
+<tr>
+<td>R41</td>
+<td><code>40.1.1.1/32</code></td>
+<td>OSPF 30 Area 1</td>
+<td><code>40.1.1.1</code></td>
+</tr>
+</tbody>
+</table>
+<h3>公网地址与密钥</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R12 公网口</td>
+<td><code>100.1.1.1/24</code></td>
+</tr>
+<tr>
+<td>R41 公网口</td>
+<td><code>200.1.1.1/24</code></td>
+</tr>
+<tr>
+<td>Internet 左侧</td>
+<td><code>100.1.1.254/24</code></td>
+</tr>
+<tr>
+<td>Internet 右侧</td>
+<td><code>200.1.1.254/24</code></td>
+</tr>
+<tr>
+<td>IPsec 预共享密钥</td>
+<td><code>Ruijie@2026</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>配置顺序（最关键的一节）</h2>
+<p>整道题有强依赖关系，<strong>顺序错了会出现"配置全对但邻居起不来"这类无法从报错里看出来的问题</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>设备</th>
+<th>配置内容</th>
+<th>为什么必须排在这里</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>SW11、SW12、SW13</td>
+<td>VLAN、Trunk、LACP、MSTP、VRRP、portfast</td>
+<td>二层先通，三层网关才有效；网关不通后面全白做</td>
+</tr>
+<tr>
+<td>2</td>
+<td>R11、R12、SW11、SW12</td>
+<td>OSPF 10</td>
+<td>VPN 业务网段依赖 OSPF 扩散，先有内网路由</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Internet、R12、R41</td>
+<td>公网接口 + GRE over IPsec + NAT</td>
+<td>隧道要有可路由的公网出口，所以公网先起</td>
+</tr>
+<tr>
+<td>4</td>
+<td>R21、R22、R23、R31、R11</td>
+<td>承载网 OSPF 20 + IBGP + 两条 eBGP</td>
+<td>IBGP 用 loopback 建邻居，<strong>必须 IGP 先行</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td>R31、R41、R11</td>
+<td>需求 d 的备用路径</td>
+<td>依赖第 4 阶段的 BGP 路由已经存在</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>IGP 必须先行</strong>：BGP 邻居基于 TCP 179，用 loopback 建邻居时，<code>update-source</code> 只是告诉设备"用哪个地址发"，<strong>能不能到达对方的 loopback 取决于 IGP</strong>。OSPF 没通告 loopback，<code>show ip bgp summary</code> 就会一直卡在 <code>Active</code>。</p>
+<p><strong>公网必须先行</strong>：GRE 隧道的 <code>tunnel source/destination</code> 都是公网地址，公网不通，隧道接口 line protocol 就是 down，后面 IPsec 连触发都触发不了。</p>
+</blockquote>
+<p>每一步的验证方法都写在该阶段末尾，<strong>验不过就不要往下走</strong>。</p>
+<hr>
+<h2>阶段一：二层与网关高可用</h2>
+<p>设计要点：两台核心交换机互为备份，用 MSTP 让不同 VLAN 走不同根桥，用 VRRP 让网关跟随根桥，实现"二层路径与三层网关一致"。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>MSTP 实例 1（VLAN 11）</th>
+<th>MSTP 实例 2（VLAN 12）</th>
+<th>VRRP 组 11</th>
+<th>VRRP 组 12</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SW11（<code>.252</code>）</td>
+<td>根桥 priority <strong>0</strong></td>
+<td>备根 4096</td>
+<td><strong>Master 200</strong></td>
+<td>Backup 150</td>
+</tr>
+<tr>
+<td>SW12（<code>.253</code>）</td>
+<td>备根 4096</td>
+<td>根桥 <strong>0</strong></td>
+<td>Backup 150</td>
+<td><strong>Master 200</strong></td>
+</tr>
+<tr>
+<td>虚拟网关</td>
+<td>—</td>
+<td>—</td>
+<td><code>.254</code></td>
+<td><code>.254</code></td>
+</tr>
+</tbody>
+</table>
+<h3>SW11（核心 1）</h3>
+<div class="highlight"><pre><span></span><code><span class="n">enable</span>
+<span class="n">configure</span><span class="w"> </span><span class="n">terminal</span>
+<span class="n">hostname</span><span class="w"> </span><span class="n">SW11</span>
+<span class="n">spanning</span><span class="o">-</span><span class="n">tree</span>
+<span class="n">aggregateport</span><span class="w"> </span><span class="nb">load</span><span class="o">-</span><span class="n">balance</span><span class="w"> </span><span class="n">src</span><span class="o">-</span><span class="n">dst</span><span class="o">-</span><span class="n">ip</span>
+<span class="n">vlan</span><span class="w"> </span><span class="mi">11</span>
+<span class="n">vlan</span><span class="w"> </span><span class="mi">12</span>
+<span class="n">exit</span>
+<span class="n">spanning</span><span class="o">-</span><span class="n">tree</span><span class="w"> </span><span class="n">mst</span><span class="w"> </span><span class="n">configuration</span>
+<span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="n">MST</span><span class="o">-</span><span class="n">LAB</span>
+<span class="w"> </span><span class="n">revision</span><span class="w"> </span><span class="mi">1</span>
+<span class="w"> </span><span class="n">instance</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">vlan</span><span class="w"> </span><span class="mi">11</span>
+<span class="w"> </span><span class="n">instance</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="n">vlan</span><span class="w"> </span><span class="mi">12</span>
+<span class="n">exit</span>
+<span class="n">spanning</span><span class="o">-</span><span class="n">tree</span><span class="w"> </span><span class="n">mst</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">priority</span><span class="w"> </span><span class="mi">0</span>
+<span class="n">spanning</span><span class="o">-</span><span class="n">tree</span><span class="w"> </span><span class="n">mst</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="n">priority</span><span class="w"> </span><span class="mi">4096</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">2</span>
+<span class="w"> </span><span class="n">switchport</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="n">trunk</span>
+<span class="w"> </span><span class="n">switchport</span><span class="w"> </span><span class="n">trunk</span><span class="w"> </span><span class="n">allowed</span><span class="w"> </span><span class="n">vlan</span><span class="w"> </span><span class="n">only</span><span class="w"> </span><span class="mi">11</span><span class="p">,</span><span class="mi">12</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="nb">range</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span><span class="o">-</span><span class="mi">1</span>
+<span class="w"> </span><span class="n">port</span><span class="o">-</span><span class="n">group</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="n">active</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">AggregatePort</span><span class="w"> </span><span class="mi">1</span>
+<span class="w"> </span><span class="n">switchport</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="n">trunk</span>
+<span class="w"> </span><span class="n">switchport</span><span class="w"> </span><span class="n">trunk</span><span class="w"> </span><span class="n">allowed</span><span class="w"> </span><span class="n">vlan</span><span class="w"> </span><span class="n">only</span><span class="w"> </span><span class="mi">11</span><span class="p">,</span><span class="mi">12</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">Vlan</span><span class="w"> </span><span class="mi">11</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">11.252</span><span class="w"> </span><span class="mf">255.255</span><span class="o">.</span><span class="mf">255.0</span>
+<span class="w"> </span><span class="n">vrrp</span><span class="w"> </span><span class="mi">11</span><span class="w"> </span><span class="n">priority</span><span class="w"> </span><span class="mi">200</span>
+<span class="w"> </span><span class="n">vrrp</span><span class="w"> </span><span class="mi">11</span><span class="w"> </span><span class="n">preempt</span><span class="w"> </span><span class="n">delay</span><span class="w"> </span><span class="mi">5</span>
+<span class="w"> </span><span class="n">vrrp</span><span class="w"> </span><span class="mi">11</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">11.254</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">shutdown</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">Vlan</span><span class="w"> </span><span class="mi">12</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">12.252</span><span class="w"> </span><span class="mf">255.255</span><span class="o">.</span><span class="mf">255.0</span>
+<span class="w"> </span><span class="n">vrrp</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="n">priority</span><span class="w"> </span><span class="mi">150</span>
+<span class="w"> </span><span class="n">vrrp</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="n">preempt</span><span class="w"> </span><span class="n">delay</span><span class="w"> </span><span class="mi">5</span>
+<span class="w"> </span><span class="n">vrrp</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">12.254</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">shutdown</span>
+<span class="n">exit</span>
+</code></pre></div>
+
+<h3>SW12（核心 2）</h3>
+<div class="highlight"><pre><span></span><code><span class="n">enable</span>
+<span class="n">configure</span><span class="w"> </span><span class="n">terminal</span>
+<span class="n">hostname</span><span class="w"> </span><span class="n">SW12</span>
+<span class="n">spanning</span><span class="o">-</span><span class="n">tree</span>
+<span class="n">aggregateport</span><span class="w"> </span><span class="nb">load</span><span class="o">-</span><span class="n">balance</span><span class="w"> </span><span class="n">src</span><span class="o">-</span><span class="n">dst</span><span class="o">-</span><span class="n">ip</span>
+<span class="n">vlan</span><span class="w"> </span><span class="mi">11</span>
+<span class="n">vlan</span><span class="w"> </span><span class="mi">12</span>
+<span class="n">exit</span>
+<span class="n">spanning</span><span class="o">-</span><span class="n">tree</span><span class="w"> </span><span class="n">mst</span><span class="w"> </span><span class="n">configuration</span>
+<span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="n">MST</span><span class="o">-</span><span class="n">LAB</span>
+<span class="w"> </span><span class="n">revision</span><span class="w"> </span><span class="mi">1</span>
+<span class="w"> </span><span class="n">instance</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">vlan</span><span class="w"> </span><span class="mi">11</span>
+<span class="w"> </span><span class="n">instance</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="n">vlan</span><span class="w"> </span><span class="mi">12</span>
+<span class="n">exit</span>
+<span class="n">spanning</span><span class="o">-</span><span class="n">tree</span><span class="w"> </span><span class="n">mst</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">priority</span><span class="w"> </span><span class="mi">4096</span>
+<span class="n">spanning</span><span class="o">-</span><span class="n">tree</span><span class="w"> </span><span class="n">mst</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="n">priority</span><span class="w"> </span><span class="mi">0</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">2</span>
+<span class="w"> </span><span class="n">switchport</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="n">trunk</span>
+<span class="w"> </span><span class="n">switchport</span><span class="w"> </span><span class="n">trunk</span><span class="w"> </span><span class="n">allowed</span><span class="w"> </span><span class="n">vlan</span><span class="w"> </span><span class="n">only</span><span class="w"> </span><span class="mi">11</span><span class="p">,</span><span class="mi">12</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="nb">range</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span><span class="o">-</span><span class="mi">1</span>
+<span class="w"> </span><span class="n">port</span><span class="o">-</span><span class="n">group</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="n">active</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">AggregatePort</span><span class="w"> </span><span class="mi">1</span>
+<span class="w"> </span><span class="n">switchport</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="n">trunk</span>
+<span class="w"> </span><span class="n">switchport</span><span class="w"> </span><span class="n">trunk</span><span class="w"> </span><span class="n">allowed</span><span class="w"> </span><span class="n">vlan</span><span class="w"> </span><span class="n">only</span><span class="w"> </span><span class="mi">11</span><span class="p">,</span><span class="mi">12</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">Vlan</span><span class="w"> </span><span class="mi">11</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">11.253</span><span class="w"> </span><span class="mf">255.255</span><span class="o">.</span><span class="mf">255.0</span>
+<span class="w"> </span><span class="n">vrrp</span><span class="w"> </span><span class="mi">11</span><span class="w"> </span><span class="n">priority</span><span class="w"> </span><span class="mi">150</span>
+<span class="w"> </span><span class="n">vrrp</span><span class="w"> </span><span class="mi">11</span><span class="w"> </span><span class="n">preempt</span><span class="w"> </span><span class="n">delay</span><span class="w"> </span><span class="mi">5</span>
+<span class="w"> </span><span class="n">vrrp</span><span class="w"> </span><span class="mi">11</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">11.254</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">shutdown</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">Vlan</span><span class="w"> </span><span class="mi">12</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">12.253</span><span class="w"> </span><span class="mf">255.255</span><span class="o">.</span><span class="mf">255.0</span>
+<span class="w"> </span><span class="n">vrrp</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="n">priority</span><span class="w"> </span><span class="mi">200</span>
+<span class="w"> </span><span class="n">vrrp</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="n">preempt</span><span class="w"> </span><span class="n">delay</span><span class="w"> </span><span class="mi">5</span>
+<span class="w"> </span><span class="n">vrrp</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">12.254</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">shutdown</span>
+<span class="n">exit</span>
+</code></pre></div>
+
+<h3>SW13（接入层）</h3>
+<div class="highlight"><pre><span></span><code><span class="nv">enable</span>
+<span class="nv">configure</span><span class="w"> </span><span class="nv">terminal</span>
+<span class="nv">hostname</span><span class="w"> </span><span class="nv">SW13</span>
+<span class="nv">spanning</span><span class="o">-</span><span class="nv">tree</span>
+<span class="nv">vlan</span><span class="w"> </span><span class="mi">11</span>
+<span class="nv">vlan</span><span class="w"> </span><span class="mi">12</span>
+<span class="k">exit</span>
+<span class="nv">spanning</span><span class="o">-</span><span class="nv">tree</span><span class="w"> </span><span class="nv">mst</span><span class="w"> </span><span class="nv">configuration</span>
+<span class="w"> </span><span class="nv">name</span><span class="w"> </span><span class="nv">MST</span><span class="o">-</span><span class="nv">LAB</span>
+<span class="w"> </span><span class="nv">revision</span><span class="w"> </span><span class="mi">1</span>
+<span class="w"> </span><span class="nv">instance</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="nv">vlan</span><span class="w"> </span><span class="mi">11</span>
+<span class="w"> </span><span class="nv">instance</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="nv">vlan</span><span class="w"> </span><span class="mi">12</span>
+<span class="k">exit</span>
+<span class="nv">interface</span><span class="w"> </span><span class="nv">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
+<span class="w"> </span><span class="nv">switchport</span><span class="w"> </span><span class="nv">mode</span><span class="w"> </span><span class="nv">access</span>
+<span class="w"> </span><span class="nv">switchport</span><span class="w"> </span><span class="nv">access</span><span class="w"> </span><span class="nv">vlan</span><span class="w"> </span><span class="mi">11</span>
+<span class="w"> </span><span class="nv">spanning</span><span class="o">-</span><span class="nv">tree</span><span class="w"> </span><span class="nv">portfast</span>
+<span class="k">exit</span>
+<span class="nv">interface</span><span class="w"> </span><span class="nv">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">2</span>
+<span class="w"> </span><span class="nv">switchport</span><span class="w"> </span><span class="nv">mode</span><span class="w"> </span><span class="nv">access</span>
+<span class="w"> </span><span class="nv">switchport</span><span class="w"> </span><span class="nv">access</span><span class="w"> </span><span class="nv">vlan</span><span class="w"> </span><span class="mi">12</span>
+<span class="w"> </span><span class="nv">spanning</span><span class="o">-</span><span class="nv">tree</span><span class="w"> </span><span class="nv">portfast</span>
+<span class="k">exit</span>
+<span class="nv">interface</span><span class="w"> </span><span class="nv">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">7</span>
+<span class="w"> </span><span class="nv">switchport</span><span class="w"> </span><span class="nv">mode</span><span class="w"> </span><span class="nv">trunk</span>
+<span class="w"> </span><span class="nv">switchport</span><span class="w"> </span><span class="nv">trunk</span><span class="w"> </span><span class="nv">allowed</span><span class="w"> </span><span class="nv">vlan</span><span class="w"> </span><span class="nv">only</span><span class="w"> </span><span class="mi">11</span>,<span class="mi">12</span>
+<span class="k">exit</span>
+<span class="nv">interface</span><span class="w"> </span><span class="nv">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">8</span>
+<span class="w"> </span><span class="nv">switchport</span><span class="w"> </span><span class="nv">mode</span><span class="w"> </span><span class="nv">trunk</span>
+<span class="w"> </span><span class="nv">switchport</span><span class="w"> </span><span class="nv">trunk</span><span class="w"> </span><span class="nv">allowed</span><span class="w"> </span><span class="nv">vlan</span><span class="w"> </span><span class="nv">only</span><span class="w"> </span><span class="mi">11</span>,<span class="mi">12</span>
+<span class="k">exit</span>
+</code></pre></div>
+
+<h3>关键点说明</h3>
+<ul>
+<li><strong>MSTP 三台必须完全一致</strong>：域名 <code>MST-LAB</code>、修订号 <code>1</code>、实例与 VLAN 的映射关系缺一不可。任何一项不同，三台设备就会各自成域，实例名相同也没用。</li>
+<li><strong>根桥优先级要交叉</strong>：SW11 在实例 1 上是 <code>priority 0</code>（根桥），实例 2 上是 <code>4096</code>（备根）；SW12 反过来。这样 VLAN 11 的流量走 SW11、VLAN 12 走 SW12，两条链路都不闲置。</li>
+<li><strong>VRRP 优先级要跟根桥对应</strong>：谁当根桥，谁就当该 VLAN 的 VRRP Master。这一条对齐了，就不会出现"二层往 A 送、三层要过 B"的次优路径。</li>
+<li><strong><code>preempt delay 5</code></strong>：抢占延迟 5 秒，避免链路抖动导致主备来回切换。</li>
+<li><strong><code>spanning-tree portfast</code></strong>：接终端的口配 portfast，跳过 30 秒的监听学习期，满足"终端接入即转发"的要求。</li>
+</ul>
+<h3>验证</h3>
+<div class="highlight"><pre><span></span><code><span class="k">show</span><span class="w"> </span><span class="nv">spanning</span><span class="o">-</span><span class="nv">tree</span><span class="w"> </span><span class="nv">mst</span><span class="w"> </span><span class="mi">1</span>
+<span class="k">show</span><span class="w"> </span><span class="nv">spanning</span><span class="o">-</span><span class="nv">tree</span><span class="w"> </span><span class="nv">mst</span><span class="w"> </span><span class="mi">2</span>
+<span class="k">show</span><span class="w"> </span><span class="nv">vrrp</span><span class="w"> </span><span class="nv">brief</span>
+<span class="k">show</span><span class="w"> </span><span class="nv">vrrp</span><span class="w"> </span><span class="nv">interface</span><span class="w"> </span><span class="nv">Vlan</span><span class="w"> </span><span class="mi">11</span>
+</code></pre></div>
+
+<p>预期：每台设备在两个实例上分别是根桥/备根；<code>show vrrp brief</code> 中 SW11 的组 11 为 <code>Master</code>、组 12 为 <code>Backup</code>，SW12 相反。</p>
+<hr>
+<h2>阶段二：总公司 OSPF 10</h2>
+<p>四台设备跑 OSPF 10 单区域（Area 0），把 loopback、互联 /30 和两个业务网段互相通告。</p>
+<h3>宣告规则（容易出错的地方）</h3>
+<table>
+<thead>
+<tr>
+<th>网段</th>
+<th>是否宣告</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>10.x.x.x/32</code>、<code>10.0.0.x/30</code></td>
+<td>宣告</td>
+<td>loopback 是 router-id，互联链路是邻居地基</td>
+</tr>
+<tr>
+<td><code>192.168.11.0/24</code>、<code>192.168.12.0/24</code></td>
+<td>宣告</td>
+<td>业务网段，全网都要能访问</td>
+</tr>
+<tr>
+<td><strong><code>100.1.1.0/24</code>（R12）</strong></td>
+<td><strong>必须宣告</strong></td>
+<td>让内网知道"去公网找 R12"，漏了办公网 ping 公网会直接返回不可达</td>
+</tr>
+<tr>
+<td><code>100.11.21.0/30</code>（R11）</td>
+<td><strong>不要宣告</strong></td>
+<td>AS 边界链路，交给 BGP，混进 OSPF 会造成路由混乱</td>
+</tr>
+</tbody>
+</table>
+<h3>R11（Router-ID 10.3.3.3）</h3>
+<div class="highlight"><pre><span></span><code><span class="nv">configure</span><span class="w"> </span><span class="nv">terminal</span>
+<span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">10</span>
+<span class="w"> </span><span class="nv">router</span><span class="o">-</span><span class="nv">id</span><span class="w"> </span><span class="mi">10</span>.<span class="mi">3</span>.<span class="mi">3</span>.<span class="mi">3</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">10</span>.<span class="mi">3</span>.<span class="mi">3</span>.<span class="mi">3</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">10</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">3</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">10</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">8</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">3</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="k">exit</span>
+<span class="k">end</span>
+<span class="nv">write</span>
+</code></pre></div>
+
+<h3>R12（Router-ID 10.4.4.4，含 VPN 网段重分布）</h3>
+<div class="highlight"><pre><span></span><code><span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="nx">access</span><span class="o">-</span><span class="nx">list</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="nx">permit</span><span class="w"> </span><span class="m m-Double">192.168.40.0</span><span class="w"> </span><span class="m m-Double">0.0.0.255</span>
+<span class="nx">route</span><span class="o">-</span><span class="nx">map</span><span class="w"> </span><span class="nx">RM</span><span class="o">-</span><span class="nx">STATIC</span><span class="w"> </span><span class="nx">permit</span><span class="w"> </span><span class="mi">10</span>
+<span class="w"> </span><span class="k">match</span><span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="mi">10</span>
+<span class="nx">exit</span>
+<span class="nx">router</span><span class="w"> </span><span class="nx">ospf</span><span class="w"> </span><span class="mi">10</span>
+<span class="w"> </span><span class="nx">router</span><span class="o">-</span><span class="nx">id</span><span class="w"> </span><span class="m m-Double">10.4.4.4</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">10.4.4.4</span><span class="w"> </span><span class="m m-Double">0.0.0.0</span><span class="w"> </span><span class="nx">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">10.0.0.4</span><span class="w"> </span><span class="m m-Double">0.0.0.3</span><span class="w"> </span><span class="nx">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">10.0.0.8</span><span class="w"> </span><span class="m m-Double">0.0.0.3</span><span class="w"> </span><span class="nx">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">100.1.1.0</span><span class="w"> </span><span class="m m-Double">0.0.0.255</span><span class="w"> </span><span class="nx">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">redistribute</span><span class="w"> </span><span class="nx">static</span><span class="w"> </span><span class="nx">subnets</span><span class="w"> </span><span class="nx">route</span><span class="o">-</span><span class="nx">map</span><span class="w"> </span><span class="nx">RM</span><span class="o">-</span><span class="nx">STATIC</span>
+<span class="nx">exit</span>
+<span class="nx">end</span>
+<span class="nx">write</span>
+</code></pre></div>
+
+<blockquote>
+<p><code>redistribute static</code> 把隧道路由 <code>192.168.40.0/24</code> 注入 OSPF，让 SW11/SW12 知道网点在隧道另一头。
+用 route-map 只放行这一条，是为了<strong>不让 <code>0.0.0.0/0</code> 默认路由也灌进 OSPF</strong>——否则全网设备都会认为 R12 是唯一出口。</p>
+</blockquote>
+<h3>SW11 / SW12</h3>
+<div class="highlight"><pre><span></span><code><span class="o">!</span><span class="w"> </span><span class="nv">SW11</span>
+<span class="nv">configure</span><span class="w"> </span><span class="nv">terminal</span>
+<span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">10</span>
+<span class="w"> </span><span class="nv">router</span><span class="o">-</span><span class="nv">id</span><span class="w"> </span><span class="mi">10</span>.<span class="mi">1</span>.<span class="mi">1</span>.<span class="mi">1</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">10</span>.<span class="mi">1</span>.<span class="mi">1</span>.<span class="mi">1</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">10</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">3</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">11</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">255</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">12</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">255</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="k">exit</span>
+<span class="k">end</span>
+<span class="nv">write</span>
+
+<span class="o">!</span><span class="w"> </span><span class="nv">SW12</span>
+<span class="nv">configure</span><span class="w"> </span><span class="nv">terminal</span>
+<span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">10</span>
+<span class="w"> </span><span class="nv">router</span><span class="o">-</span><span class="nv">id</span><span class="w"> </span><span class="mi">10</span>.<span class="mi">2</span>.<span class="mi">2</span>.<span class="mi">2</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">10</span>.<span class="mi">2</span>.<span class="mi">2</span>.<span class="mi">2</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">10</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">4</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">3</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">11</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">255</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">12</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">255</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="k">exit</span>
+<span class="k">end</span>
+<span class="nv">write</span>
+</code></pre></div>
+
+<h3>验证</h3>
+<div class="highlight"><pre><span></span><code><span class="k">show</span><span class="w"> </span><span class="nv">ip</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="nv">neighbor</span>
+<span class="k">show</span><span class="w"> </span><span class="nv">ip</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="nv">interface</span><span class="w"> </span><span class="nv">brief</span>
+<span class="k">show</span><span class="w"> </span><span class="nv">ip</span><span class="w"> </span><span class="nv">route</span><span class="w"> </span><span class="nv">ospf</span>
+</code></pre></div>
+
+<p>四台设备彼此应为 <code>FULL</code>；<code>show ip route ospf</code> 里要有对方的 loopback 和业务网段。</p>
+<hr>
+<h2>阶段三：GRE over IPsec 隧道与 NAT</h2>
+<h3>为什么是 GRE over IPsec</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>解决层</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>私网地址（<code>192.168.x.x</code>）在公网上不可路由</td>
+<td>GRE 隧道</td>
+<td>把整个私网包封装进一个公网包（外层 <code>100.1.1.1</code> ↔ <code>200.1.1.1</code>）</td>
+</tr>
+<tr>
+<td>公网上是明文传输</td>
+<td>IPsec</td>
+<td>给这个 GRE 包整体加密</td>
+</tr>
+</tbody>
+</table>
+<p>所以顺序是<strong>先 GRE、再 IPsec</strong>，也决定了 ACL 写的是 <code>permit gre</code>，而不是私网网段：</p>
+<div class="highlight"><pre><span></span><code>access-list 102 permit gre host 100.1.1.1 host 200.1.1.1
+</code></pre></div>
+
+<p>因为报文出接口时，私网包已经被 GRE 包起来了，接口上看到的是"两个公网地址 + 协议号 47"。</p>
+<h3>Internet（模拟公网）</h3>
+<div class="highlight"><pre><span></span><code><span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="nx">hostname</span><span class="w"> </span><span class="nx">Internet</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">100.1.1.254</span><span class="w"> </span><span class="m m-Double">255.255.255.0</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">200.1.1.254</span><span class="w"> </span><span class="m m-Double">255.255.255.0</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="nx">end</span>
+<span class="nx">write</span>
+</code></pre></div>
+
+<h3>R12（隧道主端 + NAT 出口）</h3>
+<p><strong>接口与默认路由</strong></p>
+<div class="highlight"><pre><span></span><code><span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">2</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">10.0.0.10</span><span class="w"> </span><span class="m m-Double">255.255.255.252</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">100.1.1.1</span><span class="w"> </span><span class="m m-Double">255.255.255.0</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">10.4.4.4</span><span class="w"> </span><span class="m m-Double">255.255.255.255</span>
+<span class="nx">exit</span>
+<span class="nx">ip</span><span class="w"> </span><span class="nx">route</span><span class="w"> </span><span class="m m-Double">0.0.0.0</span><span class="w"> </span><span class="m m-Double">0.0.0.0</span><span class="w"> </span><span class="m m-Double">100.1.1.254</span>
+</code></pre></div>
+
+<p><strong>NAT（先排除 VPN 流量）</strong></p>
+<div class="highlight"><pre><span></span><code><span class="n">access</span><span class="o">-</span><span class="n">list</span><span class="w"> </span><span class="mi">101</span><span class="w"> </span><span class="n">deny</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">11.0</span><span class="w"> </span><span class="mf">0.0</span><span class="o">.</span><span class="mf">0.255</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">40.0</span><span class="w"> </span><span class="mf">0.0</span><span class="o">.</span><span class="mf">0.255</span>
+<span class="n">access</span><span class="o">-</span><span class="n">list</span><span class="w"> </span><span class="mi">101</span><span class="w"> </span><span class="n">deny</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">40.0</span><span class="w"> </span><span class="mf">0.0</span><span class="o">.</span><span class="mf">0.255</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">11.0</span><span class="w"> </span><span class="mf">0.0</span><span class="o">.</span><span class="mf">0.255</span>
+<span class="n">access</span><span class="o">-</span><span class="n">list</span><span class="w"> </span><span class="mi">101</span><span class="w"> </span><span class="n">permit</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">11.0</span><span class="w"> </span><span class="mf">0.0</span><span class="o">.</span><span class="mf">0.255</span><span class="w"> </span><span class="n">any</span>
+<span class="n">access</span><span class="o">-</span><span class="n">list</span><span class="w"> </span><span class="mi">101</span><span class="w"> </span><span class="n">permit</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">12.0</span><span class="w"> </span><span class="mf">0.0</span><span class="o">.</span><span class="mf">0.255</span><span class="w"> </span><span class="n">any</span>
+<span class="n">ip</span><span class="w"> </span><span class="n">nat</span><span class="w"> </span><span class="n">inside</span><span class="w"> </span><span class="n">source</span><span class="w"> </span><span class="n">list</span><span class="w"> </span><span class="mi">101</span><span class="w"> </span><span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span><span class="w"> </span><span class="n">overload</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">nat</span><span class="w"> </span><span class="n">outside</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">nat</span><span class="w"> </span><span class="n">inside</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">2</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">nat</span><span class="w"> </span><span class="n">inside</span>
+<span class="n">exit</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong>两条 <code>deny</code> 必须在 <code>permit</code> 之前</strong>。ACL 自上而下匹配，一旦先命中 <code>permit</code>，VPN 流量会被翻译成 <code>100.1.1.1</code>，IPsec 的感兴趣流立刻对不上，隧道能起来但业务不通。</p>
+</blockquote>
+<p><strong>IKE 第一阶段</strong></p>
+<div class="highlight"><pre><span></span><code><span class="n">crypto</span><span class="w"> </span><span class="n">isakmp</span><span class="w"> </span><span class="n">policy</span><span class="w"> </span><span class="mi">10</span>
+<span class="w"> </span><span class="n">authentication</span><span class="w"> </span><span class="n">pre</span><span class="o">-</span><span class="n">share</span>
+<span class="w"> </span><span class="n">encryption</span><span class="w"> </span><span class="n">aes</span><span class="mi">-128</span>
+<span class="w"> </span><span class="n">hash</span><span class="w"> </span><span class="n">sha</span>
+<span class="w"> </span><span class="n">group</span><span class="w"> </span><span class="mi">2</span>
+<span class="w"> </span><span class="n">lifetime</span><span class="w"> </span><span class="mi">86400</span>
+<span class="n">exit</span>
+<span class="n">crypto</span><span class="w"> </span><span class="n">isakmp</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="n">Ruijie</span><span class="mi">@2026</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">200.1.1.1</span>
+</code></pre></div>
+
+<p><strong>IPsec 第二阶段（transform-set + crypto map）</strong></p>
+<div class="highlight"><pre><span></span><code><span class="nx">crypto</span><span class="w"> </span><span class="nx">ipsec</span><span class="w"> </span><span class="nx">transform</span><span class="o">-</span><span class="nx">set</span><span class="w"> </span><span class="nx">TS</span><span class="o">-</span><span class="nx">VPN</span><span class="w"> </span><span class="nx">esp</span><span class="o">-</span><span class="nx">aes</span><span class="o">-</span><span class="mi">128</span><span class="w"> </span><span class="nx">esp</span><span class="o">-</span><span class="nx">sha</span><span class="o">-</span><span class="nx">hmac</span>
+<span class="w"> </span><span class="nx">mode</span><span class="w"> </span><span class="nx">tunnel</span>
+<span class="nx">exit</span>
+<span class="nx">access</span><span class="o">-</span><span class="nx">list</span><span class="w"> </span><span class="mi">102</span><span class="w"> </span><span class="nx">permit</span><span class="w"> </span><span class="nx">gre</span><span class="w"> </span><span class="nx">host</span><span class="w"> </span><span class="m m-Double">100.1.1.1</span><span class="w"> </span><span class="nx">host</span><span class="w"> </span><span class="m m-Double">200.1.1.1</span>
+<span class="nx">crypto</span><span class="w"> </span><span class="nx">map</span><span class="w"> </span><span class="nx">CM</span><span class="o">-</span><span class="nx">VPN</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="nx">ipsec</span><span class="o">-</span><span class="nx">isakmp</span>
+<span class="w"> </span><span class="nx">set</span><span class="w"> </span><span class="nx">peer</span><span class="w"> </span><span class="m m-Double">200.1.1.1</span>
+<span class="w"> </span><span class="nx">set</span><span class="w"> </span><span class="nx">transform</span><span class="o">-</span><span class="nx">set</span><span class="w"> </span><span class="nx">TS</span><span class="o">-</span><span class="nx">VPN</span>
+<span class="w"> </span><span class="k">match</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="mi">102</span>
+<span class="nx">exit</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
+<span class="w"> </span><span class="nx">crypto</span><span class="w"> </span><span class="nx">map</span><span class="w"> </span><span class="nx">CM</span><span class="o">-</span><span class="nx">VPN</span>
+<span class="nx">exit</span>
+</code></pre></div>
+
+<blockquote>
+<p>本环境<strong>不支持</strong> <code>tunnel protection ipsec profile</code>，所以把 IPsec 用传统 crypto map 挂在物理公网口上，效果完全一样。</p>
+</blockquote>
+<p><strong>GRE 隧道</strong></p>
+<div class="highlight"><pre><span></span><code><span class="kd">interface</span><span class="w"> </span><span class="nx">Tunnel</span><span class="w"> </span><span class="mi">1</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">10.0.0.13</span><span class="w"> </span><span class="m m-Double">255.255.255.252</span>
+<span class="w"> </span><span class="nx">tunnel</span><span class="w"> </span><span class="nx">source</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
+<span class="w"> </span><span class="nx">tunnel</span><span class="w"> </span><span class="nx">destination</span><span class="w"> </span><span class="m m-Double">200.1.1.1</span>
+<span class="w"> </span><span class="nx">tunnel</span><span class="w"> </span><span class="nx">mode</span><span class="w"> </span><span class="nx">gre</span><span class="w"> </span><span class="nx">ip</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">mtu</span><span class="w"> </span><span class="mi">1400</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">tcp</span><span class="w"> </span><span class="nx">adjust</span><span class="o">-</span><span class="nx">mss</span><span class="w"> </span><span class="mi">1360</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+</code></pre></div>
+
+<p><strong>隧道静态路由</strong></p>
+<div class="highlight"><pre><span></span><code><span class="nv">ip</span><span class="w"> </span><span class="nv">route</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">40</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">255</span>.<span class="mi">255</span>.<span class="mi">255</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">10</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">14</span>
+<span class="k">end</span>
+<span class="nv">write</span>
+</code></pre></div>
+
+<h3>R41（隧道对端 + 网点网关）</h3>
+<div class="highlight"><pre><span></span><code><span class="n">configure</span><span class="w"> </span><span class="n">terminal</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">200.1.1.1</span><span class="w"> </span><span class="mf">255.255.255.0</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">shutdown</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">100.31.41.1</span><span class="w"> </span><span class="mf">255.255.255.252</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">shutdown</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">2</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">192.168.40.254</span><span class="w"> </span><span class="mf">255.255.255.0</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">shutdown</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">40.1.1.1</span><span class="w"> </span><span class="mf">255.255.255.255</span>
+<span class="n">exit</span>
+<span class="n">ip</span><span class="w"> </span><span class="n">route</span><span class="w"> </span><span class="mf">0.0.0.0</span><span class="w"> </span><span class="mf">0.0.0.0</span><span class="w"> </span><span class="mf">200.1.1.254</span>
+<span class="n">crypto</span><span class="w"> </span><span class="n">isakmp</span><span class="w"> </span><span class="n">policy</span><span class="w"> </span><span class="mi">10</span>
+<span class="w"> </span><span class="n">authentication</span><span class="w"> </span><span class="n">pre</span><span class="o">-</span><span class="n">share</span>
+<span class="w"> </span><span class="n">encryption</span><span class="w"> </span><span class="n">aes</span><span class="mi">-128</span>
+<span class="w"> </span><span class="n">hash</span><span class="w"> </span><span class="n">sha</span>
+<span class="w"> </span><span class="n">group</span><span class="w"> </span><span class="mi">2</span>
+<span class="w"> </span><span class="n">lifetime</span><span class="w"> </span><span class="mi">86400</span>
+<span class="n">exit</span>
+<span class="n">crypto</span><span class="w"> </span><span class="n">isakmp</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="n">Ruijie</span><span class="mi">@2026</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">100.1.1.1</span>
+<span class="n">crypto</span><span class="w"> </span><span class="n">ipsec</span><span class="w"> </span><span class="n">transform</span><span class="o">-</span><span class="n">set</span><span class="w"> </span><span class="n">TS</span><span class="o">-</span><span class="n">VPN</span><span class="w"> </span><span class="n">esp</span><span class="o">-</span><span class="n">aes</span><span class="mi">-128</span><span class="w"> </span><span class="n">esp</span><span class="o">-</span><span class="n">sha</span><span class="o">-</span><span class="n">hmac</span>
+<span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="n">tunnel</span>
+<span class="n">exit</span>
+<span class="n">access</span><span class="o">-</span><span class="n">list</span><span class="w"> </span><span class="mi">102</span><span class="w"> </span><span class="n">permit</span><span class="w"> </span><span class="n">gre</span><span class="w"> </span><span class="n">host</span><span class="w"> </span><span class="mf">200.1.1.1</span><span class="w"> </span><span class="n">host</span><span class="w"> </span><span class="mf">100.1.1.1</span>
+<span class="n">crypto</span><span class="w"> </span><span class="n">map</span><span class="w"> </span><span class="n">CM</span><span class="o">-</span><span class="n">VPN</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="n">ipsec</span><span class="o">-</span><span class="n">isakmp</span>
+<span class="w"> </span><span class="n">set</span><span class="w"> </span><span class="n">peer</span><span class="w"> </span><span class="mf">100.1.1.1</span>
+<span class="w"> </span><span class="n">set</span><span class="w"> </span><span class="n">transform</span><span class="o">-</span><span class="n">set</span><span class="w"> </span><span class="n">TS</span><span class="o">-</span><span class="n">VPN</span>
+<span class="w"> </span><span class="n">match</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mi">102</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">Tunnel</span><span class="w"> </span><span class="mi">1</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">10.0.0.14</span><span class="w"> </span><span class="mf">255.255.255.252</span>
+<span class="w"> </span><span class="n">tunnel</span><span class="w"> </span><span class="n">source</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="n">tunnel</span><span class="w"> </span><span class="n">destination</span><span class="w"> </span><span class="mf">100.1.1.1</span>
+<span class="w"> </span><span class="n">tunnel</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="n">gre</span><span class="w"> </span><span class="n">ip</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">mtu</span><span class="w"> </span><span class="mi">1400</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">tcp</span><span class="w"> </span><span class="n">adjust</span><span class="o">-</span><span class="n">mss</span><span class="w"> </span><span class="mi">1360</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">shutdown</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="n">crypto</span><span class="w"> </span><span class="n">map</span><span class="w"> </span><span class="n">CM</span><span class="o">-</span><span class="n">VPN</span>
+<span class="n">exit</span>
+<span class="n">ip</span><span class="w"> </span><span class="n">route</span><span class="w"> </span><span class="mf">192.168.11.0</span><span class="w"> </span><span class="mf">255.255.255.0</span><span class="w"> </span><span class="mf">10.0.0.13</span>
+<span class="n">ip</span><span class="w"> </span><span class="n">route</span><span class="w"> </span><span class="mf">192.168.11.0</span><span class="w"> </span><span class="mf">255.255.255.0</span><span class="w"> </span><span class="mf">100.31.41.2</span><span class="w"> </span><span class="mi">100</span>
+<span class="n">end</span>
+<span class="n">write</span>
+</code></pre></div>
+
+<blockquote>
+<p>两端的 ACL 102 是<strong>镜像关系</strong>：R12 写 <code>源 100.1.1.1 目的 200.1.1.1</code>，R41 写 <code>源 200.1.1.1 目的 100.1.1.1</code>。抄反了不会报错，只会 SA 起不来。
+R41 那两条静态路由就是需求 d 的主备：AD 默认 1 走隧道，AD 100 那条平时不进路由表，只有隧道路由消失才接管。</p>
+</blockquote>
+<h3>为什么还要改 MTU</h3>
+<p>GRE（4 字节）+ 外层 IP（20）+ ESP 头（8）+ IV（16）+ 校验（12）≈ 62 字节开销，隧道默认 MTU 1476，加上 IPsec 就超过物理口 1500 了，大包会被丢弃。</p>
+<div class="highlight"><pre><span></span><code>ip mtu 1400
+ip tcp adjust-mss 1360
+</code></pre></div>
+
+<p>前者限制隧道内最大包长，后者让 TCP 三次握手时主动把 MSS 协商到 1360，从源头避免分片。<strong>这两条只管 TCP，不管 ping</strong>——所以会出现"ping 能通、网页打不开"的现象。</p>
+<h3>验证（分层，断在哪层就查哪层）</h3>
+<div class="highlight"><pre><span></span><code>! ① 公网层
+ping 100.1.1.254          ! R12 → Internet 左侧
+ping 200.1.1.1            ! R12 → R41 公网口
+
+! ② IKE 第一阶段
+show crypto isakmp sa    ! 状态应为 IKE_IDLE / QM_IDLE
+
+! ③ IPsec 第二阶段
+show crypto ipsec sa     ! 必须有双向 ESP SA，且加解密包数在增长
+
+! ④ 隧道层
+ping 10.0.0.14            ! 在 R12 上
+ping 10.0.0.13            ! 在 R41 上
+
+! ⑤ 业务层
+show ip nat translations  ! 确认 VPN 流量没有被 NAT 改写
+</code></pre></div>
+
+<blockquote>
+<p><strong>IKE 是按需触发的</strong>：只有匹配 ACL 102 的流量（GRE，协议号 47）到达才会协商。<code>ping 200.1.1.1</code> 是 ICMP，不匹配，SA 仍然为空——这是正常现象，<code>ping 10.0.0.14</code> 才会触发。</p>
+</blockquote>
+<hr>
+<h2>阶段四：承载网 BGP 与分公司接入</h2>
+<h3>拓扑与角色</h3>
+<ul>
+<li><strong>AS 65420（承载网）</strong>：R21、R22、R23 三台全互联 IBGP，内部用 OSPF 20 让 loopback 互通。</li>
+<li><strong>AS 65410（总公司）</strong>：R11 与 R21 建 eBGP。</li>
+<li><strong>AS 65430（分公司）</strong>：R31 与 R23 建 eBGP。</li>
+<li>网点（R41）<strong>没有自己的 AS</strong>，通过 OSPF 30 区域 1 挂在 R31 下面。</li>
+</ul>
+<h3>R21（AS 65420，接 R11 + 两个 IBGP 邻居）</h3>
+<div class="highlight"><pre><span></span><code><span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">100.11.21.2</span><span class="w"> </span><span class="m m-Double">255.255.255.252</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">20.0.0.1</span><span class="w"> </span><span class="m m-Double">255.255.255.252</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">20.1.1.1</span><span class="w"> </span><span class="m m-Double">255.255.255.255</span>
+<span class="nx">exit</span>
+<span class="nx">router</span><span class="w"> </span><span class="nx">ospf</span><span class="w"> </span><span class="mi">20</span>
+<span class="w"> </span><span class="nx">router</span><span class="o">-</span><span class="nx">id</span><span class="w"> </span><span class="m m-Double">20.1.1.1</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">20.1.1.1</span><span class="w"> </span><span class="m m-Double">0.0.0.0</span><span class="w"> </span><span class="nx">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">20.0.0.0</span><span class="w"> </span><span class="m m-Double">0.0.0.3</span><span class="w"> </span><span class="nx">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="nx">exit</span>
+<span class="nx">router</span><span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="mi">65420</span>
+<span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="nx">router</span><span class="o">-</span><span class="nx">id</span><span class="w"> </span><span class="m m-Double">20.1.1.1</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">100.11.21.1</span><span class="w"> </span><span class="nx">remote</span><span class="o">-</span><span class="k">as</span><span class="w"> </span><span class="mi">65410</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.2.2.2</span><span class="w"> </span><span class="nx">remote</span><span class="o">-</span><span class="k">as</span><span class="w"> </span><span class="mi">65420</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.2.2.2</span><span class="w"> </span><span class="nx">update</span><span class="o">-</span><span class="nx">source</span><span class="w"> </span><span class="nx">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.2.2.2</span><span class="w"> </span><span class="nx">next</span><span class="o">-</span><span class="nx">hop</span><span class="o">-</span><span class="kp">self</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.3.3.3</span><span class="w"> </span><span class="nx">remote</span><span class="o">-</span><span class="k">as</span><span class="w"> </span><span class="mi">65420</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.3.3.3</span><span class="w"> </span><span class="nx">update</span><span class="o">-</span><span class="nx">source</span><span class="w"> </span><span class="nx">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.3.3.3</span><span class="w"> </span><span class="nx">next</span><span class="o">-</span><span class="nx">hop</span><span class="o">-</span><span class="kp">self</span>
+<span class="nx">exit</span>
+<span class="nx">end</span>
+<span class="nx">write</span>
+</code></pre></div>
+
+<h3>R22（纯 IBGP 中转）</h3>
+<div class="highlight"><pre><span></span><code><span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">20.0.0.2</span><span class="w"> </span><span class="m m-Double">255.255.255.252</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">20.0.0.5</span><span class="w"> </span><span class="m m-Double">255.255.255.252</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">20.2.2.2</span><span class="w"> </span><span class="m m-Double">255.255.255.255</span>
+<span class="nx">exit</span>
+<span class="nx">router</span><span class="w"> </span><span class="nx">ospf</span><span class="w"> </span><span class="mi">20</span>
+<span class="w"> </span><span class="nx">router</span><span class="o">-</span><span class="nx">id</span><span class="w"> </span><span class="m m-Double">20.2.2.2</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">20.2.2.2</span><span class="w"> </span><span class="m m-Double">0.0.0.0</span><span class="w"> </span><span class="nx">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">20.0.0.0</span><span class="w"> </span><span class="m m-Double">0.0.0.3</span><span class="w"> </span><span class="nx">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">20.0.0.4</span><span class="w"> </span><span class="m m-Double">0.0.0.3</span><span class="w"> </span><span class="nx">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="nx">exit</span>
+<span class="nx">router</span><span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="mi">65420</span>
+<span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="nx">router</span><span class="o">-</span><span class="nx">id</span><span class="w"> </span><span class="m m-Double">20.2.2.2</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.1.1.1</span><span class="w"> </span><span class="nx">remote</span><span class="o">-</span><span class="k">as</span><span class="w"> </span><span class="mi">65420</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.1.1.1</span><span class="w"> </span><span class="nx">update</span><span class="o">-</span><span class="nx">source</span><span class="w"> </span><span class="nx">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.1.1.1</span><span class="w"> </span><span class="nx">next</span><span class="o">-</span><span class="nx">hop</span><span class="o">-</span><span class="kp">self</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.3.3.3</span><span class="w"> </span><span class="nx">remote</span><span class="o">-</span><span class="k">as</span><span class="w"> </span><span class="mi">65420</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.3.3.3</span><span class="w"> </span><span class="nx">update</span><span class="o">-</span><span class="nx">source</span><span class="w"> </span><span class="nx">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.3.3.3</span><span class="w"> </span><span class="nx">next</span><span class="o">-</span><span class="nx">hop</span><span class="o">-</span><span class="kp">self</span>
+<span class="nx">exit</span>
+<span class="nx">end</span>
+<span class="nx">write</span>
+</code></pre></div>
+
+<h3>R23（AS 65420，接 R31）</h3>
+<div class="highlight"><pre><span></span><code><span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">20.0.0.6</span><span class="w"> </span><span class="m m-Double">255.255.255.252</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">100.23.31.1</span><span class="w"> </span><span class="m m-Double">255.255.255.252</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">20.3.3.3</span><span class="w"> </span><span class="m m-Double">255.255.255.255</span>
+<span class="nx">exit</span>
+<span class="nx">router</span><span class="w"> </span><span class="nx">ospf</span><span class="w"> </span><span class="mi">20</span>
+<span class="w"> </span><span class="nx">router</span><span class="o">-</span><span class="nx">id</span><span class="w"> </span><span class="m m-Double">20.3.3.3</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">20.3.3.3</span><span class="w"> </span><span class="m m-Double">0.0.0.0</span><span class="w"> </span><span class="nx">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">20.0.0.4</span><span class="w"> </span><span class="m m-Double">0.0.0.3</span><span class="w"> </span><span class="nx">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="nx">exit</span>
+<span class="nx">router</span><span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="mi">65420</span>
+<span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="nx">router</span><span class="o">-</span><span class="nx">id</span><span class="w"> </span><span class="m m-Double">20.3.3.3</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">100.23.31.2</span><span class="w"> </span><span class="nx">remote</span><span class="o">-</span><span class="k">as</span><span class="w"> </span><span class="mi">65430</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.1.1.1</span><span class="w"> </span><span class="nx">remote</span><span class="o">-</span><span class="k">as</span><span class="w"> </span><span class="mi">65420</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.1.1.1</span><span class="w"> </span><span class="nx">update</span><span class="o">-</span><span class="nx">source</span><span class="w"> </span><span class="nx">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.1.1.1</span><span class="w"> </span><span class="nx">next</span><span class="o">-</span><span class="nx">hop</span><span class="o">-</span><span class="kp">self</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.2.2.2</span><span class="w"> </span><span class="nx">remote</span><span class="o">-</span><span class="k">as</span><span class="w"> </span><span class="mi">65420</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.2.2.2</span><span class="w"> </span><span class="nx">update</span><span class="o">-</span><span class="nx">source</span><span class="w"> </span><span class="nx">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">20.2.2.2</span><span class="w"> </span><span class="nx">next</span><span class="o">-</span><span class="nx">hop</span><span class="o">-</span><span class="kp">self</span>
+<span class="nx">exit</span>
+<span class="nx">end</span>
+<span class="nx">write</span>
+</code></pre></div>
+
+<blockquote>
+<p><code>100.11.21.0/30</code>、<code>100.23.31.0/30</code> 这两条 AS 边界链路<strong>不宣告进 OSPF 20</strong>，交给 BGP，否则会出现"运营商内部路由泄漏进客户 AS"的问题。</p>
+</blockquote>
+<h3>R31（AS 65430，ABR）</h3>
+<div class="highlight"><pre><span></span><code><span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">100.31.41.2</span><span class="w"> </span><span class="m m-Double">255.255.255.252</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">100.23.31.2</span><span class="w"> </span><span class="m m-Double">255.255.255.252</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">2</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">192.168.30.254</span><span class="w"> </span><span class="m m-Double">255.255.255.0</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">30.1.1.1</span><span class="w"> </span><span class="m m-Double">255.255.255.255</span>
+<span class="nx">exit</span>
+<span class="nx">router</span><span class="w"> </span><span class="nx">ospf</span><span class="w"> </span><span class="mi">30</span>
+<span class="w"> </span><span class="nx">router</span><span class="o">-</span><span class="nx">id</span><span class="w"> </span><span class="m m-Double">30.1.1.1</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">30.1.1.1</span><span class="w"> </span><span class="m m-Double">0.0.0.0</span><span class="w"> </span><span class="nx">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">100.23.31.0</span><span class="w"> </span><span class="m m-Double">0.0.0.3</span><span class="w"> </span><span class="nx">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">100.31.41.0</span><span class="w"> </span><span class="m m-Double">0.0.0.3</span><span class="w"> </span><span class="nx">area</span><span class="w"> </span><span class="mi">1</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">192.168.30.0</span><span class="w"> </span><span class="m m-Double">0.0.0.255</span><span class="w"> </span><span class="nx">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="nx">exit</span>
+<span class="nx">router</span><span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="mi">65430</span>
+<span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="nx">router</span><span class="o">-</span><span class="nx">id</span><span class="w"> </span><span class="m m-Double">30.1.1.1</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">100.23.31.1</span><span class="w"> </span><span class="nx">remote</span><span class="o">-</span><span class="k">as</span><span class="w"> </span><span class="mi">65420</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">192.168.30.0</span><span class="w"> </span><span class="nx">mask</span><span class="w"> </span><span class="m m-Double">255.255.255.0</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">30.1.1.1</span><span class="w"> </span><span class="nx">mask</span><span class="w"> </span><span class="m m-Double">255.255.255.255</span>
+<span class="nx">exit</span>
+<span class="nx">end</span>
+<span class="nx">write</span>
+</code></pre></div>
+
+<blockquote>
+<p><code>100.31.41.0/30</code> 属于 <strong>区域 1</strong>（网点所在区域），其余在区域 0。R31 因此成为 <strong>ABR</strong>：区域边界划在它的 <code>G0/0</code> 上，所以既是区域 0 的成员，也是区域 1 的成员。
+<strong>一条链路的两端必须在同一个区域</strong>——OSPF 的 Hello 报文带 Area ID 字段，收到的区域号不一致会直接丢弃，连 <code>INIT</code> 状态都进不去。</p>
+</blockquote>
+<h3>R11（AS 65410，把 OSPF 10 送进 BGP）</h3>
+<p>R11 在 OSPF 阶段只配了内网三个口，对承载网的 <code>G0/1</code> 还没配，这一步补上：</p>
+<div class="highlight"><pre><span></span><code><span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">100.11.21.1</span><span class="w"> </span><span class="m m-Double">255.255.255.252</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="nx">router</span><span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="mi">65410</span>
+<span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="nx">router</span><span class="o">-</span><span class="nx">id</span><span class="w"> </span><span class="m m-Double">10.3.3.3</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">100.11.21.2</span><span class="w"> </span><span class="nx">remote</span><span class="o">-</span><span class="k">as</span><span class="w"> </span><span class="mi">65420</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">10.3.3.3</span><span class="w"> </span><span class="nx">mask</span><span class="w"> </span><span class="m m-Double">255.255.255.255</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">100.11.21.0</span><span class="w"> </span><span class="nx">mask</span><span class="w"> </span><span class="m m-Double">255.255.255.252</span>
+<span class="w"> </span><span class="nx">redistribute</span><span class="w"> </span><span class="nx">ospf</span><span class="w"> </span><span class="mi">10</span>
+<span class="w"> </span><span class="nx">distance</span><span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="mi">200</span><span class="w"> </span><span class="mi">200</span><span class="w"> </span><span class="mi">200</span>
+<span class="nx">exit</span>
+<span class="nx">end</span>
+<span class="nx">write</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong><code>network 100.11.21.0 mask 255.255.255.252</code> 不能省。</strong> 这条 AS 边界链路没进 OSPF，如果也不手动 <code>network</code>，承载网里的 R22/R23/R31 就都不知道 <code>100.11.21.0/30</code> 在哪，<strong>回包直接丢</strong>。现象很迷惑：R11 <code>ping 192.168.30.254</code>（R31 本地地址）能通，<code>ping 192.168.30.1</code>（PC3）不通——因为前者不需要回程路由。</p>
+<p><strong><code>distance bgp 200 200 200</code></strong> 把 eBGP 的管理距离从 20 提到 200，让 R11 去网点时优先用 OSPF（110）走隧道，而不是走承载网绕一圈。</p>
+</blockquote>
+<h3>PC3（分公司终端）</h3>
+<p>PC3 是 IOL 冒充的终端，<strong>它的 <code>ip routing</code> 是开启状态</strong>，所以配 <code>ip route</code> 而不是 <code>ip default-gateway</code>：</p>
+<div class="highlight"><pre><span></span><code><span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">Ethernet0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">192.168.30.1</span><span class="w"> </span><span class="m m-Double">255.255.255.0</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="nx">ip</span><span class="w"> </span><span class="nx">route</span><span class="w"> </span><span class="m m-Double">0.0.0.0</span><span class="w"> </span><span class="m m-Double">0.0.0.0</span><span class="w"> </span><span class="m m-Double">192.168.30.254</span>
+<span class="nx">end</span>
+</code></pre></div>
+
+<h3>验证</h3>
+<div class="highlight"><pre><span></span><code><span class="k">show</span><span class="w"> </span><span class="nv">ip</span><span class="w"> </span><span class="nv">bgp</span><span class="w"> </span><span class="nv">summary</span><span class="w">       </span><span class="o">!</span><span class="w"> </span>五个邻居全部<span class="w"> </span><span class="nv">Established</span>（<span class="mi">2</span><span class="w"> </span>条<span class="w"> </span><span class="nv">eBGP</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span>条<span class="w"> </span><span class="nv">IBGP</span>）
+<span class="k">show</span><span class="w"> </span><span class="nv">ip</span><span class="w"> </span><span class="nv">bgp</span><span class="w">               </span><span class="o">!</span><span class="w"> </span><span class="nv">R31</span><span class="w"> </span>上应看到<span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">11</span>.<span class="mi">0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">12</span>.<span class="mi">0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">40</span>.<span class="mi">0</span>
+<span class="k">show</span><span class="w"> </span><span class="nv">ip</span><span class="w"> </span><span class="nv">route</span><span class="w"> </span><span class="nv">bgp</span>
+<span class="nv">R11</span>:<span class="w"> </span><span class="nv">ping</span><span class="w"> </span><span class="mi">30</span>.<span class="mi">1</span>.<span class="mi">1</span>.<span class="mi">1</span><span class="w">        </span><span class="o">!</span><span class="w"> </span>承载网内部<span class="w"> </span><span class="nv">loopback</span><span class="w"> </span>通
+<span class="nv">R11</span>:<span class="w"> </span><span class="nv">ping</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">30</span>.<span class="mi">1</span><span class="w">    </span><span class="o">!</span><span class="w"> </span>打到<span class="w"> </span><span class="nv">PC3</span>，证明业务可达
+</code></pre></div>
+
+<p><code>show ip bgp summary</code> 状态对照：</p>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+<th>常见原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Idle</code></td>
+<td>没发起连接</td>
+<td>没有到邻居的路由、<code>remote-as</code> 写错</td>
+</tr>
+<tr>
+<td><code>Active</code></td>
+<td>尝试建立 TCP 179</td>
+<td><strong>邻居地址不可达</strong>（loopback 没通告进 IGP）</td>
+</tr>
+<tr>
+<td><code>Connect</code></td>
+<td>TCP 握手中</td>
+<td>中间有 ACL 拦 179</td>
+</tr>
+<tr>
+<td><code>OpenSent</code> / <code>OpenConfirm</code></td>
+<td>参数协商</td>
+<td>AS 号不匹配、router-id 冲突</td>
+</tr>
+<tr>
+<td><code>Established</code></td>
+<td>成功</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>阶段五：VPN 主备路径</h2>
+<p>需求 d 要求"网点访问总公司主用 VPN，只有 VPN 异常才绕行分公司"。这需要<strong>两端各自准备</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>主用</th>
+<th>备用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>网点 → 总公司（R41 侧）</td>
+<td>静态 <code>192.168.11.0/24 → 10.0.0.13</code>（AD 1）</td>
+<td>静态 <code>→ 100.31.41.2</code>（AD 100）</td>
+</tr>
+<tr>
+<td>总公司 → 网点（R11 侧）</td>
+<td>OSPF 外部路由（R12 重分布，metric 20）</td>
+<td>OSPF 外部路由（R11 重分布，metric 200）</td>
+</tr>
+</tbody>
+</table>
+<h3>第一步：R41 加入 OSPF 30 区域 1</h3>
+<p>R31 的 <code>G0/0</code>（<code>100.31.41.0/30</code>）在第 4 阶段已经划进<strong>区域 1</strong>，这里只需把 R41 接进来：</p>
+<div class="highlight"><pre><span></span><code><span class="o">!</span><span class="w"> </span><span class="nv">R41</span>
+<span class="nv">configure</span><span class="w"> </span><span class="nv">terminal</span>
+<span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">30</span>
+<span class="w"> </span><span class="nv">router</span><span class="o">-</span><span class="nv">id</span><span class="w"> </span><span class="mi">40</span>.<span class="mi">1</span>.<span class="mi">1</span>.<span class="mi">1</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">40</span>.<span class="mi">1</span>.<span class="mi">1</span>.<span class="mi">1</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">1</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">100</span>.<span class="mi">31</span>.<span class="mi">41</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">3</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">1</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">40</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">255</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">1</span>
+<span class="k">exit</span>
+<span class="nv">no</span><span class="w"> </span><span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">1</span>
+<span class="k">end</span>
+<span class="nv">write</span>
+</code></pre></div>
+
+<h3>第二步：R31 把网点网段送进 BGP</h3>
+<div class="highlight"><pre><span></span><code><span class="o">!</span><span class="w"> </span><span class="nv">R31</span>
+<span class="nv">configure</span><span class="w"> </span><span class="nv">terminal</span>
+<span class="nv">router</span><span class="w"> </span><span class="nv">bgp</span><span class="w"> </span><span class="mi">65430</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">40</span>.<span class="mi">0</span><span class="w"> </span><span class="nv">mask</span><span class="w"> </span><span class="mi">255</span>.<span class="mi">255</span>.<span class="mi">255</span>.<span class="mi">0</span>
+<span class="k">exit</span>
+<span class="k">end</span>
+<span class="nv">write</span>
+</code></pre></div>
+
+<p>验证：</p>
+<div class="highlight"><pre><span></span><code><span class="n">R41</span><span class="o">:</span><span class="w"> </span><span class="n">show</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">ospf</span><span class="w"> </span><span class="n">neighbor</span><span class="w">                 </span><span class="o">!</span><span class="w"> </span><span class="mf">100.31</span><span class="o">.</span><span class="mf">41.2</span><span class="w"> </span><span class="err">为</span><span class="w"> </span><span class="n">Full</span>
+<span class="n">R31</span><span class="o">:</span><span class="w"> </span><span class="n">show</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">route</span><span class="w"> </span><span class="n">ospf</span><span class="w">                    </span><span class="o">!</span><span class="w"> </span><span class="n">O</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">40.0</span><span class="o">/</span><span class="mi">24</span><span class="w"> </span><span class="n">via</span><span class="w"> </span><span class="mf">100.31</span><span class="o">.</span><span class="mf">41.1</span>
+<span class="n">R31</span><span class="o">:</span><span class="w"> </span><span class="n">show</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">bgp</span><span class="w">                           </span><span class="o">!</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">40.0</span><span class="w"> </span><span class="err">带</span><span class="w"> </span><span class="n">Weight</span><span class="w"> </span><span class="mi">32768</span><span class="err">（本地发起）</span>
+</code></pre></div>
+
+<blockquote>
+<p>BGP 的 <code>network</code> 有一个硬性要求：<strong>路由表里必须存在完全相同的精确前缀</strong>，否则静默不通告、也不报错。所以 <code>192.168.30.0/24</code> 必须先在 R31 上有承载接口（<code>G0/2</code>），否则配了等于没配。</p>
+</blockquote>
+<h3>第三步：给总公司侧补一条"劣于 VPN"的备份入口</h3>
+<p>隧道 up 时，<code>192.168.40.0/24</code> 在 OSPF 10 里由 R12 的 <code>redistribute static</code>（metric 20）提供。隧道 down 时这条消失，SW11/SW12 就查不到路由——<strong>PC1 会直接丢包</strong>，因为网关无路由时连 ICMP 不可达都不回。</p>
+<p>所以要让 R11 也提供一条，但 metric 更大：</p>
+<div class="highlight"><pre><span></span><code><span class="p">!</span><span class="w"> </span><span class="nx">R11</span>
+<span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="nx">ip</span><span class="w"> </span><span class="nx">route</span><span class="w"> </span><span class="m m-Double">192.168.40.0</span><span class="w"> </span><span class="m m-Double">255.255.255.0</span><span class="w"> </span><span class="m m-Double">100.11.21.2</span><span class="w"> </span><span class="mi">150</span>
+<span class="nx">access</span><span class="o">-</span><span class="nx">list</span><span class="w"> </span><span class="mi">30</span><span class="w"> </span><span class="nx">permit</span><span class="w"> </span><span class="m m-Double">192.168.40.0</span><span class="w"> </span><span class="m m-Double">0.0.0.255</span>
+<span class="nx">route</span><span class="o">-</span><span class="nx">map</span><span class="w"> </span><span class="nx">RM</span><span class="o">-</span><span class="nx">STATIC2</span><span class="w"> </span><span class="nx">permit</span><span class="w"> </span><span class="mi">10</span>
+<span class="w"> </span><span class="k">match</span><span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="mi">30</span>
+<span class="w"> </span><span class="nx">set</span><span class="w"> </span><span class="nx">metric</span><span class="w"> </span><span class="mi">200</span>
+<span class="nx">exit</span>
+<span class="nx">router</span><span class="w"> </span><span class="nx">ospf</span><span class="w"> </span><span class="mi">10</span>
+<span class="w"> </span><span class="nx">redistribute</span><span class="w"> </span><span class="nx">static</span><span class="w"> </span><span class="nx">subnets</span><span class="w"> </span><span class="nx">route</span><span class="o">-</span><span class="nx">map</span><span class="w"> </span><span class="nx">RM</span><span class="o">-</span><span class="nx">STATIC2</span>
+<span class="nx">exit</span>
+<span class="nx">end</span>
+<span class="nx">write</span>
+</code></pre></div>
+
+<p>三个参数的设计意图：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>取值</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>静态路由下一跳</td>
+<td><code>100.11.21.2</code>（R21）</td>
+<td>备用路径入口，交给承载网</td>
+</tr>
+<tr>
+<td><strong>管理距离 150</strong></td>
+<td>150</td>
+<td>隧道正常时 OSPF（110）胜出，静态不装表；<strong>只有 OSPF 那条消失，静态才装表</strong></td>
+</tr>
+<tr>
+<td>OSPF 外部 metric</td>
+<td><code>set metric 200</code></td>
+<td>劣于 R12 的 20，平时不会被选中</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>重分布只对已经装进路由表的路由生效</strong>。所以 AD 必须设成 150：设成 100 会长期抢在隧道前面（R11 的流量天天绕承载网），设成 250 则永远装不上表，也就永远重分布不出去。</p>
+</blockquote>
+<p>最终形成三层优先级压制，切换与回切都自动完成：</p>
+<div class="highlight"><pre><span></span><code>隧道正常：SW11 收到两条外部路由  →  选 metric 20（走 R12 隧道）
+隧道断开：R12 的静态消失、外部路由撤销  →  SW11 落到 metric 200（走 R11）
+恢复后  ：metric 20 重新出现  →  SW11 自动切回
+</code></pre></div>
+
+<hr>
+<h2>终端与 PC 配置</h2>
+<table>
+<thead>
+<tr>
+<th>终端</th>
+<th>IP</th>
+<th>网关</th>
+<th>配置方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC1</td>
+<td><code>192.168.11.1/24</code></td>
+<td><code>192.168.11.254</code></td>
+<td><code>ip default-gateway</code>（routing 关闭）</td>
+</tr>
+<tr>
+<td>PC2</td>
+<td><code>192.168.12.1/24</code></td>
+<td><code>192.168.12.254</code></td>
+<td><code>ip default-gateway</code>（routing 关闭）</td>
+</tr>
+<tr>
+<td>PC3</td>
+<td><code>192.168.30.1/24</code></td>
+<td><code>192.168.30.254</code></td>
+<td><code>ip route</code>（routing 开启）</td>
+</tr>
+<tr>
+<td>PC4</td>
+<td><code>192.168.40.1/24</code></td>
+<td><code>192.168.40.254</code></td>
+<td><code>ip default-gateway</code>（routing 关闭）</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="p">!</span><span class="w"> </span><span class="nx">PC1</span><span class="err">（</span><span class="nx">PC2</span><span class="w"> </span><span class="nx">同理</span><span class="err">，</span><span class="nx">换成</span><span class="w"> </span><span class="nx">VLAN</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="nx">的地址和网关</span><span class="err">）</span>
+<span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">Ethernet0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">192.168.11.1</span><span class="w"> </span><span class="m m-Double">255.255.255.0</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="nx">ip</span><span class="w"> </span><span class="k">default</span><span class="o">-</span><span class="nx">gateway</span><span class="w"> </span><span class="m m-Double">192.168.11.254</span>
+<span class="nx">end</span>
+
+<span class="p">!</span><span class="w"> </span><span class="nx">PC4</span>
+<span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">Ethernet0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">192.168.40.1</span><span class="w"> </span><span class="m m-Double">255.255.255.0</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="nx">ip</span><span class="w"> </span><span class="k">default</span><span class="o">-</span><span class="nx">gateway</span><span class="w"> </span><span class="m m-Double">192.168.40.254</span>
+<span class="nx">end</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong>判断该用哪条命令</strong>：<code>show ip route</code> 显示 <code>Gateway of last resort is not set</code> → 用 <code>ip route</code>（routing 开启）；显示 <code>Default gateway is not set</code> → 用 <code>ip default-gateway</code>（routing 关闭）。同一套实验里两台 IOL 可能是两种状态。</p>
+<p><strong>IOL 的接口默认是 <code>administratively down</code></strong>，不敲 <code>no shutdown</code> 即使配了 IP 也不会 up。</p>
+</blockquote>
+<hr>
+<h2>验证记录</h2>
+<p>整条链路配完后，按需求逐条验证，结果如下：</p>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>验证方法</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>PC4 <code>ping 192.168.11.1</code></td>
+<td><strong>5/5</strong>，<code>traceroute</code> 走 <code>192.168.40.254 → 10.0.0.13 → 10.0.0.5 → 192.168.11.1</code></td>
+</tr>
+<tr>
+<td>a</td>
+<td>R11 <code>ping 192.168.30.1</code>（PC3）</td>
+<td><strong>5/5</strong>，RTT 2/7/16 ms</td>
+</tr>
+<tr>
+<td>b</td>
+<td>PC2 <code>ping 100.1.1.254</code></td>
+<td>通，证明 NAT 转换与 ACL 101 正确</td>
+</tr>
+<tr>
+<td>d 主用</td>
+<td>PC1 <code>ping 192.168.40.1</code></td>
+<td><strong>5/5</strong>，RTT 10/17/37 ms，<code>traceroute</code> 第 2 跳 <code>10.0.0.6</code>（R12）</td>
+</tr>
+<tr>
+<td>d 切换</td>
+<td>双端 <code>Tunnel 1</code> shutdown 后 PC1 <code>ping 192.168.40.1</code></td>
+<td><strong>5/5</strong>，RTT 8/236/1017 ms（绕行六跳的代价）</td>
+</tr>
+<tr>
+<td>d 回切</td>
+<td>双端 <code>no shutdown</code> 后 PC1 <code>ping</code></td>
+<td><strong>5/5</strong>，RTT 回到 15/27/54 ms</td>
+</tr>
+</tbody>
+</table>
+<p>切换期间的路由变化，三台设备同时可以交叉验证：</p>
+<table>
+<thead>
+<tr>
+<th>设备</th>
+<th>隧道 up</th>
+<th>隧道 down</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R41 <code>show ip route 192.168.11.0</code></td>
+<td><code>via 10.0.0.13</code>（AD 1）</td>
+<td><code>via 100.31.41.2</code>（<strong>AD 100</strong>）</td>
+</tr>
+<tr>
+<td>R11 <code>show ip route 192.168.40.0</code></td>
+<td>OSPF <code>[110/20]</code></td>
+<td>静态 <code>S [150/0] via 100.11.21.2</code></td>
+</tr>
+<tr>
+<td>SW11 <code>show ip route 192.168.40.0</code></td>
+<td>OSPF <code>[110/20] via 10.0.0.6</code></td>
+<td>OSPF <code>[110/200] via 10.0.0.2</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>踩坑汇总与版本差异</h2>
+<h3>一、配置层面的坑</h3>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R12/R41 公网互 ping 不通，隧道 line protocol down</td>
+<td>一端掩码写成 <code>/30</code>、另一端 <code>/24</code>，彼此认为对方不在同网段</td>
+<td>掩码统一</td>
+</tr>
+<tr>
+<td>有 IKE 没 IPsec SA</td>
+<td>只配到 <code>transform-set</code> 就停了，缺 ACL、crypto map、接口挂载</td>
+<td>补全第二部分，<code>show crypto map</code> 要显示 <code>(Complete)</code></td>
+</tr>
+<tr>
+<td>隧道内 ping 通、业务不通</td>
+<td>NAT 把 VPN 流量也翻译了</td>
+<td>ACL 101 里加两条 <code>deny</code>，且必须排在 <code>permit</code> 前</td>
+</tr>
+<tr>
+<td>办公网 ping 公网返回 <code>U</code></td>
+<td><code>100.1.1.0/24</code> 没进 OSPF，交换机不知道出口在哪</td>
+<td>R12 加 <code>network 100.1.1.0 0.0.0.255 area 0</code></td>
+</tr>
+<tr>
+<td>BGP 配了 <code>network</code> 但不通告</td>
+<td>路由表里没有该精确前缀（网段没有承载接口）</td>
+<td>先配承载接口，<code>network</code> 会自动生效，无需重打</td>
+</tr>
+<tr>
+<td>R11 ping PC3 不通、ping R31 通</td>
+<td>AS 边界链路没人通告，回程丢包</td>
+<td>R11 加 <code>network 100.11.21.0 mask 255.255.255.252</code></td>
+</tr>
+<tr>
+<td>只关 R41 隧道，PC1 全丢包、不切换</td>
+<td><strong>GRE 假活</strong>：R12 隧道仍 up，继续以 metric 20 抢着发路由</td>
+<td>测试时两端一起 <code>shutdown</code>；或配 GRE keepalive / IP SLA 探测</td>
+</tr>
+<tr>
+<td>PC 配了 IP 但 ping 不通网关</td>
+<td>IOL 接口默认 <code>administratively down</code></td>
+<td>接口下 <code>no shutdown</code></td>
+</tr>
+<tr>
+<td>PC3 回包不到</td>
+<td>缺默认网关（routing 已开启，需 <code>ip route</code>）</td>
+<td>按 <code>show ip route</code> 的提示选命令</td>
+</tr>
+</tbody>
+</table>
+<h3>二、锐捷 RGOS 版本差异（照这个写，否则报错）</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>通用写法</th>
+<th>本环境必须写</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IKE 加密算法</td>
+<td><code>encryption aes</code></td>
+<td><code>encryption aes-128</code></td>
+</tr>
+<tr>
+<td>transform-set</td>
+<td><code>esp-aes esp-sha-hmac</code></td>
+<td><code>esp-aes-128 esp-sha-hmac</code></td>
+</tr>
+<tr>
+<td>隧道挂 IPsec</td>
+<td><code>tunnel protection ipsec profile PF</code></td>
+<td><strong>不支持</strong>，改用 crypto map 挂物理公网口</td>
+</tr>
+<tr>
+<td>GRE keepalive</td>
+<td><code>keepalive 5 3</code></td>
+<td><strong>不支持</strong>，需靠 IP SLA 或双端 shutdown 模拟</td>
+</tr>
+<tr>
+<td>BGP 重分布进 OSPF</td>
+<td><code>redistribute bgp 65410 subnets</code></td>
+<td><strong>不支持</strong> <code>subnets</code> / <code>route-map</code>，改用静态路由 + <code>redistribute static</code></td>
+</tr>
+<tr>
+<td>静态重分布进 OSPF</td>
+<td><code>redistribute static subnets route-map X</code></td>
+<td><strong>支持</strong>，本项目正是用这条</td>
+</tr>
+</tbody>
+</table>
+<h3>三、排错顺序建议</h3>
+<div class="highlight"><pre><span></span><code>①<span class="w"> </span><span class="k">show</span><span class="w"> </span><span class="nv">ip</span><span class="w"> </span><span class="nv">interface</span><span class="w"> </span><span class="nv">brief</span><span class="w">        </span>接口是否<span class="w"> </span><span class="nv">up</span><span class="o">/</span><span class="nv">up</span>、<span class="nv">IP</span><span class="w"> </span>是否在正确的口上
+②<span class="w"> </span><span class="nv">ping</span><span class="w"> </span>逐跳<span class="w">                        </span>先同网段、再对端、最后跨网段
+③<span class="w"> </span><span class="k">show</span><span class="w"> </span><span class="nv">ip</span><span class="w"> </span><span class="nv">route</span><span class="w">                   </span>路由有没有、下一跳对不对
+④<span class="w"> </span><span class="k">show</span><span class="w"> </span><span class="nv">ip</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="nv">neighbor</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">show</span><span class="w"> </span><span class="nv">ip</span><span class="w"> </span><span class="nv">bgp</span><span class="w"> </span><span class="nv">summary</span><span class="w">   </span>协议邻居是否<span class="w"> </span><span class="nv">Established</span>
+⑤<span class="w"> </span><span class="k">show</span><span class="w"> </span><span class="nv">crypto</span><span class="w"> </span><span class="nv">isakmp</span><span class="w"> </span><span class="nv">sa</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">show</span><span class="w"> </span><span class="nv">crypto</span><span class="w"> </span><span class="nv">ipsec</span><span class="w"> </span><span class="nv">sa</span><span class="w">  </span>隧道协商到第几步
+⑥<span class="w"> </span><span class="nv">debug</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nv">undebug</span><span class="w"> </span><span class="nv">all</span><span class="w">             </span>前五步都无解时再看报文
+</code></pre></div>
+
+<p><strong>永远从下往上查</strong>：接口 → 二层 → 三层路由 → 协议邻居 → 隧道 → 业务。跳过任何一层都会绕远路。</p>
+<hr>
+<h2>小结</h2>
+<p>这道实验题的价值在于<strong>四套技术必须串起来才有意义</strong>：</p>
+<ul>
+<li><strong>MSTP + VRRP</strong> 解决"网关不能是单点"，但只有 L2 根桥和 L3 网关对齐，冗余才真的省路径；</li>
+<li><strong>OSPF 多区域</strong> 解决"内网网段怎么传"，ABR 把区域 1 的路由汇总进区域 0，BGP 才有东西可送；</li>
+<li><strong>BGP</strong> 解决"跨 AS 怎么互通"，但 <code>network</code> 的前缀必须真实存在、AS 边界链路必须显式通告，两个坑都不报错；</li>
+<li><strong>GRE over IPsec</strong> 解决"私网怎么过公网、怎么加密"，而 ACL 要匹配外层 GRE 而不是内层私网——这一点想通了，整套 VPN 配置就顺了。</li>
+</ul>
+<p>最后的主备切换，本质上是<strong>用管理距离和 OSPF 外部 metric 排出一个优先级序列</strong>：<code>1 → 100</code>（R41 侧）、<code>20 → 200</code>（R11 侧）。路由协议本身不负责感知隧道死活，感知靠的是接口状态——这也解释了为什么"只关对端"会造成 GRE 假活，以及真实网络里为什么要配 BFD、IP SLA 这类探测机制。</p>
+<hr>
+<p><em>实验环境：Eve-NG 5.1 + 锐捷 RGOS，全部配置已在仿真环境实测通过。</em></p>
+        </div>
+    </article>
+</div>
+
+<!-- ===== 右下角返回按钮 ===== -->
+<button id="back-home" onclick="window.location.href='https://codeshy-1119.github.io/'">🏠 返回</button>
+
+<style>
+    /* ===== 全局重置 ===== */
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow-y: auto;
+        background: transparent;
+    }
+
+    /* ===== 文章内容（毛玻璃卡片，居中） ===== */
+    #article-content {
+        position: relative;
+        z-index: 1;
+        margin-top: 10vh;
+        margin-bottom: 10vh;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 20px;
+    }
+    #article-content article {
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 40px 45px;
+        box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+        color: #222;
+        line-height: 1.8;
+        font-size: 1.05rem;
+    }
+
+    /* ===== 文章标题 ===== */
+    .article-title {
+        font-size: 2.2rem;
+        margin-bottom: 10px;
+        color: #1a3a2a;
+        text-align: left;
+        border-bottom: 3px solid #2a8a5a;
+        padding-bottom: 15px;
+    }
+    .article-meta {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 25px;
+        text-align: left;
+    }
+    .article-meta a {
+        color: #2a7a5a;
+        text-decoration: none;
+    }
+    .article-meta a:hover {
+        text-decoration: underline;
+    }
+
+    /* ===== 文章正文 ===== */
+    .article-body {
+        text-align: left;
+    }
+    .article-body p {
+        margin-bottom: 1.2em;
+    }
+    .article-body h2, .article-body h3 {
+        margin-top: 1.8em;
+        margin-bottom: 0.6em;
+        color: #1a3a2a;
+    }
+    .article-body img {
+        max-width: 100%;
+        border-radius: 10px;
+        margin: 20px 0;
+        display: block;
+    }
+    .article-body pre, .article-body code {
+        background: #f0f0f0;
+        border-radius: 6px;
+        padding: 2px 6px;
+        font-size: 0.95rem;
+    }
+    .article-body pre {
+        padding: 16px;
+        overflow-x: auto;
+    }
+
+    /* ===== 返回按钮 ===== */
+    #back-home {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        z-index: 10;
+        padding: 14px 22px;
+        background: rgba(42, 157, 143, 0.9);
+        color: #fff;
+        border: none;
+        border-radius: 40px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        backdrop-filter: blur(4px);
+        transition: background 0.2s, transform 0.2s;
+    }
+    #back-home:hover {
+        background: rgba(42, 157, 143, 1);
+        transform: scale(1.05);
+    }
+    #back-home:active {
+        transform: scale(0.95);
+    }
+
+    /* ============================================================ */
+    /* ===== 目录相关样式 ===== */
+    /* ============================================================ */
+
+    /* ----- 目录切换按钮（固定左侧） ----- */
+    #toc-toggle {
+        position: fixed;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 100;
+        padding: 12px 14px;
+        background: rgba(42, 157, 143, 0.85);
+        color: #fff;
+        border: none;
+        border-radius: 30px;
+        font-size: 1.1rem;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+        backdrop-filter: blur(4px);
+        transition: background 0.2s, transform 0.2s;
+        writing-mode: vertical-lr;
+        letter-spacing: 4px;
+        border-radius: 20px;
+    }
+    #toc-toggle:hover {
+        background: rgba(42, 157, 143, 1);
+        transform: translateY(-50%) scale(1.05);
+    }
+
+    /* ----- 目录面板（左侧滑出） ----- */
+    #toc-panel {
+        position: fixed;
+        left: -320px;          /* 默认隐藏 */
+        top: 0;
+        width: 300px;
+        height: 100vh;
+        z-index: 200;
+        background: rgba(20, 30, 25, 0.92);
+        backdrop-filter: blur(12px);
+        box-shadow: 2px 0 30px rgba(0,0,0,0.3);
+        transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        padding: 20px 10px 20px 20px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid rgba(255,255,255,0.1);
+        overflow: hidden;
+    }
+    #toc-panel.open {
+        left: 0;
+    }
+
+    #toc-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #e0f0e8;
+        font-size: 1.1rem;
+        font-weight: bold;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(255,255,255,0.15);
+        flex-shrink: 0;
+    }
+    #toc-close {
+        background: none;
+        border: none;
+        color: #ccc;
+        font-size: 1.4rem;
+        cursor: pointer;
+        padding: 0 8px;
+        transition: color 0.2s;
+    }
+    #toc-close:hover {
+        color: #fff;
+    }
+
+    #toc-content {
+        flex: 1;
+        overflow-y: auto;
+        padding-top: 16px;
+        padding-right: 8px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255,255,255,0.2) transparent;
+    }
+    #toc-content::-webkit-scrollbar {
+        width: 4px;
+    }
+    #toc-content::-webkit-scrollbar-thumb {
+        background: rgba(255,255,255,0.2);
+        border-radius: 4px;
+    }
+
+    #toc-content ul {
+        list-style: none;
+        padding-left: 0;
+        margin: 0;
+    }
+    #toc-content li {
+        margin-bottom: 6px;
+        line-height: 1.5;
+    }
+    #toc-content li.has-children > ul {
+        display: none;
+    }
+    #toc-content li.has-children.expanded > ul {
+        display: block;
+    }
+    #toc-content .toc-disclosure {
+        width: 22px;
+        height: 28px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #bdd9d0;
+        cursor: pointer;
+        font-size: 0.9rem;
+        line-height: 28px;
+        text-align: center;
+        vertical-align: top;
+    }
+    #toc-content .toc-disclosure:hover {
+        color: #fff;
+    }
+    #toc-content li.has-children > a {
+        display: inline-block;
+        width: calc(100% - 26px);
+        box-sizing: border-box;
+    }
+    #toc-content a {
+        color: #bdd9d0;
+        text-decoration: none;
+        font-size: 0.92rem;
+        display: block;
+        padding: 4px 10px 4px 6px;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+        word-break: break-word;
+    }
+    #toc-content a:hover {
+        background: rgba(255,255,255,0.08);
+        color: #fff;
+    }
+    /* 层级缩进 */
+    #toc-content ul ul {
+        padding-left: 18px;
+    }
+    /* 当前高亮（滚动时） */
+    #toc-content a.active {
+        background: rgba(42, 157, 143, 0.3);
+        color: #7ad0b5;
+        border-left: 3px solid #2a8a5a;
+    }
+
+    /* 移动端适配：窄屏时调整按钮位置和面板宽度 */
+    @media (max-width: 700px) {
+        #toc-toggle {
+            left: 10px;
+            padding: 10px 10px;
+            font-size: 0.9rem;
+            border-radius: 16px;
+        }
+        #toc-panel {
+            width: 260px;
+            left: -280px;
+        }
+        #toc-panel.open {
+            left: 0;
+        }
+        #toc-content a {
+            font-size: 0.85rem;
+        }
+        #toc-content .toc-disclosure {
+            width: 20px;
+        }
+    }
+
+    /* ===== 隐藏原主题侧边栏、footer ===== */
+    .row .col-sm-3,
+    .row .col-md-3,
+    .row .col-lg-3 {
+        display: none !important;
+    }
+    .row .col-sm-9,
+    .row .col-md-9,
+    .row .col-lg-9 {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+    }
+    footer {
+        display: none !important;
+    }
+</style>
+
+<!-- ===== JavaScript：生成目录 + 交互 ===== -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ----- 1. 从文章正文提取标题生成目录 -----
+    var articleBody = document.querySelector('.article-body');
+    if (!articleBody) return;
+
+    var headings = articleBody.querySelectorAll('h1, h2, h3, h4, h5, h6');
+    if (headings.length === 0) {
+        document.getElementById('toc-toggle').style.display = 'none';
+        return;
+    }
+
+    var tocList = document.createElement('ul');
+    var stack = [tocList];
+    var parentLevel = 1; // 从 h1 开始
+
+    headings.forEach(function(heading) {
+        var level = parseInt(heading.tagName.charAt(1));
+
+        // 生成锚点 id（如果没有）
+        if (!heading.id) {
+            heading.id = 'toc-' + heading.textContent.trim()
+                .replace(/\s+/g, '-')
+                .replace(/[^a-zA-Z0-9\u4e00-\u9fa5\-]/g, '');
+        }
+
+        // 调整层级栈
+        while (level > parentLevel) {
+            var newList = document.createElement('ul');
+            var lastLi = stack[stack.length-1].lastElementChild;
+            if (lastLi && lastLi.tagName === 'LI') {
+                lastLi.appendChild(newList);
+                stack.push(newList);
+                parentLevel++;
+            } else {
+                var li = document.createElement('li');
+                li.style.listStyle = 'none';
+                stack[stack.length-1].appendChild(li);
+                var subUl = document.createElement('ul');
+                li.appendChild(subUl);
+                stack.push(subUl);
+                parentLevel++;
+            }
+        }
+        while (level < parentLevel) {
+            stack.pop();
+            parentLevel--;
+        }
+
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + heading.id;
+        a.textContent = heading.textContent.trim();
+        a.addEventListener('click', function(e) {
+            e.preventDefault();
+            var target = document.getElementById(this.getAttribute('href').substring(1));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+        li.appendChild(a);
+        stack[stack.length-1].appendChild(li);
+    });
+
+    var tocContainer = document.getElementById('toc-content');
+    tocContainer.appendChild(tocList);
+
+    // ----- 2. 为有子目录的条目添加展开/收起按钮 -----
+    tocContainer.querySelectorAll('li').forEach(function(li) {
+        var childList = li.querySelector(':scope > ul');
+        if (!childList) return;
+
+        li.classList.add('has-children');
+        var link = li.querySelector(':scope > a');
+        var disclosure = document.createElement('button');
+        disclosure.type = 'button';
+        disclosure.className = 'toc-disclosure';
+        disclosure.textContent = '▸';
+        disclosure.setAttribute('aria-expanded', 'false');
+        disclosure.setAttribute('aria-label', '展开子目录');
+        disclosure.addEventListener('click', function() {
+            var expanded = li.classList.toggle('expanded');
+            disclosure.textContent = expanded ? '▾' : '▸';
+            disclosure.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            disclosure.setAttribute('aria-label', expanded ? '收起子目录' : '展开子目录');
+        });
+        li.insertBefore(disclosure, link);
+    });
+
+    // ----- 3. 面板展开/收起 -----
+    var panel = document.getElementById('toc-panel');
+    var toggleBtn = document.getElementById('toc-toggle');
+    var closeBtn = document.getElementById('toc-close');
+
+    function openToc() {
+        panel.classList.add('open');
+    }
+    function closeToc() {
+        panel.classList.remove('open');
+    }
+
+    toggleBtn.addEventListener('click', function() {
+        if (panel.classList.contains('open')) {
+            closeToc();
+        } else {
+            openToc();
+        }
+    });
+    closeBtn.addEventListener('click', closeToc);
+
+    document.addEventListener('click', function(e) {
+        if (panel.classList.contains('open')) {
+            var target = e.target;
+            if (!panel.contains(target) && target !== toggleBtn && !toggleBtn.contains(target)) {
+                closeToc();
+            }
+        }
+    });
+
+    // ----- 4. 滚动时高亮当前标题 -----
+    var tocLinks = tocContainer.querySelectorAll('a');
+    function setActiveLink() {
+        var activeId = null;
+        headings.forEach(function(h) {
+            var rect = h.getBoundingClientRect();
+            if (rect.top <= 120) {
+                activeId = h.id;
+            }
+        });
+        tocLinks.forEach(function(link) {
+            link.classList.remove('active');
+            if (activeId && link.getAttribute('href') === '#' + activeId) {
+                link.classList.add('active');
+                var parent = link.parentElement;
+                while (parent && parent !== tocContainer) {
+                    if (parent.tagName === 'LI' && parent.classList.contains('has-children')) {
+                        parent.classList.add('expanded');
+                        var button = parent.querySelector(':scope > .toc-disclosure');
+                        if (button) {
+                            button.textContent = '▾';
+                            button.setAttribute('aria-expanded', 'true');
+                            button.setAttribute('aria-label', '收起子目录');
+                        }
+                    }
+                    parent = parent.parentElement;
+                }
+            }
+        });
+    }
+    window.addEventListener('scroll', setActiveLink);
+    setActiveLink();
+});
+</script>
+
+
+    <!-- ===== 底部版权信息 ===== -->
+    <footer style="text-align:center;padding:20px;background:transparent;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,0.5);position:relative;z-index:1;">
+        <p>&copy; 才华恒毅的blog 2026</p>
+    </footer>
+
+    <style>
+        /* ===== 全局视频背景层 ===== */
+        #global-hero {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        #global-hero img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: cover;
+        }
+
+        /* ===== 导航栏（固定在顶部） ===== */
+        #navbar {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            z-index: 1000 !important;
+            padding: 12px 20px !important;
+            background: rgba(255, 255, 255, 0.15) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.15) !important;
+            box-sizing: border-box !important;
+            transition: background 0.3s !important;
+        }
+        #navbar:hover {
+            background: rgba(255, 255, 255, 0.25) !important;
+        }
+
+        .nav-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+        }
+        .nav-brand {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #fff;
+            text-decoration: none;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+            letter-spacing: 0.5px;
+        }
+        .nav-brand:hover {
+            color: #d4edda;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 6px 14px;
+            flex-wrap: wrap;
+        }
+        .nav-link {
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            font-size: 0.95rem;
+            padding: 6px 12px;
+            border-radius: 30px;
+            transition: background 0.2s, color 0.2s, transform 0.15s;
+            text-shadow: 0 1px 6px rgba(0,0,0,0.4);
+        }
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            transform: scale(1.04);
+        }
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.25);
+            color: #fff;
+        }
+
+        @media (max-width: 640px) {
+            #navbar {
+                padding: 10px 14px !important;
+            }
+            .nav-brand {
+                font-size: 1.05rem;
+            }
+            .nav-link {
+                font-size: 0.8rem;
+                padding: 4px 10px;
+            }
+            .nav-right {
+                gap: 4px 8px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+            #bg-video {
+                display: none;
+            }
+            #global-hero {
+                background: linear-gradient(135deg, #17372e, #2a806f);
+            }
+        }
+
+        /* ===== 给页面内容留出顶部空间 ===== */
+        body {
+            padding-top: 70px !important;
+            margin: 0 !important;
+            background: transparent !important;
+        }
+
+        /* ===== 确保所有内容层级在视频之上 ===== */
+        #navbar,
+        #header-fixed,
+        #content-drawer,
+        #archives-header,
+        #timeline,
+        #article-content,
+        #author-section,
+        #article-list,
+        #back-home,
+        #toggle-drawer,
+        footer {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== 修复右下角所有按钮的固定位置 ===== */
+        #back-home,
+        #toggle-drawer {
+            position: fixed !important;
+            bottom: 25px !important;
+            right: 25px !important;
+            z-index: 100 !important;
+        }
+
+        /* ===== 页面滚动时保持背景稳定 ===== */
+        html, body {
+            overflow-y: auto;
+        }
+    </style>
+
+    <!-- ===== 随机动态图片切换脚本 ===== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var currentPath = window.location.pathname.replace(/\/$/, '') || '/';
+            document.querySelectorAll('.nav-link').forEach(function(link) {
+                var linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/$/, '') || '/';
+                if (linkPath === currentPath || (linkPath === '/categories.html' && currentPath.indexOf('/category/') === 0) || (linkPath === '/tags.html' && currentPath.indexOf('/tag/') === 0) || (linkPath.indexOf('/author/') === 0 && currentPath.indexOf('/author/') === 0)) {
+                    link.classList.add('active');
+                    link.setAttribute('aria-current', 'page');
+                }
+            });
+
+            var video = document.getElementById('bg-video');
+            if (!video) return;
+
+            var imageList = [
+                '/images/blog.webp',
+                '/images/blog1.webp',
+                '/images/blog2.webp'
+            ];
+
+            var availableImages = [];
+            var checkCount = 0;
+            if (imageList.length === 0) {
+                imageList.push('/images/blog.webp');
+            }
+            imageList.forEach(function(src) {
+                var testImage = new Image();
+                testImage.src = src;
+                testImage.onload = function() {
+                    availableImages.push(src);
+                    checkCount++;
+                    if (checkCount === imageList.length) {
+                        applyRandomImage();
+                    }
+                };
+                testImage.onerror = function() {
+                    checkCount++;
+                    if (checkCount === imageList.length) {
+                        applyRandomImage();
+                    }
+                };
+            });
+
+            function applyRandomImage() {
+                if (availableImages.length === 0) {
+                    availableImages = imageList.slice(0, 1);
+                }
+                var randomIndex = Math.floor(Math.random() * availableImages.length);
+                document.getElementById('bg-video').src = availableImages[randomIndex];
+            }
+        });
+    </script>
+
+</body>
+</html>
