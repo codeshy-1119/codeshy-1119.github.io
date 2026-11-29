@@ -1985,6 +1985,33 @@ document.addEventListener('DOMContentLoaded', function() {
         body.night .article-card .read-more { color: #7fd6b0 !important; }
         body.night .article-card .card-image { background: #1e252d !important; }
 
+        /* ---- 分类 / 标签 目录页 ----
+           这两页的卡片样式写在自己的模板 <style> 里（白底），夜间需要单独覆盖。
+           选择器权重 body.night .xxx (0,2,0) 高于模板里的 .xxx (0,1,0)，
+           但仍加 !important，避免以后模板里再写内联样式时失效。 */
+        body.night .tag-cloud {
+            background: rgba(16,21,28,.58) !important;
+            border-color: rgba(255,255,255,.09) !important;
+        }
+        body.night .tag-pill,
+        body.night .directory-card {
+            background: rgba(38,45,55,.92) !important;
+            border-color: rgba(255,255,255,.09) !important;
+            color: #dbe7f0 !important;
+            box-shadow: 0 8px 28px rgba(0,0,0,.4) !important;
+        }
+        body.night .tag-pill:hover,
+        body.night .directory-card:hover {
+            background: rgba(50,60,72,.96) !important;
+        }
+        body.night .tag-pill small {
+            background: rgba(86,178,158,.92) !important;
+            color: #0b1a16 !important;
+        }
+        body.night .directory-card-body small { color: #94a1ae !important; }
+        body.night .directory-index,
+        body.night .directory-arrow { color: #7fd6b0 !important; }
+
         /* ---- 文章详情页 ---- */
         body.night #article-content article {
             background: rgba(30,36,45,.93) !important;
