@@ -4,6 +4,17 @@
     <title>才华恒毅的blog</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 尽早定下深浅色，避免暗色系统上先闪一下白底（body 还没解析，只能先标在 <html> 上） -->
+    <script>
+      (function () {
+        try {
+          var s = localStorage.getItem('caihua_isNight');
+          var dark = s === '1' || (s === null && window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.className += ' pre-dark';
+        } catch (e) {}
+      })();
+    </script>
     <!-- ===== 站点图标 ===== -->
     <link rel="icon" type="image/svg+xml" href="https://codeshy-1119.github.io/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="https://codeshy-1119.github.io/favicon-32x32.png" />
@@ -790,6 +801,67 @@ GigabitEthernet0/0/3    UP
         border-left: 3px solid #2a8a5a;
     }
 
+    /* ===== 宽屏右侧常驻目录（≥1500px 才出现，窄屏仍用左上角滑出面板） ===== */
+    #toc-rail { display: none; }
+    @media (min-width: 1500px) {
+        #toc-rail {
+            display: block;
+            position: fixed;
+            top: 110px;
+            right: 28px;
+            width: 220px;
+            max-height: calc(100vh - 240px);
+            overflow-y: auto;
+            padding: 14px 10px;
+            background: rgba(18, 30, 26, .55);
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 14px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 5;
+        }
+        #toc-rail::-webkit-scrollbar { width: 5px; }
+        #toc-rail::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, .18);
+            border-radius: 3px;
+        }
+    }
+    .toc-rail-title {
+        color: #e8f3ee;
+        font-size: .74rem;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        padding: 0 8px 10px;
+        margin-bottom: 8px;
+        border-bottom: 1px solid rgba(255, 255, 255, .1);
+    }
+    #toc-rail ul { list-style: none; margin: 0; padding: 0; }
+    #toc-rail li { margin: 1px 0; }
+    #toc-rail ul ul { padding-left: 14px; }
+    #toc-rail a {
+        display: block;
+        padding: 4px 8px;
+        border-left: 2px solid transparent;
+        border-radius: 6px;
+        color: #bdd9d0;
+        font-size: .86rem;
+        line-height: 1.45;
+        text-decoration: none;
+        transition: background .15s, color .15s, border-color .15s;
+        word-break: break-word;
+    }
+    #toc-rail a:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+    #toc-rail a.active {
+        background: rgba(42, 157, 143, .28);
+        color: #7ad0b5;
+        border-left-color: #2a8a5a;
+    }
+
+    /* 跳锚点时给固定导航栏留位置，否则标题会被顶栏压住 */
+    .article-body h2,
+    .article-body h3,
+    .article-body h4 { scroll-margin-top: 90px; }
+
     /* 移动端适配：窄屏时调整按钮位置和面板宽度 */
     @media (max-width: 700px) {
         #toc-toggle {
@@ -838,15 +910,21 @@ document.addEventListener('DOMContentLoaded', function() {
     var articleBody = document.querySelector('.article-body');
     if (!articleBody) return;
 
-    var headings = articleBody.querySelectorAll('h1, h2, h3, h4, h5, h6');
-    if (headings.length === 0) {
-        document.getElementById('toc-toggle').style.display = 'none';
+    // 只取正文里的 h2~h4：h1 是文章标题本身，混进来目录会多一条
+    var headings = Array.prototype.slice.call(
+        articleBody.querySelectorAll('h2, h3, h4')
+    );
+    var tocToggle = document.getElementById('toc-toggle');
+    // 只有一个小标题的时候目录没有意义，直接不显示
+    if (headings.length < 2) {
+        if (tocToggle) tocToggle.style.display = 'none';
         return;
     }
 
     var tocList = document.createElement('ul');
     var stack = [tocList];
-    var parentLevel = 1; // 从 h1 开始
+    // 从第一个标题的级别起步，否则正文以 h2 开头时会多套一层空缩进
+    var parentLevel = parseInt(headings[0].tagName.charAt(1), 10);
 
     headings.forEach(function(heading) {
         var level = parseInt(heading.tagName.charAt(1));
@@ -891,6 +969,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (target) {
                 target.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
+            closeToc();          // 手机上面板是盖在正文上的，点完得让位
         });
         li.appendChild(a);
         stack[stack.length-1].appendChild(li);
@@ -898,6 +977,30 @@ document.addEventListener('DOMContentLoaded', function() {
 
     var tocContainer = document.getElementById('toc-content');
     tocContainer.appendChild(tocList);
+
+    // ----- 1.5 宽屏右侧常驻目录 -----
+    // 克隆一份挂在页面右侧（窄屏由 CSS 隐藏）。必须在加折叠按钮之前克隆，
+    // 否则克隆出来的按钮没有事件监听，点了是死的。
+    var rail = document.createElement('aside');
+    rail.id = 'toc-rail';
+    rail.setAttribute('aria-label', '文章目录');
+    var railTitle = document.createElement('div');
+    railTitle.className = 'toc-rail-title';
+    railTitle.textContent = '目录';
+    rail.appendChild(railTitle);
+    rail.appendChild(tocList.cloneNode(true));
+    document.body.appendChild(rail);
+
+    // 克隆节点不继承 addEventListener，这里补上（右侧目录没有折叠按钮，结构是平的）
+    rail.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            var target = document.getElementById(this.getAttribute('href').substring(1));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
 
     // ----- 2. 为有子目录的条目添加展开/收起按钮 -----
     tocContainer.querySelectorAll('li').forEach(function(li) {
@@ -951,8 +1054,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // ----- 4. 滚动时高亮当前标题 -----
-    var tocLinks = tocContainer.querySelectorAll('a');
+    // ----- 4. 滚动时高亮当前标题（左侧面板和右侧目录同时跟着变） -----
+    var tocLinks = document.querySelectorAll('#toc-content a, #toc-rail a');
     function setActiveLink() {
         var activeId = null;
         headings.forEach(function(h) {
@@ -993,6 +1096,10 @@ document.addEventListener('DOMContentLoaded', function() {
     </footer>
 
     <style>
+        /* 暗色系统首屏：在 body.night 生效前先铺深底，别闪白 */
+        html.pre-dark { background: #0b1118; color-scheme: dark; }
+        html.pre-dark body { background: #0b1118; }
+
         /* ===== 全局视频背景层 ===== */
         #global-hero {
             position: fixed;
@@ -1955,24 +2062,43 @@ document.addEventListener('DOMContentLoaded', function() {
             setInterval(tick, SECONDS * 1000);
         })();
 
-        /* 4. 昼夜模式：记在 localStorage，刷新不丢 */
+        /* 4. 昼夜模式：手动切过就记住；没切过就跟随系统 */
         var KEY = 'caihua_isNight';
         var sw = document.querySelector('#dayNightSwitch .onOff');
         if (!sw) return;
 
-        function apply(night) {
+        /* persist=false 用于"推断出来的默认值"：不写 localStorage，
+           否则第一次按系统深浅色渲染就被固化成手动选择，以后再也跟不上系统了 */
+        function apply(night, persist) {
             sw.classList.toggle('daySwitch', !night);        // 白天 = 有 daySwitch
             document.body.classList.toggle('night', night);
-            try { localStorage.setItem(KEY, night ? '1' : '0'); } catch (e) {}
+            /* 手机浏览器地址栏跟着变色 */
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', night ? '#0b1118' : '#2563eb');
+            if (persist) {
+                try { localStorage.setItem(KEY, night ? '1' : '0'); } catch (e) {}
+            }
         }
 
         var saved = null;
         try { saved = localStorage.getItem(KEY); } catch (e) {}
-        apply(saved === '1');
+        var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        apply(saved === null ? !!(mq && mq.matches) : saved === '1', false);
 
         sw.addEventListener('click', function () {
-            apply(sw.classList.contains('daySwitch'));       // 现在是白天 → 切夜间
+            apply(sw.classList.contains('daySwitch'), true);  // 现在是白天 → 切夜间
         });
+
+        /* 用户没手动选过时，系统切换深浅色要实时跟上 */
+        if (mq) {
+            var onSystemChange = function (e) {
+                var s = null;
+                try { s = localStorage.getItem(KEY); } catch (err) {}
+                if (s === null) apply(e.matches, false);
+            };
+            if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
+            else if (mq.addListener) mq.addListener(onSystemChange);
+        }
     })();
     </script>
 

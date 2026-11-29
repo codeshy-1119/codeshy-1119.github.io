@@ -4,6 +4,17 @@
     <title>#GRE - 才华恒毅的blog</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 尽早定下深浅色，避免暗色系统上先闪一下白底（body 还没解析，只能先标在 <html> 上） -->
+    <script>
+      (function () {
+        try {
+          var s = localStorage.getItem('caihua_isNight');
+          var dark = s === '1' || (s === null && window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.className += ' pre-dark';
+        } catch (e) {}
+      })();
+    </script>
     <!-- ===== 站点图标 ===== -->
     <link rel="icon" type="image/svg+xml" href="https://codeshy-1119.github.io/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="https://codeshy-1119.github.io/favicon-32x32.png" />
@@ -140,6 +151,10 @@
     </footer>
 
     <style>
+        /* 暗色系统首屏：在 body.night 生效前先铺深底，别闪白 */
+        html.pre-dark { background: #0b1118; color-scheme: dark; }
+        html.pre-dark body { background: #0b1118; }
+
         /* ===== 全局视频背景层 ===== */
         #global-hero {
             position: fixed;
@@ -1102,24 +1117,43 @@
             setInterval(tick, SECONDS * 1000);
         })();
 
-        /* 4. 昼夜模式：记在 localStorage，刷新不丢 */
+        /* 4. 昼夜模式：手动切过就记住；没切过就跟随系统 */
         var KEY = 'caihua_isNight';
         var sw = document.querySelector('#dayNightSwitch .onOff');
         if (!sw) return;
 
-        function apply(night) {
+        /* persist=false 用于"推断出来的默认值"：不写 localStorage，
+           否则第一次按系统深浅色渲染就被固化成手动选择，以后再也跟不上系统了 */
+        function apply(night, persist) {
             sw.classList.toggle('daySwitch', !night);        // 白天 = 有 daySwitch
             document.body.classList.toggle('night', night);
-            try { localStorage.setItem(KEY, night ? '1' : '0'); } catch (e) {}
+            /* 手机浏览器地址栏跟着变色 */
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', night ? '#0b1118' : '#2563eb');
+            if (persist) {
+                try { localStorage.setItem(KEY, night ? '1' : '0'); } catch (e) {}
+            }
         }
 
         var saved = null;
         try { saved = localStorage.getItem(KEY); } catch (e) {}
-        apply(saved === '1');
+        var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        apply(saved === null ? !!(mq && mq.matches) : saved === '1', false);
 
         sw.addEventListener('click', function () {
-            apply(sw.classList.contains('daySwitch'));       // 现在是白天 → 切夜间
+            apply(sw.classList.contains('daySwitch'), true);  // 现在是白天 → 切夜间
         });
+
+        /* 用户没手动选过时，系统切换深浅色要实时跟上 */
+        if (mq) {
+            var onSystemChange = function (e) {
+                var s = null;
+                try { s = localStorage.getItem(KEY); } catch (err) {}
+                if (s === null) apply(e.matches, false);
+            };
+            if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
+            else if (mq.addListener) mq.addListener(onSystemChange);
+        }
     })();
     </script>
 
