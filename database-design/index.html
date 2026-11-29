@@ -21,7 +21,7 @@
     <div id="global-hero" data-style="photos">
         <div id="hero-photos">
           <div class="photo-layer on">
-            <img src="https://codeshy-1119.github.io/images/hero/v2/hero-01.webp" alt="" decoding="async" fetchpriority="high">
+            <img src="https://codeshy-1119.github.io/images/hero/v3/hero-01.webp" alt="" decoding="async" fetchpriority="high">
             <span class="veil"></span>
           </div>
           <div class="photo-layer" aria-hidden="true">
@@ -2304,10 +2304,22 @@ document.addEventListener('DOMContentLoaded', function() {
             will-change: opacity;
         }
         .photo-layer.on { opacity: 1; }
-        .photo-layer img {
+        /* 注意：必须用带 #global-hero 的选择器压过上面那条老的 `#global-hero img`
+           （ID 权重更高，否则 img 会按固有像素 3200x1800 居中摆放，
+            再被 overflow:hidden 裁成"原图中间的一块"，等效额外放大 25%） */
+        #global-hero .photo-layer img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: none;
             width: 100%;
             height: 100%;
+            min-width: 0;
+            min-height: 0;
+            max-width: none;
+            max-height: none;
             object-fit: cover;
+            object-position: center;
             display: block;
             transition: filter .8s ease;
         }
@@ -2601,7 +2613,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var root = document.getElementById('hero-photos');
             if (!root) return;
 
-            var PHOTOS = ["https://codeshy-1119.github.io/images/hero/v2/hero-01.webp","https://codeshy-1119.github.io/images/hero/v2/hero-02.webp","https://codeshy-1119.github.io/images/hero/v2/hero-03.webp","https://codeshy-1119.github.io/images/hero/v2/hero-04.webp","https://codeshy-1119.github.io/images/hero/v2/hero-05.webp","https://codeshy-1119.github.io/images/hero/v2/hero-06.webp"];
+            var PHOTOS = ["https://codeshy-1119.github.io/images/hero/v3/hero-01.webp","https://codeshy-1119.github.io/images/hero/v3/hero-02.webp","https://codeshy-1119.github.io/images/hero/v3/hero-03.webp","https://codeshy-1119.github.io/images/hero/v3/hero-04.webp","https://codeshy-1119.github.io/images/hero/v3/hero-05.webp","https://codeshy-1119.github.io/images/hero/v3/hero-06.webp"];
             var SECONDS = 10;
             var layers = root.querySelectorAll('.photo-layer');
             var reduceMotion = window.matchMedia &&
