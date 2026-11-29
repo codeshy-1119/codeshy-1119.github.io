@@ -32,32 +32,10 @@
     <div id="global-hero" data-style="photos">
         <div id="hero-photos">
           <div class="photo-layer on">
-            <img alt="" decoding="async" fetchpriority="high">
-            <span class="veil"></span>
-          </div>
-          <div class="photo-layer" aria-hidden="true">
-            <img alt="" decoding="async">
+            <img src="https://codeshy-1119.github.io/posts/network_study/封面.png" alt="" decoding="async" fetchpriority="high">
             <span class="veil"></span>
           </div>
         </div>
-        <script>
-          /* 首图在这里就地随机选一张：紧跟在元素后面执行，
-             图片能马上开始下载，不会因为等到底部脚本才请求而闪空。
-             用 sessionStorage 记住上一次的选择，连点几个页面不会出现同一张。 */
-          (function () {
-            var LIST = ["https://codeshy-1119.github.io/images/hero/v3/hero-01.webp","https://codeshy-1119.github.io/images/hero/v3/hero-02.webp","https://codeshy-1119.github.io/images/hero/v3/hero-03.webp","https://codeshy-1119.github.io/images/hero/v3/hero-04.webp","https://codeshy-1119.github.io/images/hero/v3/hero-05.webp","https://codeshy-1119.github.io/images/hero/v3/hero-06.webp"];
-            var K = 'caihua_heroIdx', last = -1, pick = 0, i = 0;
-            try { last = parseInt(sessionStorage.getItem(K), 10); } catch (e) {}
-            for (i = 0; i < 12; i++) {
-              pick = Math.floor(Math.random() * LIST.length);
-              if (LIST.length < 2 || pick !== last) break;
-            }
-            try { sessionStorage.setItem(K, pick); } catch (e) {}
-            window.__heroStart = pick;
-            var img = document.querySelector('#hero-photos .photo-layer img');
-            if (img && LIST[pick]) img.src = LIST[pick];
-          })();
-        </script>
     </div>
 
     <!-- ===== 昼夜切换开关（纯 CSS 画的太阳/月亮） ===== -->
@@ -121,12 +99,12 @@
                         <a href="https://codeshy-1119.github.io/tag/wang-luo.html">网络</a>,                        <a href="https://codeshy-1119.github.io/tag/jiao-huan-ji.html">交换机</a>,                        <a href="https://codeshy-1119.github.io/tag/gao-ji-jiao-huan.html">高级交换</a>,                        <a href="https://codeshy-1119.github.io/tag/vlan.html">VLAN</a>,                        <a href="https://codeshy-1119.github.io/tag/stp.html">STP</a>,                        <a href="https://codeshy-1119.github.io/tag/ospf.html">OSPF</a>,                        <a href="https://codeshy-1119.github.io/tag/bgp.html">BGP</a>,                        <a href="https://codeshy-1119.github.io/tag/wang-luo-xie-yi.html">网络协议</a>            </p>
         </header>
         <div class="article-body">
-            <h1>第一天</h1>
+            <h2>第一天</h2>
 <blockquote>
 <p>核心内容：OSI模型、IP地址基础、ARP/TCP/UDP协议、基础CLI命令、远程管理配置</p>
 </blockquote>
-<h2>一、网络基础概念</h2>
-<h3>1. 网络拓扑</h3>
+<h3>一、网络基础概念</h3>
+<h4>1. 网络拓扑</h4>
 <p>拓扑就是网络设备的连接图：
 - <strong>星型</strong>：扩展性好，可靠性差。
 - <strong>全网状</strong>：扩展性差，可靠性好。
@@ -134,7 +112,7 @@
 <blockquote>
 <p>📌 一句话总结：拓扑是网络设备的连接图，常见有星型、全网状和双星型，双星型是可靠性、扩展性最均衡的常用方案。</p>
 </blockquote>
-<h3>2. OSI参考模型（七层）</h3>
+<h4>2. OSI参考模型（七层）</h4>
 <p>分层的意义：每一层各司其职，降低复杂度，利于升级和排障。
 - <strong>发送方</strong>：从应用层往下，逐层<strong>封装</strong>数据。
 - <strong>接收方</strong>：从物理层往上，逐层<strong>解封装</strong>获取数据。</p>
@@ -172,7 +150,7 @@
 <blockquote>
 <p>📌 一句话总结：OSI七层模型（物理层、数据链路层、网络层、传输层、会话层、表示层、应用层）规定了数据从发送方逐层封装、接收方逐层解封装的标准，确保不同厂商设备可以互操作；其中交换机工作在数据链路层（基于MAC转发，不能划分广播域），路由器工作在网络层（基于IP转发，能划分广播域）。</p>
 </blockquote>
-<h3>3. 关键术语辨析</h3>
+<h4>3. 关键术语辨析</h4>
 <ul>
 <li><strong>冲突域</strong>：交换机和路由器都能解决冲突。有线网络因交换机普及已无冲突问题，无线网络仍存在。</li>
 <li><strong>广播域</strong>：路由器可以划分广播域。广播域不宜过大，否则会出现<strong>广播风暴</strong>。</li>
@@ -180,7 +158,7 @@
 <blockquote>
 <p>📌 一句话总结：交换机可以解决冲突域问题，路由器可以划分广播域，广播域过大会导致广播风暴。</p>
 </blockquote>
-<h2>二、IP地址与子网掩码</h2>
+<h3>二、IP地址与子网掩码</h3>
 <ul>
 <li><strong>IP地址</strong>：逻辑地址（可变化），起门牌号作用。</li>
 <li><strong>子网掩码</strong>：用于确定IP地址的哪些位是<strong>网络位</strong>，哪些是<strong>主机位</strong>。</li>
@@ -189,7 +167,7 @@
 <blockquote>
 <p>📌 一句话总结：IP地址是逻辑地址（可变化），子网掩码决定网络位和主机位，网络位相同则属于同一网段（同一广播域）。</p>
 </blockquote>
-<h3>IPv4通信三种方式</h3>
+<h4>IPv4通信三种方式</h4>
 <ol>
 <li><strong>单播</strong>：一对一。</li>
 <li><strong>组播</strong>：一对一组。</li>
@@ -198,7 +176,7 @@
 <blockquote>
 <p>📌 一句话总结：单播是一对一，组播是一对一组，广播是一对所有（通常用于查找，无实际通信意义）。</p>
 </blockquote>
-<h2>三、ARP协议（地址解析协议）</h2>
+<h3>三、ARP协议（地址解析协议）</h3>
 <blockquote>
 <p><strong>作用</strong>：将IP地址解析为MAC地址（有缓存直接用，无缓存广播找，单播回）。</p>
 </blockquote>
@@ -211,12 +189,12 @@
 <blockquote>
 <p>📌 一句话总结：ARP用于将IP地址解析为MAC地址，流程是"有缓存直接用，无缓存广播找，目标单播回"。</p>
 </blockquote>
-<h3>免费ARP</h3>
+<h4>免费ARP</h4>
 <p>主机使用IP前，广播询问该IP对应的MAC。<strong>无回应</strong> = IP不冲突；<strong>有回应</strong> = IP冲突，需重新获取地址。</p>
 <blockquote>
 <p>📌 一句话总结：主机使用IP前广播询问该IP对应的MAC，无回应表示IP不冲突，有回应表示IP冲突需重新获取。</p>
 </blockquote>
-<h2>四、传输层协议（TCP / UDP）</h2>
+<h3>四、传输层协议（TCP / UDP）</h3>
 <table>
 <thead>
 <tr>
@@ -246,7 +224,7 @@
 <blockquote>
 <p>📌 一句话总结：TCP是面向连接的可靠传输（有三次握手、重传、窗口机制），适用于邮件、下载等场景；UDP是无连接的尽力传输（快但无重传），适用于游戏、音视频、直播等场景。</p>
 </blockquote>
-<h3>端口号（0-65535）</h3>
+<h4>端口号（0-65535）</h4>
 <ul>
 <li><strong>0-1023（知名端口）</strong>：80(HTTP)、22(SSH)、23(Telnet)、53(DNS)、25(SMTP)、443(HTTPS)、20/21(FTP)</li>
 <li><strong>注册端口</strong>：3389(RDP)、3306(MySQL)、1812/1813(Radius)</li>
@@ -258,7 +236,7 @@
 <blockquote>
 <p>📌 一句话总结：端口号范围0-65535，其中0-1023为知名端口（如80-HTTP、23-Telnet、53-DNS），源端口随机生成，目的端口通常为知名端口。</p>
 </blockquote>
-<h2>五、基础CLI命令（华三/华为）</h2>
+<h3>五、基础CLI命令（华三/华为）</h3>
 <table>
 <thead>
 <tr>
@@ -318,8 +296,8 @@
 <blockquote>
 <p>📌 一句话总结：tab补全命令、?帮助查询、undo表示删除、quit退出当前视图、return直接回到用户视图、save保存配置、display current-configuration查看全部配置。</p>
 </blockquote>
-<h2>六、远程管理配置（Telnet / SSH）</h2>
-<h3>1. 配置Telnet（仅密码认证）</h3>
+<h3>六、远程管理配置（Telnet / SSH）</h3>
+<h4>1. 配置Telnet（仅密码认证）</h4>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R1<span class="o">]</span><span class="w"> </span>telnet<span class="w"> </span>server<span class="w"> </span><span class="nb">enable</span>
 <span class="o">[</span>R1<span class="o">]</span><span class="w"> </span>line<span class="w"> </span>vty<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">4</span>
 <span class="o">[</span>R1-line-vty0-63<span class="o">]</span><span class="w"> </span>authentication-mode<span class="w"> </span>password
@@ -331,7 +309,7 @@
 <blockquote>
 <p>📌 一句话总结：Telnet配置需开启telnet server、进入vty线路设置认证方式（password或scheme）和用户权限（user-role level-15）。</p>
 </blockquote>
-<h3>2. 配置Telnet（用户名+密码认证，不同用户不同权限）</h3>
+<h4>2. 配置Telnet（用户名+密码认证，不同用户不同权限）</h4>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R2<span class="o">]</span><span class="w"> </span>telnet<span class="w"> </span>server<span class="w"> </span><span class="nb">enable</span>
 <span class="o">[</span>R2<span class="o">]</span><span class="w"> </span>local-user<span class="w"> </span>shangwen
 <span class="o">[</span>R2-luser-manage-shangwen<span class="o">]</span><span class="w"> </span>password<span class="w"> </span>simple<span class="w"> </span>upwen@1234
@@ -347,7 +325,7 @@
 <span class="o">[</span>R2-line-vty0-63<span class="o">]</span><span class="w"> </span>authentication-mode<span class="w"> </span>scheme
 </code></pre></div>
 
-<h3>3. 配置SSH（更安全）</h3>
+<h4>3. 配置SSH（更安全）</h4>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R3<span class="o">]</span><span class="w"> </span>ssh<span class="w"> </span>server<span class="w"> </span><span class="nb">enable</span>
 <span class="o">[</span>R3<span class="o">]</span><span class="w"> </span>local-user<span class="w"> </span>shangwen
 <span class="o">[</span>R3-luser-manage-shangwen<span class="o">]</span><span class="w"> </span>password<span class="w"> </span>simple<span class="w"> </span>upwen@1234
@@ -360,11 +338,11 @@
 <blockquote>
 <p>📌 一句话总结：SSH配置需开启ssh server、创建本地用户并设置service-type ssh，再进入vty设置authentication-mode scheme，安全性高于Telnet。</p>
 </blockquote>
-<h1>第二天</h1>
+<h2>第二天</h2>
 <blockquote>
 <p>核心内容：交换机转发原理、VLAN概念、Access/Trunk接口、文件管理与FTP备份</p>
 </blockquote>
-<h2>一、交换机转发原理</h2>
+<h3>一、交换机转发原理</h3>
 <p>交换机依据 <strong>MAC地址表</strong> 进行转发，MAC地址表记录 MAC地址 ↔ 接口 的映射关系。</p>
 <table>
 <thead>
@@ -395,11 +373,11 @@
 <blockquote>
 <p>📌 一句话总结：交换机依据MAC地址表转发，收到帧时学习源MAC与接口的映射，目标MAC未知则泛洪，已知则从对应接口转发，MAC表老化时间为300秒。</p>
 </blockquote>
-<h2>二、VLAN技术（虚拟局域网）</h2>
+<h3>二、VLAN技术（虚拟局域网）</h3>
 <blockquote>
 <p><strong>作用</strong>：在交换机上划分广播域，实现二层隔离。</p>
 </blockquote>
-<h3>VLAN优点</h3>
+<h4>VLAN优点</h4>
 <ol>
 <li>减少广播流量，提高带宽利用率。</li>
 <li>不同广播域不能直接通信，提升安全性（防ARP欺骗等）。</li>
@@ -408,12 +386,12 @@
 <blockquote>
 <p>📌 一句话总结：VLAN在交换机上划分广播域，实现二层隔离，能减少广播流量、提升安全性和组网灵活性。</p>
 </blockquote>
-<h3>802.1Q封装</h3>
+<h4>802.1Q封装</h4>
 <p>PC不识别VLAN Tag，数据进入交换机时，会打上 <strong>VLAN Tag</strong>（标签）标识属于哪个VLAN。最常见的划分方式是<strong>基于接口划分VLAN</strong>。</p>
 <blockquote>
 <p>📌 一句话总结：PC不识别VLAN Tag，数据进入交换机时会打上802.1Q封装的VLAN Tag标签标识所属VLAN。</p>
 </blockquote>
-<h3>交换机接口类型</h3>
+<h4>交换机接口类型</h4>
 <table>
 <thead>
 <tr>
@@ -448,8 +426,8 @@
 <p><strong>PVID特点</strong>：每个接口只能有一个PVID，Trunk两端PVID必须一致。</p>
 <p>📌 一句话总结：Access接口只允许一个VLAN通过且不带Tag（接终端），Trunk接口允许多个VLAN通过且通常带Tag（接网络设备），Hybrid接口可自定义哪些VLAN带/不带Tag（华为/华三特色接口）；Trunk的PVID两端必须一致，华为/华三Trunk默认只允许VLAN 1，思科/锐捷默认允许所有VLAN。</p>
 </blockquote>
-<h2>三、VLAN配置命令</h2>
-<h3>1. 创建VLAN与命名</h3>
+<h3>三、VLAN配置命令</h3>
+<h4>1. 创建VLAN与命名</h4>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>S1<span class="o">]</span><span class="w"> </span>display<span class="w"> </span>vlan<span class="w"> </span>brief<span class="w">          </span><span class="c1"># 查看VLAN摘要</span>
 <span class="o">[</span>S1<span class="o">]</span><span class="w"> </span>vlan<span class="w"> </span><span class="m">10</span>
 <span class="o">[</span>S1-vlan10<span class="o">]</span><span class="w"> </span>name<span class="w"> </span>IT<span class="w">              </span><span class="c1"># 命名VLAN 10为IT</span>
@@ -457,7 +435,7 @@
 <span class="o">[</span>S1-vlan20<span class="o">]</span><span class="w"> </span>name<span class="w"> </span>CW
 </code></pre></div>
 
-<h3>2. 接口划分VLAN（两种方法）</h3>
+<h4>2. 接口划分VLAN（两种方法）</h4>
 <p><strong>方法一（接口视图配置）</strong>：</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>S1<span class="o">]</span><span class="w"> </span>interface<span class="w"> </span>GigabitEthernet<span class="w"> </span><span class="m">1</span>/0/1
 <span class="o">[</span>S1-GigabitEthernet1/0/1<span class="o">]</span><span class="w"> </span>port<span class="w"> </span>link-type<span class="w"> </span>access
@@ -475,7 +453,7 @@
 <span class="o">[</span>S1-if-range<span class="o">]</span><span class="w"> </span>port<span class="w"> </span>access<span class="w"> </span>vlan<span class="w"> </span><span class="m">10</span>
 </code></pre></div>
 
-<h3>3. Trunk接口配置</h3>
+<h4>3. Trunk接口配置</h4>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>S1<span class="o">]</span><span class="w"> </span>interface<span class="w"> </span>GigabitEthernet<span class="w"> </span><span class="m">1</span>/0/3
 <span class="o">[</span>S1-GigabitEthernet1/0/3<span class="o">]</span><span class="w"> </span>port<span class="w"> </span>link-type<span class="w"> </span>trunk
 <span class="o">[</span>S1-GigabitEthernet1/0/3<span class="o">]</span><span class="w"> </span>port<span class="w"> </span>trunk<span class="w"> </span>permit<span class="w"> </span>vlan<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">20</span><span class="w">    </span><span class="c1"># 允许VLAN 10和20通过</span>
@@ -491,19 +469,19 @@
 <blockquote>
 <p>📌 一句话总结：通过vlan命令创建VLAN并命名，使用port link-type access + port access vlan将接口划入VLAN，使用port link-type trunk + port trunk permit vlan允许VLAN通过Trunk。</p>
 </blockquote>
-<h2>四、文件管理与FTP备份</h2>
-<h3>1. 设备文件操作</h3>
+<h3>四、文件管理与FTP备份</h3>
+<h4>1. 设备文件操作</h4>
 <div class="highlight"><pre><span></span><code>&lt;H3C&gt;<span class="w"> </span>dir<span class="w">                        </span><span class="c1"># 查看当前目录文件</span>
 &lt;R1&gt;<span class="w"> </span>reset<span class="w"> </span>saved-configuration<span class="w">   </span><span class="c1"># 清除配置文件（等价于 delete startup.cfg）</span>
 &lt;R1&gt;<span class="w"> </span>reboot<span class="w">                      </span><span class="c1"># 重启设备（会提示是否保存配置）</span>
 </code></pre></div>
 
-<h3>2. 配置文件备份与恢复</h3>
+<h4>2. 配置文件备份与恢复</h4>
 <div class="highlight"><pre><span></span><code>&lt;R1&gt;<span class="w"> </span>copy<span class="w"> </span>startup.cfg<span class="w"> </span><span class="m">20260721</span>.cfg<span class="w">              </span><span class="c1"># 备份配置文件</span>
 &lt;R1&gt;<span class="w"> </span>startup<span class="w"> </span>saved-configuration<span class="w"> </span><span class="m">20260721</span>.cfg<span class="w">   </span><span class="c1"># 修改下次启动加载的配置文件</span>
 </code></pre></div>
 
-<h3>3. FTP远程备份（将配置传到服务器）</h3>
+<h4>3. FTP远程备份（将配置传到服务器）</h4>
 <p><strong>服务端（R1）配置</strong>：</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R1<span class="o">]</span><span class="w"> </span>ftp<span class="w"> </span>server<span class="w"> </span><span class="nb">enable</span>
 <span class="o">[</span>R1<span class="o">]</span><span class="w"> </span>local-user<span class="w"> </span>shangwen
@@ -520,33 +498,33 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：使用dir查看文件、reset saved-configuration清除配置、copy备份配置文件、startup saved-configuration指定下次启动文件，FTP备份需开启ftp server并创建具有level-15权限的本地用户。</p>
 </blockquote>
-<h1>第三天</h1>
+<h2>第三天</h2>
 <blockquote>
 <p>核心内容：STP产生背景、工作原理、端口状态、收敛机制、Hybrid接口详解与实验</p>
 </blockquote>
-<h2>一、STP（生成树协议）产生背景</h2>
-<h3>1. 环路产生原因</h3>
+<h3>一、STP（生成树协议）产生背景</h3>
+<h4>1. 环路产生原因</h4>
 <ul>
 <li>管理员误操作。</li>
 <li>为了<strong>可靠性</strong>设计的冗余网络结构。</li>
 </ul>
-<h3>2. 环路危害</h3>
+<h4>2. 环路危害</h4>
 <ol>
 <li>广播流量无终止循环，严重占用带宽，可能导致<strong>断网</strong>。</li>
 <li>交换机MAC地址表<strong>不断抖动</strong>，CPU高负载，可能<strong>宕机</strong>。</li>
 <li>PC频繁处理广播信息，导致<strong>终端卡顿</strong>。</li>
 </ol>
-<h3>3. 解决方案</h3>
+<h4>3. 解决方案</h4>
 <p>在所有交换机上运行STP，自动计算并<strong>逻辑拥塞（Block）</strong>某些接口以破除环路；当物理链路故障时，拥塞接口可重新转发（具备一定的可靠性），起<strong>备用路径</strong>作用。</p>
 <blockquote>
 <p>📌 一句话总结：STP用于解决二层网络中因冗余链路或误操作导致的广播风暴、MAC地址表抖动和终端卡顿问题，通过逻辑拥塞接口破除环路。</p>
 </blockquote>
-<h2>二、STP工作原理（选路规则）</h2>
+<h3>二、STP工作原理（选路规则）</h3>
 <p><strong>关键字段</strong>：
 - <strong>桥ID</strong> = 优先级（默认32768，以4096倍数增减）+ MAC地址。
 - <strong>路径开销</strong>：根据带宽计算，带宽越大开销越小。
 - <strong>根路径开销</strong>：从本设备到根桥的所有路径开销之和。</p>
-<h3>选举四步曲</h3>
+<h4>选举四步曲</h4>
 <ol>
 <li><strong>选根桥</strong>：桥ID<strong>最小</strong>的设备。</li>
 <li><strong>选根端口（RP）</strong>（每台非根交换机上选1个）：</li>
@@ -562,7 +540,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：STP选举过程分四步——先选桥ID最小的根桥，再在每台非根交换机上选根路径开销最小+对端桥ID最小+对端端口ID最小的根端口，然后选根路径开销最小+桥ID最小+端口ID最小的指定端口（根桥上所有端口均为指定端口），剩余端口为拥塞端口。</p>
 </blockquote>
-<h3>BPDU（桥协议数据单元）</h3>
+<h4>BPDU（桥协议数据单元）</h4>
 <ul>
 <li>携带桥ID、路径开销等信息。</li>
 <li>根桥选举后，<strong>仅根桥每2秒</strong>发送BPDU，其他设备只作<strong>中转</strong>。</li>
@@ -571,7 +549,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：BPDU携带桥ID和路径开销等信息，根桥选举后仅根桥每2秒发送BPDU，其他设备仅作中转，指定端口负责发送、根端口负责接收。</p>
 </blockquote>
-<h2>三、STP端口状态与收敛时间</h2>
+<h3>三、STP端口状态与收敛时间</h3>
 <table>
 <thead>
 <tr>
@@ -611,7 +589,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>一个正常接口从Down到转发，至少需要 <strong>30秒</strong>（Listening 15s + Learning 15s）。</p>
 </blockquote>
-<h3>故障收敛时间</h3>
+<h4>故障收敛时间</h4>
 <ul>
 <li><strong>直连故障</strong>：30秒（拥塞接口所在交换机直连线路故障，直接感知拓扑变化）。</li>
 <li><strong>非直连故障</strong>：50秒（20秒BPDU超时 + 30秒重新运算）。</li>
@@ -619,7 +597,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：STP端口有disable、blocking、listening(15s)、learning(15s)、forwarding五种状态，正常接口从Down到转发需30秒；直连故障收敛需30秒，非直连故障需50秒（20秒BPDU超时+30秒重新运算）。</p>
 </blockquote>
-<h3>基础STP配置命令</h3>
+<h4>基础STP配置命令</h4>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>S1<span class="o">]</span><span class="w"> </span>undo<span class="w"> </span>stp<span class="w"> </span>global<span class="w"> </span><span class="nb">enable</span><span class="w">          </span><span class="c1"># 全局关闭STP（不推荐）</span>
 <span class="o">[</span>S1<span class="o">]</span><span class="w"> </span>stp<span class="w"> </span>mode<span class="w"> </span>stp<span class="w">                    </span><span class="c1"># 切换为STP模式（默认MSTP）</span>
 <span class="o">[</span>S3<span class="o">]</span><span class="w"> </span>stp<span class="w"> </span>priority<span class="w"> </span><span class="m">0</span><span class="w">                  </span><span class="c1"># 调整优先级，使该设备成为根桥</span>
@@ -629,12 +607,12 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：使用stp mode stp切换模式、stp priority调整优先级使设备成为根桥、display stp brief查看生成树状态，不推荐全局关闭STP。</p>
 </blockquote>
-<h2>四、Hybrid接口（混合接口）详解与实验</h2>
+<h3>四、Hybrid接口（混合接口）详解与实验</h3>
 <p>Hybrid接口是华为/华三的特色接口，兼具Access和Trunk特性：<strong>可连接终端，也可连接设备；可传输多个VLAN；能自定义哪些VLAN带Tag，哪些不带Tag</strong>。</p>
 <blockquote>
 <p>📌 一句话总结：Hybrid接口兼具Access和Trunk特性，通过port hybrid pvid vlan设置缺省VLAN、port hybrid vlan X tagged/untagged自定义各VLAN发送时是否携带Tag，可实现终端与设备混合连接且灵活控制Tag行为。</p>
 </blockquote>
-<h3>实验拓扑（S1 —— S2，两台交换机）</h3>
+<h4>实验拓扑（S1 —— S2，两台交换机）</h4>
 <p><strong>需求</strong>：PC1（VLAN10）、PC2（VLAN20）都能访问服务器（VLAN100），但PC1与PC2二层隔离。</p>
 <p><strong>S1配置</strong>：</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>S1<span class="o">]</span><span class="w"> </span>vlan<span class="w"> </span><span class="m">10</span>
@@ -671,13 +649,13 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <span class="o">[</span>S2-GigabitEthernet1/0/2<span class="o">]</span><span class="w"> </span>port<span class="w"> </span>hybrid<span class="w"> </span>vlan<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">100</span><span class="w"> </span>tagged<span class="w">       </span><span class="c1"># 互联接口</span>
 </code></pre></div>
 
-<h1>第四天</h1>
+<h2>第四天</h2>
 <blockquote>
 <p>核心内容：路由表原理、静态/默认路由配置、浮动路由、负载分担</p>
 </blockquote>
-<h2>一、路由表基础</h2>
+<h3>一、路由表基础</h3>
 <p>路由器依据<strong>路由表</strong>进行转发，无匹配路径则丢弃。</p>
-<h3>路由表的五大要素</h3>
+<h4>路由表的五大要素</h4>
 <ol>
 <li><strong>目标网段</strong>（要到达的目的网段）。</li>
 <li><strong>出接口</strong>（从本设备哪个接口发出）。</li>
@@ -689,7 +667,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <p>选路规则：先比<strong>优先级</strong>，再比<strong>度量值</strong>。</p>
 <p>📌 一句话总结：路由器依据路由表转发，路由表由目标网段、出接口、下一跳、优先级（数值越小越优）和度量值（数值越小越优）五大要素组成，选路时先比优先级再比度量值。</p>
 </blockquote>
-<h3>路由表产生方式</h3>
+<h4>路由表产生方式</h4>
 <table>
 <thead>
 <tr>
@@ -719,8 +697,8 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：路由器采用最长子网掩码匹配原则，即掩码最长的路由条目优先使用。</p>
 </blockquote>
-<h2>二、静态路由配置</h2>
-<h3>场景：R1连接三层交换机S2，需访问S2下挂的PC网段</h3>
+<h3>二、静态路由配置</h3>
+<h4>场景：R1连接三层交换机S2，需访问S2下挂的PC网段</h4>
 <p><strong>S2配置地址（三层接口）</strong>：</p>
 <ul>
 <li>
@@ -741,7 +719,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
   [S2-Vlan-interface999] ip address 192.168.15.5 24</code></p>
 </li>
 </ul>
-<h3>配置静态路由</h3>
+<h4>配置静态路由</h4>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R1<span class="o">]</span><span class="w"> </span>ip<span class="w"> </span>route-static<span class="w"> </span><span class="m">192</span>.168.60.0<span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="m">192</span>.168.15.5
 <span class="o">[</span>R1<span class="o">]</span><span class="w"> </span>ip<span class="w"> </span>route-static<span class="w"> </span><span class="m">192</span>.168.70.0<span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="m">192</span>.168.15.5
 <span class="o">[</span>S2<span class="o">]</span><span class="w"> </span>ip<span class="w"> </span>route-static<span class="w"> </span><span class="m">192</span>.168.10.0<span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="m">192</span>.168.15.1
@@ -754,17 +732,17 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：使用ip route-static 目标网段 掩码 下一跳地址配置静态路由，需注意静态路由是单向的，必须配置回包路由才能实现双向通信。</p>
 </blockquote>
-<h2>三、默认路由（0.0.0.0/0）</h2>
+<h3>三、默认路由（0.0.0.0/0）</h3>
 <blockquote>
 <p><strong>特点</strong>：可匹配所有目标网络；遵循最长掩码匹配原则，<strong>最后才使用</strong>。</p>
 </blockquote>
-<h3>使用场景</h3>
+<h4>使用场景</h4>
 <ol>
 <li><strong>访问外网</strong>：内网所有路由器需配置默认路由（逐跳转发）。默认路由访外网，明细路由访内网。</li>
 <li><strong>只有一个出口的末端网络</strong>。</li>
 <li><strong>电脑的网关</strong>。</li>
 </ol>
-<h3>注意事项</h3>
+<h4>注意事项</h4>
 <ul>
 <li><strong>默认路由不能互指</strong>，否则产生<strong>路由环路</strong>。</li>
 <li>多运营商出口时，可配合浮动静态实现主备。</li>
@@ -772,8 +750,8 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：默认路由（0.0.0.0/0）能匹配所有目标网络，遵循最长掩码匹配原则最后才使用，适用于访问外网、末端网络和电脑网关场景，但不能互指否则会产生路由环路。</p>
 </blockquote>
-<h2>四、负载分担与浮动静态路由</h2>
-<h3>负载分担</h3>
+<h3>四、负载分担与浮动静态路由</h3>
+<h4>负载分担</h4>
 <p>当两条路由去往同一目的网段，且<strong>优先级和度量值均相同</strong>时，同时加入路由表，实现流量分担。</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R1<span class="o">]</span><span class="w"> </span>ip<span class="w"> </span>route-static<span class="w"> </span><span class="m">192</span>.168.60.0<span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="m">192</span>.168.15.5
 <span class="o">[</span>R1<span class="o">]</span><span class="w"> </span>ip<span class="w"> </span>route-static<span class="w"> </span><span class="m">192</span>.168.60.0<span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="m">192</span>.168.18.8<span class="w">   </span><span class="c1"># 两条等价，自动负载分担</span>
@@ -782,7 +760,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：当两条路由去往同一目的网段且优先级和度量值均相同时，同时加入路由表实现流量负载分担。</p>
 </blockquote>
-<h3>浮动静态路由（主备路径）</h3>
+<h4>浮动静态路由（主备路径）</h4>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R1<span class="o">]</span><span class="w"> </span>ip<span class="w"> </span>route-static<span class="w"> </span><span class="m">192</span>.168.60.0<span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="m">192</span>.168.15.5
 <span class="o">[</span>R1<span class="o">]</span><span class="w"> </span>ip<span class="w"> </span>route-static<span class="w"> </span><span class="m">192</span>.168.60.0<span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="m">192</span>.168.18.8<span class="w"> </span>preference<span class="w"> </span><span class="m">80</span><span class="w">   </span><span class="c1"># 优先级调大，作为备份</span>
 </code></pre></div>
@@ -791,17 +769,17 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <p>默认情况下，只有<strong>最优路径</strong>加入路由表。若主链路故障，备用路径（浮动路由）自动浮现。</p>
 <p>📌 一句话总结：通过配置两条去往同一目的网段但优先级不同的静态路由，高优先级（数值小）为主路径，低优先级（数值大）为备份路径，主链路故障时备份自动浮现。</p>
 </blockquote>
-<h1>第五天</h1>
+<h2>第五天</h2>
 <blockquote>
 <p>核心内容：路由协议分类、OSPF原理与多区域配置、单臂路由、VLANIF配置</p>
 </blockquote>
-<h2>一、路由协议分类</h2>
-<h3>按工作范围分</h3>
+<h3>一、路由协议分类</h3>
+<h4>按工作范围分</h4>
 <ul>
 <li><strong>IGP（内部网关协议）</strong>：组织机构内部使用，如 RIP、OSPF、IS-IS、EIGRP。</li>
 <li><strong>EGP（外部网关协议）</strong>：组织机构之间互联，如 <strong>BGP</strong>。</li>
 </ul>
-<h3>按算法分</h3>
+<h4>按算法分</h4>
 <ul>
 <li><strong>距离矢量路由协议</strong>：RIP、BGP。RIP以<strong>跳数</strong>为度量（不综合考虑带宽）。</li>
 <li><strong>链路状态路由协议</strong>：OSPF、IS-IS。OSPF以<strong>带宽</strong>为度量，更科学。</li>
@@ -809,8 +787,8 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：按工作范围分为IGP（内部网关协议，如OSPF、RIP）和EGP（外部网关协议，如BGP）；按算法分为距离矢量（RIP以跳数为度量）和链路状态（OSPF以带宽为度量，更科学）。</p>
 </blockquote>
-<h2>二、OSPF协议详解</h2>
-<h3>核心概念</h3>
+<h3>二、OSPF协议详解</h3>
+<h4>核心概念</h4>
 <ul>
 <li><strong>LSA（链路状态通告）</strong>：每台路由器将自己的直连信息整理成LSA发给邻居。</li>
 <li><strong>LSDB（链路状态数据库）</strong>：全网所有LSA的集合。</li>
@@ -818,7 +796,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：每台路由器将自己的直连信息整理成LSA发给邻居，全网所有LSA集合形成LSDB，路由器基于LSDB计算出最优路径。</p>
 </blockquote>
-<h3>DR（指定路由器）选举</h3>
+<h4>DR（指定路由器）选举</h4>
 <blockquote>
 <p><strong>目的</strong>：在广播域中减少重复的LSA更新。所有路由器只与DR/BDR建立邻接关系。</p>
 </blockquote>
@@ -829,7 +807,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <p><strong>原则</strong>：<strong>非抢占原则</strong>（DR选定后，即使新加入更高优先级设备，也不重新选举）。</p>
 <p>📌 一句话总结：在广播域中选举DR和BDR以减少重复的LSA更新，选举规则先比OSPF优先级（越大越优，0表示不参与）再比Router-ID（越大越优），遵循非抢占原则（DR选定后不重新选举）。</p>
 </blockquote>
-<h3>OSPF基础配置</h3>
+<h4>OSPF基础配置</h4>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R1<span class="o">]</span><span class="w"> </span>ospf<span class="w"> </span><span class="m">1</span><span class="w">                                    </span><span class="c1"># 启动OSPF，进程号本地有效</span>
 <span class="o">[</span>R1-ospf-1<span class="o">]</span><span class="w"> </span>area<span class="w"> </span><span class="m">0</span>
 <span class="o">[</span>R1-ospf-1-area-0.0.0.0<span class="o">]</span><span class="w"> </span>network<span class="w"> </span><span class="m">192</span>.168.12.0<span class="w"> </span><span class="m">0</span>.0.0.255<span class="w">   </span><span class="c1"># 宣告网段（使用反掩码）</span>
@@ -840,7 +818,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <p><strong>宣告的两层含义</strong>：（1）该网段以LSA发布到OSPF网络；（2）该接口收发OSPF报文，建立邻居。因此<strong>所有直连网段都需要宣告</strong>。</p>
 <p>📌 一句话总结：使用ospf 1启动OSPF进程，进入area区域后用network 网段 反掩码宣告直连网段，宣告的含义是既发布路由信息也在该接口收发OSPF报文建立邻居。</p>
 </blockquote>
-<h3>常用查看与调整命令</h3>
+<h4>常用查看与调整命令</h4>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R3<span class="o">]</span><span class="w"> </span>display<span class="w"> </span>ospf<span class="w"> </span>peer<span class="w">                         </span><span class="c1"># 查看OSPF邻居</span>
 
 <span class="c1"># 调整Router-ID</span>
@@ -855,7 +833,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：display ospf peer查看邻居，ospf router-id调整Router-ID（需reset ospf process重启进程生效，会中断网络），ospf dr-priority调整接口DR选举优先级。</p>
 </blockquote>
-<h3>多区域OSPF配置</h3>
+<h4>多区域OSPF配置</h4>
 <blockquote>
 <p>多区域可减轻大型网络设备运算压力。区域间互通无需额外操作。</p>
 </blockquote>
@@ -870,7 +848,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：在边界路由器上分别进入不同区域宣告对应网段即可实现多区域OSPF，区域间互通无需额外配置，多区域能减轻大型网络中设备的运算压力。</p>
 </blockquote>
-<h3>OSPF开销调整（影响选路）</h3>
+<h4>OSPF开销调整（影响选路）</h4>
 <div class="highlight"><pre><span></span><code><span class="c1"># 方法一：调整参考带宽（所有设备需一致）</span>
 <span class="o">[</span>R1<span class="o">]</span><span class="w"> </span>ospf<span class="w"> </span><span class="m">1</span>
 <span class="o">[</span>R1-ospf-1<span class="o">]</span><span class="w"> </span>bandwidth-reference<span class="w"> </span><span class="m">10000</span>
@@ -883,8 +861,8 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：通过bandwidth-reference调整参考带宽（所有设备需一致）或直接在接口下用ospf cost修改开销值，可以影响OSPF的路径选择。</p>
 </blockquote>
-<h2>三、VLAN间路由</h2>
-<h3>1. 单臂路由（路由器子接口）</h3>
+<h3>三、VLAN间路由</h3>
+<h4>1. 单臂路由（路由器子接口）</h4>
 <blockquote>
 <p>适用场景：使用路由器作为VLAN网关，通过一个物理接口划分多个子接口，每个子接口对应一个VLAN网关。交换机侧配置Trunk，根据VLAN Tag决定进入哪个子接口。</p>
 </blockquote>
@@ -911,7 +889,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：在路由器一个物理接口上划分多个子接口，每个子接口通过vlan-type dot1q vid绑定一个VLAN并配置对应网关地址，交换机侧配置Trunk，根据VLAN Tag决定进入哪个子接口实现VLAN间通信。</p>
 </blockquote>
-<h3>2. VLANIF（三层交换机）</h3>
+<h4>2. VLANIF（三层交换机）</h4>
 <blockquote>
 <p>三层交换机可同时实现交换与路由功能。先在物理接口划分VLAN，再创建虚拟的 <strong>VLANIF接口</strong> 作为网关。</p>
 </blockquote>
@@ -929,16 +907,16 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：三层交换机在物理接口划分VLAN后，创建虚拟的Vlan-interface接口并配置IP地址作为该VLAN的网关，前提是设备存在该VLAN且有接口能传输该VLAN（接口不能Down）。</p>
 </blockquote>
-<h1>第六天</h1>
+<h2>第六天</h2>
 <blockquote>
 <p>核心内容：DHCP动态地址分配、链路聚合、接入层安全（802.1X、端口隔离）</p>
 </blockquote>
-<h2>一、DHCP（动态主机配置协议）</h2>
+<h3>一、DHCP（动态主机配置协议）</h3>
 <blockquote>
 <p><strong>作用</strong>：动态分配IP、掩码、网关、DNS等参数。</p>
 </blockquote>
 <p><strong>优点</strong>：简化终端配置、提升移动用户体验、提高地址利用率。</p>
-<h3>DHCP分配四步流程</h3>
+<h4>DHCP分配四步流程</h4>
 <ol>
 <li><strong>Discover</strong>：客户端<strong>广播</strong>寻找DHCP服务器。</li>
 <li><strong>Offer</strong>：服务器<strong>单播</strong>回应Offer（包含IP等参数）。</li>
@@ -949,11 +927,11 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <p>终端获取地址后会发送<strong>免费ARP</strong>检查IP冲突（请求自己IP对应的MAC，无回应则正常使用）。</p>
 <p>📌 一句话总结：DHCP通过Discover（广播找服务器）、Offer（单播回应IP参数）、Request（广播请求确认）、Ack（单播确认分配）四步动态分配IP/掩码/网关/DNS，终端获取地址后会发送免费ARP检查IP冲突。</p>
 </blockquote>
-<h2>二、链路聚合（Link Aggregation）</h2>
+<h3>二、链路聚合（Link Aggregation）</h3>
 <blockquote>
 <p><strong>作用</strong>：提高带宽、增强可靠性、实现负载分担。</p>
 </blockquote>
-<h3>聚合分类</h3>
+<h4>聚合分类</h4>
 <table>
 <thead>
 <tr>
@@ -976,7 +954,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <p><strong>华三动态模式</strong>默认均为 <code>active</code>（主动发送）。</p>
 <p>📌 一句话总结：链路聚合将多条物理链路捆绑为一条逻辑链路，提高带宽、增强可靠性并实现负载分担；静态聚合手工配置（兼容性好），动态聚合通过LACP协议自动协商（推荐，但不同厂商对接可能失败）。</p>
 </blockquote>
-<h3>聚合要求</h3>
+<h4>聚合要求</h4>
 <ol>
 <li><strong>硬件一致</strong>（电口/光口、速率一致）。</li>
 <li><strong>软件一致</strong>（Access/Trunk、允许VLAN、PVID一致）。<blockquote>
@@ -987,7 +965,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：聚合要求硬件一致（电口/光口、速率相同）和软件一致（接口类型、允许VLAN、PVID相同），最佳实践是物理接口只加入聚合组，所有配置在聚合接口下完成；华三动态聚合失败时仍会选一个接口保证通信（其他厂商直接Down）。</p>
 </blockquote>
-<h3>二层静态聚合配置</h3>
+<h4>二层静态聚合配置</h4>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>S1<span class="o">]</span><span class="w"> </span>interface<span class="w"> </span>Bridge-Aggregation<span class="w"> </span><span class="m">1</span>
 <span class="o">[</span>S1<span class="o">]</span><span class="w"> </span>interface<span class="w"> </span>range<span class="w"> </span>GigabitEthernet<span class="w"> </span><span class="m">1</span>/0/1<span class="w"> </span>GigabitEthernet<span class="w"> </span><span class="m">1</span>/0/2
 <span class="o">[</span>S1-if-range<span class="o">]</span><span class="w"> </span>port<span class="w"> </span>link-aggregation<span class="w"> </span>group<span class="w"> </span><span class="m">1</span>
@@ -998,7 +976,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <span class="o">[</span>S1-Bridge-Aggregation1<span class="o">]</span><span class="w"> </span>port<span class="w"> </span>trunk<span class="w"> </span>permit<span class="w"> </span>vlan<span class="w"> </span>all
 </code></pre></div>
 
-<h3>二层动态聚合配置</h3>
+<h4>二层动态聚合配置</h4>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>S1<span class="o">]</span><span class="w"> </span>interface<span class="w"> </span>Bridge-Aggregation<span class="w"> </span><span class="m">2</span>
 <span class="o">[</span>S1-Bridge-Aggregation2<span class="o">]</span><span class="w"> </span>link-aggregation<span class="w"> </span>mode<span class="w"> </span>dynamic
 <span class="o">[</span>S1<span class="o">]</span><span class="w"> </span>interface<span class="w"> </span>range<span class="w"> </span>GigabitEthernet<span class="w"> </span><span class="m">1</span>/0/7<span class="w"> </span>GigabitEthernet<span class="w"> </span><span class="m">1</span>/0/8
@@ -1008,7 +986,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p><strong>注意</strong>：一边静态、一边动态无法正常聚合。华三动态聚合失败时，为保证通信，仍会选一个接口转发（其他厂商直接Down）。</p>
 </blockquote>
-<h3>查看聚合状态</h3>
+<h4>查看聚合状态</h4>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>S1<span class="o">]</span><span class="w"> </span>display<span class="w"> </span>interface<span class="w"> </span>Bridge-Aggregation<span class="w"> </span><span class="m">1</span><span class="w"> </span>brief
 <span class="o">[</span>S1<span class="o">]</span><span class="w"> </span>display<span class="w"> </span>link-aggregation<span class="w"> </span>summary
 </code></pre></div>
@@ -1016,14 +994,14 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：display interface Bridge-Aggregation brief查看聚合接口状态，display link-aggregation summary查看聚合汇总信息。</p>
 </blockquote>
-<h3>三层路由器聚合配置</h3>
+<h4>三层路由器聚合配置</h4>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R4<span class="o">]</span><span class="w"> </span>interface<span class="w"> </span>Route-Aggregation<span class="w"> </span><span class="m">1</span>
 <span class="o">[</span>R4<span class="o">]</span><span class="w"> </span>interface<span class="w"> </span>range<span class="w"> </span>GigabitEthernet<span class="w"> </span><span class="m">0</span>/0<span class="w"> </span>GigabitEthernet<span class="w"> </span><span class="m">0</span>/1
 <span class="o">[</span>R4-if-range<span class="o">]</span><span class="w"> </span>port<span class="w"> </span>link-aggregation<span class="w"> </span>group<span class="w"> </span><span class="m">1</span>
 </code></pre></div>
 
-<h2>三、接入层安全技术</h2>
-<h3>1. 802.1X认证</h3>
+<h3>三、接入层安全技术</h3>
+<h4>1. 802.1X认证</h4>
 <ul>
 <li><strong>原理</strong>：交换机配合认证服务器，终端未通过认证前<strong>内外网均无法访问</strong>。</li>
 <li><strong>特点</strong>：安全性极高，但交换机需支持802.1X，成本较高。</li>
@@ -1031,7 +1009,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：交换机配合认证服务器，终端未通过认证前内外网均无法访问，安全性极高但需要交换机支持802.1X功能（成本较高）。</p>
 </blockquote>
-<h3>2. 端口隔离</h3>
+<h4>2. 端口隔离</h4>
 <ul>
 <li><strong>原理</strong>：在同一广播域内，配置端口隔离后，主机间<strong>无法直接互访</strong>，可有效防止ARP欺骗等攻击。</li>
 <li><strong>适用场景</strong>：同一广播域但无互访需求的终端。</li>
@@ -1039,15 +1017,15 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：在同一个广播域内配置端口隔离后，主机间无法直接互访，能有效防止ARP欺骗等在同一广播域内发起的攻击。</p>
 </blockquote>
-<h1>第七天</h1>
+<h2>第七天</h2>
 <blockquote>
 <p>核心内容：ACL（访问控制列表）与 NAT（网络地址转换）</p>
 </blockquote>
-<h2>一、ACL（访问控制列表）</h2>
+<h3>一、ACL（访问控制列表）</h3>
 <p>ACL 的两大核心功能：<strong>匹配流量</strong> 与 <strong>访问控制</strong>。</p>
-<h3>1. 匹配流量（通配符掩码）</h3>
+<h4>1. 匹配流量（通配符掩码）</h4>
 <p>匹配依据为 <strong>五元组</strong>：源IP、目的IP、协议、源端口号（不常用，因为源端口是随机的）、目的端口号。</p>
-<h4>（1）基础匹配符</h4>
+<h5>（1）基础匹配符</h5>
 <table>
 <thead>
 <tr>
@@ -1079,24 +1057,24 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 </tr>
 </tbody>
 </table>
-<h4>（2）范围匹配（难度二）</h4>
+<h5>（2）范围匹配（难度二）</h5>
 <ul>
 <li><code>192.168.1.32 0.0.0.31</code> → 匹配 192.168.1.32 ~ 192.168.1.63</li>
 <li><code>192.168.1.64 0.0.0.15</code> → 匹配 192.168.1.64 ~ 192.168.1.79</li>
 <li><code>192.168.1.128 0.0.0.63</code> → 匹配 192.168.1.128 ~ 192.168.1.191</li>
 </ul>
-<h4>（3）奇偶匹配（难度三）</h4>
+<h5>（3）奇偶匹配（难度三）</h5>
 <p>观察二进制最后一位：<code>1</code> 为奇数，<code>0</code> 为偶数。通配符掩码 <code>254</code>（二进制 <code>11111110</code>）表示前7位任意，最后一位固定。</p>
 <ul>
 <li><code>192.168.1.100 0.0.254.255</code> → 匹配 192.168.1.x 中的奇数或偶数 IP（取决于 254 对应的数值奇偶性）。</li>
 </ul>
-<h4>（4）匹配地址类别</h4>
+<h5>（4）匹配地址类别</h5>
 <ul>
 <li><strong>A类</strong>：<code>0.0.0.0 127.255.255.255</code></li>
 <li><strong>B类</strong>：<code>172.0.0.0 63.255.255.255</code></li>
 <li><strong>C类</strong>：<code>192.0.0.0 31.255.255.255</code></li>
 </ul>
-<h4>（5）端口匹配操作符</h4>
+<h5>（5）端口匹配操作符</h5>
 <ul>
 <li><code>eq</code> — 等于（常用）</li>
 <li><code>range</code> — 范围</li>
@@ -1106,7 +1084,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：ACL基于五元组（源/目的IP、协议、源/目的端口）匹配流量，使用通配符掩码（0表示必须匹配、1表示任意）灵活定义匹配范围，如0.0.0.255匹配前24位固定、后8位任意；范围匹配通过通配符掩码实现连续IP段匹配（如0.0.0.31匹配32个地址），奇偶匹配利用通配符掩码254控制二进制最后一位固定来实现奇/偶数IP的匹配。</p>
 </blockquote>
-<h3>2. ACL 分类与部署原则</h3>
+<h4>2. ACL 分类与部署原则</h4>
 <table>
 <thead>
 <tr>
@@ -1132,7 +1110,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <p><strong>万能法则</strong>：如果不会判断，统一放在<strong>目的近</strong>。</p>
 <p>📌 一句话总结：基本ACL仅匹配源IP，建议部署在离目的近的位置；高级ACL匹配五元组，建议部署在离源近的位置（目的近亦可但会增加无效转发），不确定时统一放在目的近。</p>
 </blockquote>
-<h3>3. ACL 配置注意事项（重点）</h3>
+<h4>3. ACL 配置注意事项（重点）</h4>
 <ol>
 <li><strong>自上而下匹配</strong>，命中即执行，不再继续向下 ⇒ <strong>先小后大</strong>（精确条目放前面，大范围放后面）。</li>
 <li>
@@ -1148,14 +1126,14 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：ACL自上而下匹配（命中即执行，不再继续），需遵循"先小后大"原则（精确条目放前面）；华为/华三访问控制时默认允许、流量匹配时默认拒绝，思科/锐捷任何时候都默认拒绝，建议手工明确配置permit any或deny any。</p>
 </blockquote>
-<h3>4. 配置步骤</h3>
+<h4>4. 配置步骤</h4>
 <ol>
 <li><strong>确定部署位置</strong>（根据上方原则判断源近或目的近）。</li>
 <li><strong>配置 ACL 规则</strong>（拒绝场景：<code>deny xxx</code> + <code>permit any</code>；仅允许场景：<code>permit xxx</code> + <code>deny any</code>）。</li>
 <li><strong>调用在接口的对应方向</strong>（in / out）。</li>
 </ol>
-<h3>5. 配置案例</h3>
-<h4>案例1：基本ACL — PC5 不能访问 PC7</h4>
+<h4>5. 配置案例</h4>
+<h5>案例1：基本ACL — PC5 不能访问 PC7</h5>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R3<span class="o">]</span><span class="w"> </span>acl<span class="w"> </span>basic<span class="w"> </span><span class="m">2000</span>
 <span class="o">[</span>R3-acl-ipv4-basic-2000<span class="o">]</span><span class="w"> </span>rule<span class="w"> </span>deny<span class="w"> </span><span class="nb">source</span><span class="w"> </span><span class="m">192</span>.168.1.5<span class="w"> </span><span class="m">0</span>.0.0.0
 <span class="o">[</span>R3-acl-ipv4-basic-2000<span class="o">]</span><span class="w"> </span>rule<span class="w"> </span>permit<span class="w"> </span><span class="nb">source</span><span class="w"> </span>any
@@ -1163,7 +1141,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <span class="o">[</span>R3-GigabitEthernet0/1<span class="o">]</span><span class="w"> </span>packet-filter<span class="w"> </span><span class="m">2000</span><span class="w"> </span>outbound
 </code></pre></div>
 
-<h4>案例2：基本ACL — 仅允许 PC5 访问 PC7</h4>
+<h5>案例2：基本ACL — 仅允许 PC5 访问 PC7</h5>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R3<span class="o">]</span><span class="w"> </span>acl<span class="w"> </span>basic<span class="w"> </span>name<span class="w"> </span>onlypc5
 <span class="o">[</span>R3-acl-ipv4-basic-onlypc5<span class="o">]</span><span class="w"> </span>rule<span class="w"> </span>permit<span class="w"> </span><span class="nb">source</span><span class="w"> </span><span class="m">192</span>.168.1.5<span class="w"> </span><span class="m">0</span>
 <span class="o">[</span>R3-acl-ipv4-basic-onlypc5<span class="o">]</span><span class="w"> </span>rule<span class="w"> </span>deny<span class="w"> </span><span class="nb">source</span><span class="w"> </span>any
@@ -1174,13 +1152,13 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>⚠️ <strong>注意</strong>：此配置如果调用在 inbound 方向，会拒绝 OSPF 等信息，可能导致邻居断开。<strong>推荐调用在 outbound 方向</strong>。</p>
 </blockquote>
-<h4>案例3：高级ACL — 拒绝 R1 Telnet R2</h4>
+<h5>案例3：高级ACL — 拒绝 R1 Telnet R2</h5>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R1<span class="o">]</span><span class="w"> </span>acl<span class="w"> </span>advanced<span class="w"> </span><span class="m">3000</span>
 <span class="o">[</span>R1-acl-ipv4-adv-3000<span class="o">]</span><span class="w"> </span>rule<span class="w"> </span>deny<span class="w"> </span>tcp<span class="w"> </span><span class="nb">source</span><span class="w"> </span><span class="m">192</span>.168.12.1<span class="w"> </span><span class="m">0</span><span class="w"> </span>destination<span class="w"> </span><span class="m">192</span>.168.12.2<span class="w"> </span><span class="m">0</span><span class="w"> </span>destination-port<span class="w"> </span>eq<span class="w"> </span>telnet
 <span class="o">[</span>R1-acl-ipv4-adv-3000<span class="o">]</span><span class="w"> </span>rule<span class="w"> </span>permit<span class="w"> </span>ip
 </code></pre></div>
 
-<h4>案例4：高级ACL — 仅允许 R3（192.168.23.3）Telnet R2</h4>
+<h5>案例4：高级ACL — 仅允许 R3（192.168.23.3）Telnet R2</h5>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R2<span class="o">]</span><span class="w"> </span>acl<span class="w"> </span>basic<span class="w"> </span><span class="m">2000</span>
 <span class="o">[</span>R2-acl-ipv4-basic-2000<span class="o">]</span><span class="w"> </span>rule<span class="w"> </span>permit<span class="w"> </span><span class="nb">source</span><span class="w"> </span><span class="m">192</span>.168.23.3<span class="w"> </span><span class="m">0</span>
 <span class="o">[</span>R2-acl-ipv4-basic-2000<span class="o">]</span><span class="w"> </span>rule<span class="w"> </span>deny<span class="w"> </span><span class="nb">source</span><span class="w"> </span>any
@@ -1190,8 +1168,8 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：基本ACL使用acl basic + rule deny/permit source控制源IP访问，高级ACL使用acl advanced + rule deny/permit tcp/ip控制五元组，通过packet-filter或telnet server acl调用在接口或服务上。</p>
 </blockquote>
-<h2>二、NAT（网络地址转换）</h2>
-<h3>1. 产生背景</h3>
+<h3>二、NAT（网络地址转换）</h3>
+<h4>1. 产生背景</h4>
 <ul>
 <li>IPv4 地址不足，划分 <strong>私网地址</strong> 与 <strong>公网地址</strong>。</li>
 <li>私网地址范围：</li>
@@ -1203,7 +1181,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：由于IPv4地址不足，划分了私网地址（A类10.0.0.0/8、B类172.16.0.0/12、C类192.168.0.0/16）和公网地址，私网地址访问公网前必须转换为合法的公网地址。</p>
 </blockquote>
-<h3>2. NAT 分类</h3>
+<h4>2. NAT 分类</h4>
 <table>
 <thead>
 <tr>
@@ -1228,8 +1206,8 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：SNAT（源地址转换）用于内网访问外网，临时分配公网地址；DNAT（目的地址转换）用于外网访问内网的服务器，需要固定映射关系。</p>
 </blockquote>
-<h3>3. NAT 六种实现形式</h3>
-<h4>① 静态 NAT</h4>
+<h4>3. NAT 六种实现形式</h4>
+<h5>① 静态 NAT</h5>
 <p>公网 IP 与私网 IP <strong>一对一固定映射</strong>。支持 SNAT 和 DNAT，适用于重要业务服务器。</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R1<span class="o">]</span><span class="w"> </span>interface<span class="w"> </span>GigabitEthernet<span class="w"> </span><span class="m">0</span>/1
 <span class="o">[</span>R1-GigabitEthernet0/1<span class="o">]</span><span class="w"> </span>nat<span class="w"> </span>static<span class="w"> </span><span class="nb">enable</span>
@@ -1239,7 +1217,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：公网IP与私网IP一对一固定映射，地址利用率低但支持SNAT和DNAT，适用于重要业务服务器。</p>
 </blockquote>
-<h4>② 动态 NAT</h4>
+<h5>② 动态 NAT</h5>
 <p>公网 IP <strong>临时分配</strong>给私网主机，用完归还。同时在线人数 = 公网 IP 数量。仅支持 SNAT。</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R1<span class="o">]</span><span class="w"> </span>acl<span class="w"> </span>basic<span class="w"> </span><span class="m">2000</span>
 <span class="o">[</span>R1-acl-ipv4-basic-2000<span class="o">]</span><span class="w"> </span>rule<span class="w"> </span>permit<span class="w"> </span><span class="nb">source</span><span class="w"> </span><span class="m">192</span>.168.1.0<span class="w"> </span><span class="m">0</span>.0.0.255
@@ -1252,7 +1230,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：公网IP临时分配给私网主机、用完归还，同时在线人数等于公网IP数量，仅支持SNAT。</p>
 </blockquote>
-<h4>③ NAPT（网络地址端口转换）⭐ 内网访问外网最常用</h4>
+<h5>③ NAPT（网络地址端口转换）⭐ 内网访问外网最常用</h5>
 <p><strong>多个私网主机共享一个公网 IP</strong>，通过端口号区分。仅支持 SNAT。</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R1<span class="o">]</span><span class="w"> </span>interface<span class="w"> </span>GigabitEthernet<span class="w"> </span><span class="m">0</span>/1
 <span class="o">[</span>R1-GigabitEthernet0/1<span class="o">]</span><span class="w"> </span>nat<span class="w"> </span>outbound<span class="w"> </span><span class="m">2000</span><span class="w"> </span>address-group<span class="w"> </span><span class="m">1</span><span class="w">   </span><span class="c1"># 省略 no-pat 即为 NAPT</span>
@@ -1261,7 +1239,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：多个私网主机通过端口号共享一个公网IP，每个会话建立临时映射关系，是内网访问外网最常用的方式，仅支持SNAT。</p>
 </blockquote>
-<h4>④ Easy IP（华为/华三）</h4>
+<h5>④ Easy IP（华为/华三）</h5>
 <p>NAPT 的特例：<strong>直接将私网地址转换为出接口的公网地址</strong>。适用于无固定公网 IP 的场景（如 ADSL 拨号）。</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R1<span class="o">]</span><span class="w"> </span>acl<span class="w"> </span>basic<span class="w"> </span><span class="m">2000</span>
 <span class="o">[</span>R1-acl-ipv4-basic-2000<span class="o">]</span><span class="w"> </span>rule<span class="w"> </span>permit<span class="w"> </span><span class="nb">source</span><span class="w"> </span><span class="m">192</span>.168.1.0<span class="w"> </span><span class="m">0</span>.0.0.255
@@ -1272,7 +1250,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：NAPT的特例，将私网地址直接转换为出接口的公网地址，适用于无固定公网IP的ADSL拨号场景。</p>
 </blockquote>
-<h4>⑤ 端口映射（NAT Server）⭐ 外网访问内网常用</h4>
+<h5>⑤ 端口映射（NAT Server）⭐ 外网访问内网常用</h5>
 <p><strong>固定将公网 IP:端口 映射到 私网 IP:端口</strong>（DNAT）。</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>R1-GigabitEthernet0/1<span class="o">]</span><span class="w"> </span>nat<span class="w"> </span>server<span class="w"> </span>protocol<span class="w"> </span>tcp<span class="w"> </span>global<span class="w"> </span><span class="m">100</span>.1.1.10<span class="w"> </span><span class="m">23</span><span class="w"> </span>inside<span class="w"> </span><span class="m">192</span>.168.1.7<span class="w"> </span><span class="m">23</span>
 </code></pre></div>
@@ -1280,16 +1258,16 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：固定将公网IP:端口映射到私网IP:端口，用于外网主动访问内网服务器，属于DNAT。</p>
 </blockquote>
-<h4>⑥ NAT ALG（应用层网关）</h4>
+<h5>⑥ NAT ALG（应用层网关）</h5>
 <p>针对 FTP 等包含随机端口信息的协议，ALG 可识别应用层数据并自动建立映射，解决普通 NAT 无法处理的问题。</p>
 <blockquote>
 <p>📌 一句话总结：针对FTP等包含随机端口信息的协议，ALG可识别应用层数据中的私网IP和端口信息并自动建立映射，解决普通NAT无法处理此类协议的问题。</p>
 </blockquote>
-<h1>第八天</h1>
+<h2>第八天</h2>
 <blockquote>
 <p>核心内容：网络注意事项、MVRP、Private VLAN、Super VLAN、QINQ、RSTP（快速生成树）</p>
 </blockquote>
-<h2>一、基础网络注意事项（承接前六天拓扑）</h2>
+<h3>一、基础网络注意事项（承接前六天拓扑）</h3>
 <ol>
 <li>所有内网三层设备必须配置<strong>默认路由</strong>。</li>
 <li>仔细检查 <strong>PC 的网关地址</strong> 是否配置错误。</li>
@@ -1301,7 +1279,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：内网三层设备需配置默认路由、检查PC网关是否正确、外网路由器不能配置动态路由协议（公网地址段视为直连）、R8出口网段禁止宣告进OSPF（ISP不建立OSPF且存在安全风险）。</p>
 </blockquote>
-<h2>二、MVRP（VLAN 注册协议）</h2>
+<h3>二、MVRP（VLAN 注册协议）</h3>
 <p>让中间交换机<strong>动态学习</strong> VLAN 信息，无需手动逐个创建。</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>S2<span class="o">]</span><span class="w"> </span>mvrp<span class="w"> </span>global<span class="w"> </span><span class="nb">enable</span><span class="w">                           </span><span class="c1"># 全局开启</span>
 <span class="o">[</span>S2<span class="o">]</span><span class="w"> </span>interface<span class="w"> </span>GigabitEthernet<span class="w"> </span><span class="m">1</span>/0/2
@@ -1335,7 +1313,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：MVRP让中间交换机动态学习和注销VLAN信息，有三种模式——normal（动态注册/注销）、fixed（不接收新也不注销已有）、forbidden（已有VLAN信息也会消失）。</p>
 </blockquote>
-<h2>三、Private VLAN（私有VLAN）</h2>
+<h3>三、Private VLAN（私有VLAN）</h3>
 <p>在一个广播域内实现<strong>二层隔离</strong>，无需划分多个子网。</p>
 <ul>
 <li><strong>主 VLAN（Primary）</strong>：与所有辅助 VLAN 通信。</li>
@@ -1366,7 +1344,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：Private VLAN在一个广播域内实现二层隔离，主VLAN可与所有辅助VLAN通信，辅助VLAN分为团体VLAN（可同团体及主VLAN通信）和隔离VLAN（只能与主VLAN通信）。</p>
 </blockquote>
-<h2>四、Super VLAN（超级VLAN）</h2>
+<h3>四、Super VLAN（超级VLAN）</h3>
 <ul>
 <li><strong>Sub VLAN（子VLAN）</strong>：实现二层隔离，物理接口划分，<strong>不能创建 VLANIF 接口</strong>。</li>
 <li><strong>Super VLAN（超级VLAN）</strong>：仅存在三层 VLANIF 接口，作为所有 Sub VLAN 的<strong>网关</strong>。</li>
@@ -1375,7 +1353,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：Super VLAN让所有Sub VLAN使用同一网段地址，Sub VLAN实现二层隔离且不能创建VLANIF接口，Super VLAN的VLANIF作为所有Sub VLAN的网关，Sub VLAN间互通需在Super VLAN上开启ARP代理。</p>
 </blockquote>
-<h2>五、QINQ（双层 VLAN 标签）</h2>
+<h3>五、QINQ（双层 VLAN 标签）</h3>
 <ul>
 <li><strong>内层标签</strong>：私网 VLAN，用于用户内部通信。</li>
 <li><strong>外层标签</strong>：公网 VLAN，用于运营商骨干网传输。</li>
@@ -1385,8 +1363,8 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：QINQ在数据帧上封装两层VLAN Tag，内层是私网VLAN（用户内部通信），外层是公网VLAN（运营商骨干网传输）；基本QINQ统一打相同外层标签，灵活QINQ根据内层VLAN不同打不同外层标签。</p>
 </blockquote>
-<h2>六、STP 与 RSTP（生成树协议）</h2>
-<h3>1. STP 原有四大缺陷（收敛慢）</h3>
+<h3>六、STP 与 RSTP（生成树协议）</h3>
+<h4>1. STP 原有四大缺陷（收敛慢）</h4>
 <table>
 <thead>
 <tr>
@@ -1416,8 +1394,8 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：STP存在PC接入需30s、直连链路故障30s、非直连链路故障50s、初始化收敛30s四个收敛慢的问题。</p>
 </blockquote>
-<h3>2. RSTP 的六大改进点</h3>
-<h4>改进①：端口状态精简（5 → 3）</h4>
+<h4>2. RSTP 的六大改进点</h4>
+<h5>改进①：端口状态精简（5 → 3）</h5>
 <table>
 <thead>
 <tr>
@@ -1443,7 +1421,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：RSTP将STP的五种端口状态合并为discarding、learning、forwarding三种，机制更简约但收敛速度提升不明显。</p>
 </blockquote>
-<h4>改进②：新增端口角色（解决直连故障 30s）</h4>
+<h5>改进②：新增端口角色（解决直连故障 30s）</h5>
 <ul>
 <li><strong>替代端口（Alternate）</strong>：收到其他交换机发来的更优 BPDU，是<strong>根端口</strong>的备份。</li>
 <li><strong>备份端口（Backup）</strong>：收到本交换机发来的更优 BPDU，是<strong>指定端口</strong>的备份（不常见）。</li>
@@ -1453,7 +1431,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <p>替代端口在初始化时即确定无环备用路径，直连故障时可<strong>立即切换</strong>。</p>
 <p>📌 一句话总结：RSTP新增替代端口（根端口的备份，收到其他交换机更优BPDU）和备份端口（指定端口的备份，收到本交换机更优BPDU），在初始化时即确定无环备用路径，直连故障时可立即切换。</p>
 </blockquote>
-<h4>改进③：P/A 机制（Proposal / Agreement）— 解决初始化 30s</h4>
+<h5>改进③：P/A 机制（Proposal / Agreement）— 解决初始化 30s</h5>
 <ul>
 <li>在 STP 运算基础上增加 <strong>P/A 回应机制</strong>，收到 A 置位后立即转发。</li>
 <li>将初始化收敛时间缩短至 <strong>1s 以内</strong>。</li>
@@ -1461,7 +1439,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：RSTP在STP运算基础上增加P/A回应机制，收到A置位后立即转发，将初始化收敛时间缩短至1秒以内。</p>
 </blockquote>
-<h4>改进④：次优 BPDU 处理机制 — 解决非直连故障 50s</h4>
+<h5>改进④：次优 BPDU 处理机制 — 解决非直连故障 50s</h5>
 <ul>
 <li>非直连故障时，替代端口收到次优 BPDU → 转为指定端口（DP），反向发送最优 BPDU。</li>
 <li>原交换机收到最优 BPDU → 选举为根端口（RP）→ 回应 A 置位 → 快速转发。</li>
@@ -1469,7 +1447,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：非直连故障时，替代端口收到次优BPDU后转为指定端口并反向发送最优BPDU，原交换机收到后选举为根端口并回应A置位快速转发，解决非直连故障50s问题。</p>
 </blockquote>
-<h4>改进⑤：边缘端口特性</h4>
+<h5>改进⑤：边缘端口特性</h5>
 <ul>
 <li>接入终端<strong>直接进入转发</strong>（0s 等待）。</li>
 <li>边缘端口收到 BPDU 后，<strong>立即丧失边缘特性</strong>，变为普通端口。</li>
@@ -1479,7 +1457,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：边缘端口接入终端直接进入转发（0s等待），收到BPDU后立即丧失边缘特性变为普通端口；不参与P/A拥塞、不发送TC BPDU、TC BPDU不清除其MAC表，但两边缘端口互接可能形成0~2s临时环路。</p>
 </blockquote>
-<h4>改进⑥：TC BPDU 传递优化</h4>
+<h5>改进⑥：TC BPDU 传递优化</h5>
 <table>
 <thead>
 <tr>
@@ -1497,11 +1475,11 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：STP中TC BPDU需先发送TCN通知根桥、由根桥发出，而RSTP中变化节点可直接发出TC BPDU，无需等待根桥。</p>
 </blockquote>
-<h1>第九天</h1>
+<h2>第九天</h2>
 <blockquote>
 <p>核心内容：STP/RSTP缺点、PVSTP、MSTP（多生成树协议）、STP保护机制、VRRP（虚拟路由冗余协议）</p>
 </blockquote>
-<h2>一、STP / RSTP 的缺点</h2>
+<h3>一、STP / RSTP 的缺点</h3>
 <p>STP和RSTP在整个网络中只能运行<strong>一棵生成树</strong>，存在以下问题：</p>
 <ol>
 <li><strong>拥塞端口只有一个</strong>：冗余链路中只有一条被阻塞，不转发任何数据，造成<strong>带宽资源浪费</strong>。</li>
@@ -1510,27 +1488,27 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：STP和RSTP全网只有一棵生成树，拥塞端口不转发任何数据造成带宽浪费，且无法实现多VLAN间的负载分担。</p>
 </blockquote>
-<h2>二、PVSTP（每VLAN生成树协议）</h2>
+<h3>二、PVSTP（每VLAN生成树协议）</h3>
 <blockquote>
 <p><strong>全称</strong>：Per-VLAN Spanning Tree Protocol（思科私有协议）</p>
 </blockquote>
-<h3>核心思想</h3>
+<h4>核心思想</h4>
 <ul>
 <li><strong>一个VLAN一棵生成树</strong>，不同VLAN拥有独立的生成树拓扑。</li>
 <li>将不同VLAN的<strong>根桥放在不同交换机</strong>上，使不同VLAN的拥塞端口落在<strong>不同链路</strong>上，从而实现<strong>线路负载分担</strong>。</li>
 </ul>
-<h3>缺点</h3>
+<h4>缺点</h4>
 <ul>
 <li>VLAN数量多时，生成树的数量也相应增多，对交换机的<strong>CPU和内存消耗极大</strong>。</li>
 </ul>
 <blockquote>
 <p>📌 一句话总结：PVSTP为每个VLAN单独运行一棵生成树，通过将不同VLAN的根桥放在不同交换机上实现负载分担，但VLAN数量多时会严重消耗交换机资源。</p>
 </blockquote>
-<h2>三、MSTP（多生成树协议）</h2>
+<h3>三、MSTP（多生成树协议）</h3>
 <blockquote>
 <p><strong>全称</strong>：Multiple Spanning Tree Protocol（IEEE 802.1s标准协议，华为/华三设备默认运行）</p>
 </blockquote>
-<h3>1. MSTP的核心优势</h3>
+<h4>1. MSTP的核心优势</h4>
 <ul>
 <li>通过<strong>实例（Instance）</strong> 控制生成树的数量，从而控制对交换机资源的消耗。</li>
 <li>通过控制每个实例的<strong>根桥位置</strong>，实现不同实例间的<strong>负载分担</strong>。</li>
@@ -1539,7 +1517,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：MSTP通过实例控制生成树数量来降低资源消耗，并通过控制各实例根桥位置实现负载分担，同时继承了RSTP的所有快速收敛特性。</p>
 </blockquote>
-<h3>2. MSTP域（Region）</h3>
+<h4>2. MSTP域（Region）</h4>
 <p>当交换机数量较大时，可以划分多个MSTP域，<strong>减轻设备运算压力，加快收敛速度</strong>。</p>
 <p><strong>判断交换机是否在同一个域的条件</strong>（三者必须完全一致）：</p>
 <ol>
@@ -1550,7 +1528,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：MSTP可以划分多个域来减轻设备压力，判断是否在同一域需满足三个条件——域名相同、修订号相同、实例与VLAN的映射关系相同。</p>
 </blockquote>
-<h3>3. IST 与 CST</h3>
+<h4>3. IST 与 CST</h4>
 <table>
 <thead>
 <tr>
@@ -1586,13 +1564,13 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：MSTP域内运行IST（可多棵生成树，实现负载分担），域间运行CST（只有一棵生成树，无法负载分担）；多域场景下新增Master端口和域边缘端口。</p>
 </blockquote>
-<h3>4. MSTP配置命令</h3>
-<h4>① 切换生成树模式为MSTP（设备默认即为MSTP模式，此命令通常无需执行）</h4>
+<h4>4. MSTP配置命令</h4>
+<h5>① 切换生成树模式为MSTP（设备默认即为MSTP模式，此命令通常无需执行）</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">S1</span><span class="o">]</span><span class="w"> </span><span class="n">stp</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="n">mstp</span>
 </code></pre></div>
 
-<h4>② 创建VLAN并配置Trunk（准备工作）</h4>
+<h5>② 创建VLAN并配置Trunk（准备工作）</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">S4</span><span class="o">]</span><span class="w"> </span><span class="n">vlan</span><span class="w"> </span><span class="mi">4</span>
 <span class="o">[</span><span class="n">S4</span><span class="o">]</span><span class="w"> </span><span class="n">vlan</span><span class="w"> </span><span class="mi">5</span>
@@ -1602,7 +1580,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <span class="o">[</span><span class="n">S4-if-range</span><span class="o">]</span><span class="w"> </span><span class="n">port</span><span class="w"> </span><span class="n">trunk</span><span class="w"> </span><span class="n">permit</span><span class="w"> </span><span class="n">vlan</span><span class="w"> </span><span class="ow">all</span>
 </code></pre></div>
 
-<h4>③ 配置MSTP域和实例映射</h4>
+<h5>③ 配置MSTP域和实例映射</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">S4</span><span class="o">]</span><span class="w"> </span><span class="n">stp</span><span class="w"> </span><span class="n">region</span><span class="o">-</span><span class="n">configuration</span><span class="w">              </span><span class="err">#</span><span class="w"> </span><span class="n">进入MSTP域配置模式</span>
 <span class="o">[</span><span class="n">S4-mst-region</span><span class="o">]</span><span class="w"> </span><span class="n">region</span><span class="o">-</span><span class="n">name</span><span class="w"> </span><span class="n">shangwen</span><span class="w">       </span><span class="err">#</span><span class="w"> </span><span class="n">配置域名</span><span class="err">（</span><span class="n">必须修改</span><span class="err">，</span><span class="n">默认是MAC地址</span><span class="err">）</span>
@@ -1613,12 +1591,12 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <span class="o">[</span><span class="n">S4-mst-region</span><span class="o">]</span><span class="w"> </span><span class="n">active</span><span class="w"> </span><span class="n">region</span><span class="o">-</span><span class="n">configuration</span><span class="w"> </span><span class="err">#</span><span class="w"> </span><span class="n">激活配置</span><span class="err">（</span><span class="n">必须执行</span><span class="err">）</span>
 </code></pre></div>
 
-<h4>④ 查看MSTP配置信息</h4>
+<h5>④ 查看MSTP配置信息</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">S4</span><span class="o">]</span><span class="w"> </span><span class="n">display</span><span class="w"> </span><span class="n">stp</span><span class="w"> </span><span class="n">region</span><span class="o">-</span><span class="n">configuration</span><span class="w">      </span><span class="err">#</span><span class="w"> </span><span class="n">查看MSTP域配置</span>
 </code></pre></div>
 
-<h4>⑤ 调整各实例的根桥位置（实现负载分担）</h4>
+<h5>⑤ 调整各实例的根桥位置（实现负载分担）</h5>
 <blockquote>
 <p><strong>关键</strong>：MSTP默认不进行负载分担，必须手动调整各实例的根桥位置。</p>
 </blockquote>
@@ -1632,8 +1610,8 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：MSTP配置需先创建VLAN并配置Trunk，然后进入域配置模式设置域名、修订号、实例与VLAN映射并激活，最后通过stp instance X root primary将不同实例的根桥放在不同交换机上实现负载分担。</p>
 </blockquote>
-<h2>四、STP保护机制</h2>
-<h3>1. BPDU保护（BPDU Protection）</h3>
+<h3>四、STP保护机制</h3>
+<h4>1. BPDU保护（BPDU Protection）</h4>
 <ul>
 <li><strong>作用对象</strong>：<strong>边缘端口</strong>。</li>
 <li><strong>原理</strong>：边缘端口本应只连接终端设备，不应收到BPDU。如果边缘端口收到了BPDU，说明有人私接了交换机，存在环路风险。BPDU保护是一种<strong>更严格的惩罚措施</strong>——直接<strong>关闭（shutdown）该接口</strong>。</li>
@@ -1646,7 +1624,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：BPDU保护作用于边缘端口，若边缘端口收到BPDU则直接关闭该接口，防止因私接交换机引发环路，是一种更严格的惩罚措施。</p>
 </blockquote>
-<h3>2. 根桥保护（Root Protection）</h3>
+<h4>2. 根桥保护（Root Protection）</h4>
 <ul>
 <li><strong>作用对象</strong>：<strong>指定端口</strong>（只能在指定接口下配置）。</li>
 <li><strong>问题场景</strong>：新加入的交换机优先级更高，会抢占根桥身份，导致整个生成树拓扑重新计算，拥塞端口位置改变，网络震荡。</li>
@@ -1661,7 +1639,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：根桥保护作用于指定端口，当收到更优BPDU时立即拥塞该接口防止根桥被抢占，无更优BPDU后可自主恢复转发。</p>
 </blockquote>
-<h3>3. 环路保护（Loop Protection）</h3>
+<h4>3. 环路保护（Loop Protection）</h4>
 <ul>
 <li><strong>使用频率</strong>：<strong>很少使用</strong>。</li>
 <li><strong>问题场景</strong>：接口因单向链路故障等原因<strong>无法收到BPDU（但线路物理状态仍为UP）</strong> ，交换机会误以为拓扑变化，将原先拥塞的接口恢复转发，从而引发<strong>环路</strong>。</li>
@@ -1675,7 +1653,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：环路保护用于解决接口因无法收到BPDU（但线路仍UP）而误恢复转发引发环路的问题，启用后收不到BPDU时将接口强制设为discarding状态，使用较少。</p>
 </blockquote>
-<h3>4. TC BPDU保护（TC Protection）</h3>
+<h4>4. TC BPDU保护（TC Protection）</h4>
 <ul>
 <li><strong>问题场景</strong>：黑客模拟TC BPDU不断发送给交换机，导致交换机频繁删除MAC地址表，网络性能严重下降（TC BPDU攻击）。</li>
 <li><strong>原理</strong>：开启TC BPDU保护后，交换机在<strong>单位时间内（默认为10秒）只处理一次TC BPDU</strong>，超出次数的TC BPDU将被忽略，从而保护设备CPU和MAC表稳定。</li>
@@ -1687,15 +1665,15 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：TC BPDU保护防止黑客通过大量发送TC BPDU导致交换机频繁删除MAC表，开启后在10秒内只处理一次TC BPDU，超出次数的被忽略。</p>
 </blockquote>
-<h2>五、STP模式切换与边缘端口配置</h2>
-<h3>切换STP模式</h3>
+<h3>五、STP模式切换与边缘端口配置</h3>
+<h4>切换STP模式</h4>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">S1</span><span class="o">]</span><span class="w"> </span><span class="n">stp</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="n">rstp</span><span class="w">                        </span><span class="err">#</span><span class="w"> </span><span class="n">切换为RSTP模式</span>
 <span class="o">[</span><span class="n">S1</span><span class="o">]</span><span class="w"> </span><span class="n">stp</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="n">mstp</span><span class="w">                        </span><span class="err">#</span><span class="w"> </span><span class="n">切换为MSTP模式</span><span class="err">（</span><span class="n">设备默认</span><span class="err">）</span>
 <span class="o">[</span><span class="n">S1</span><span class="o">]</span><span class="w"> </span><span class="n">stp</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="n">stp</span><span class="w">                         </span><span class="err">#</span><span class="w"> </span><span class="n">切换为STP模式</span>
 </code></pre></div>
 
-<h3>配置边缘端口</h3>
+<h4>配置边缘端口</h4>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">S2</span><span class="o">]</span><span class="w"> </span><span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">1</span><span class="o">/</span><span class="mi">0</span><span class="o">/</span><span class="mi">3</span>
 <span class="o">[</span><span class="n">S2-GigabitEthernet1/0/3</span><span class="o">]</span><span class="w"> </span><span class="n">stp</span><span class="w"> </span><span class="n">edged</span><span class="o">-</span><span class="n">port</span><span class="w">   </span><span class="err">#</span><span class="w"> </span><span class="n">将该接口配置为边缘端口</span>
@@ -1704,11 +1682,11 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：通过stp mode命令可在STP/RSTP/MSTP三种模式间切换，边缘端口用stp edged-port配置，可使接入终端时立即进入转发状态（0s等待）。</p>
 </blockquote>
-<h2>六、VRRP（虚拟路由冗余协议）</h2>
+<h3>六、VRRP（虚拟路由冗余协议）</h3>
 <blockquote>
 <p><strong>全称</strong>：Virtual Router Redundancy Protocol（虚拟路由冗余协议）</p>
 </blockquote>
-<h3>1. VRRP的产生背景与核心思想</h3>
+<h4>1. VRRP的产生背景与核心思想</h4>
 <ul>
 <li><strong>解决的问题</strong>：网关单点故障。如果网络中只有一个网关，该设备故障后，所有依赖该网关的主机都将断网。</li>
 <li><strong>核心思想</strong>：多台设备共同维持一个<strong>虚拟IP地址</strong>，使用该虚拟IP作为主机的网关。其中一台设备作为Master负责转发，其他作为Backup实时监控Master状态。如果Master故障，Backup自动接替，保证网关不中断。</li>
@@ -1717,7 +1695,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：VRRP通过多台设备共同维护一个虚拟IP作为网关来解决网关单点故障，Master负责转发，Backup监控Master状态并在其故障时自动接替，部署时基于接口配置。</p>
 </blockquote>
-<h3>2. VRRP的角色</h3>
+<h4>2. VRRP的角色</h4>
 <table>
 <thead>
 <tr>
@@ -1739,7 +1717,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：Master负责转发并每1秒发送VRRP通告（心跳包），Backup监控通告报文，3秒未收到则主动切换为Master。</p>
 </blockquote>
-<h3>3. VRRP角色选举规则</h3>
+<h4>3. VRRP角色选举规则</h4>
 <p><strong>比较顺序</strong>（先比1，相同则比2）：</p>
 <ol>
 <li><strong>优先级（Priority）</strong> ：<strong>越大越优</strong></li>
@@ -1757,21 +1735,21 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：VRRP选举先比优先级（默认100，1-254可配置，255为IP地址拥有者自动Master，0表示退出选举），相同则比接口IP地址（越大越优）；只有优先级255能直接成为Master，其他设备先进入Backup状态再根据通告情况升级。</p>
 </blockquote>
-<h3>4. VRRP基础配置命令</h3>
-<h4>① 配置VRRP（在VLANIF接口下）</h4>
+<h4>4. VRRP基础配置命令</h4>
+<h5>① 配置VRRP（在VLANIF接口下）</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">S2</span><span class="o">]</span><span class="w"> </span><span class="n">interface</span><span class="w"> </span><span class="n">Vlan</span><span class="o">-</span><span class="n">interface</span><span class="w"> </span><span class="mi">5</span>
 <span class="o">[</span><span class="n">S2-Vlan-interface5</span><span class="o">]</span><span class="w"> </span><span class="n">vrrp</span><span class="w"> </span><span class="n">vrid</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="n">virtual</span><span class="o">-</span><span class="n">ip</span><span class="w"> </span><span class="mf">192.168.5.1</span>
 <span class="err">#</span><span class="w"> </span><span class="n">配置VRRP组编号为5</span><span class="err">（</span><span class="n">双方必须一致</span><span class="err">），</span><span class="n">虚拟IP地址为192</span><span class="mf">.168.5.1</span><span class="err">（</span><span class="n">即主机的网关地址</span><span class="err">）</span>
 </code></pre></div>
 
-<h4>② 查看VRRP状态</h4>
+<h5>② 查看VRRP状态</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">S2</span><span class="o">]</span><span class="w"> </span><span class="n">display</span><span class="w"> </span><span class="n">vrrp</span><span class="w">                        </span><span class="err">#</span><span class="w"> </span><span class="n">查看VRRP简要状态</span>
 <span class="o">[</span><span class="n">S2</span><span class="o">]</span><span class="w"> </span><span class="n">display</span><span class="w"> </span><span class="n">vrrp</span><span class="w"> </span><span class="n">verbose</span><span class="w">                </span><span class="err">#</span><span class="w"> </span><span class="n">查看VRRP详细信息</span>
 </code></pre></div>
 
-<h4>③ 调整VRRP通告时间</h4>
+<h5>③ 调整VRRP通告时间</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code>[S2-Vlan-interface5] vrrp vrid 5 timer advertise 50
 # 修改VRRP通告报文发送间隔（单位：厘秒，默认100厘秒=1秒）
@@ -1779,7 +1757,7 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 # 注意：主设备修改后，备设备会自动同步；但锐捷设备时间不一致则无法组建VRRP
 </code></pre></div>
 
-<h4>④ 调整优先级（确定主备）</h4>
+<h5>④ 调整优先级（确定主备）</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code>[S2-Vlan-interface5] vrrp vrid 5 priority 120
 # 调整优先级为120（默认100），数值越高越优先成为Master
@@ -1788,8 +1766,8 @@ ftp&gt;<span class="w"> </span>get<span class="w"> </span><span class="m">202607
 <blockquote>
 <p>📌 一句话总结：VRRP基础配置使用vrrp vrid X virtual-ip配置虚拟IP，用display vrrp查看状态，通过vrrp vrid X priority调整优先级确定主备，通告时间可通过vrrp vrid X timer advertise调整（主设备调整后备设备自动同步）。</p>
 </blockquote>
-<h3>5. VRRP特殊场景与解决方案</h3>
-<h4>场景①：上行链路追踪（上行链路故障切换）</h4>
+<h4>5. VRRP特殊场景与解决方案</h4>
+<h5>场景①：上行链路追踪（上行链路故障切换）</h5>
 <p><strong>问题</strong>：
 VRRP主备切换的判断标准是Backup能否收到Master的VRRP通告报文。但如果Master的<strong>上行链路</strong>（连接外网的链路）发生故障，下行链路仍然正常，Master仍然可以正常发送VRRP通告，Backup不会切换。此时Master虽然VRRP状态正常，但<strong>实际上无法访问外网</strong>，导致所有流量中断。</p>
 <p><strong>解决方案</strong>：
@@ -1810,7 +1788,7 @@ VRRP主备切换的判断标准是Backup能否收到Master的VRRP通告报文。
 <blockquote>
 <p>📌 一句话总结：上行链路追踪用于解决Master上行链路故障但VRRP通告正常导致无法切换的问题，通过track将VRRP优先级与上行接口状态绑定，上行故障时自动降低优先级触发切换（需开启抢占）。</p>
 </blockquote>
-<h4>场景②：抢占时延（防止频繁切换丢包）</h4>
+<h5>场景②：抢占时延（防止频繁切换丢包）</h5>
 <p><strong>问题</strong>：
 Master故障恢复后，如果立即抢占回Master角色，此时设备的路由表、ARP表等信息可能<strong>尚未完全收敛</strong>，在这段时间内转发的数据可能被丢弃，造成业务中断。</p>
 <p><strong>解决方案</strong>：
@@ -1827,7 +1805,7 @@ Master故障恢复后，如果立即抢占回Master角色，此时设备的路�
 <blockquote>
 <p>📌 一句话总结：抢占时延防止Master故障恢复后立即抢占导致路由表未收敛而丢包，配置后Master恢复需等待指定时间（如120秒）再抢占，只能在主设备上配置。</p>
 </blockquote>
-<h4>场景③：负载分担（多VRRP组互为主备）</h4>
+<h5>场景③：负载分担（多VRRP组互为主备）</h5>
 <p><strong>问题</strong>：
 在传统的VRRP部署中，Backup设备不进行数据转发，完全处于<strong>闲置状态</strong>，造成<strong>资源浪费</strong>。</p>
 <p><strong>解决方案</strong>：
@@ -1840,7 +1818,7 @@ Master故障恢复后，如果立即抢占回Master角色，此时设备的路�
 <blockquote>
 <p>📌 一句话总结：通过配置多个VRRP组并互为主备（如组1设备A主B备、组2设备B主A备），将不同VLAN网关指向不同VRRP组，实现设备间的负载分担，避免Backup设备闲置浪费资源。</p>
 </blockquote>
-<h4>场景④：VRRP + MSTP 联动</h4>
+<h5>场景④：VRRP + MSTP 联动</h5>
 <p><strong>问题</strong>：
 VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如果VRRP Master在交换机A，而MSTP根桥在交换机B，流量路径可能出现<strong>次优路径</strong>（数据绕路），影响转发效率。</p>
 <p><strong>解决方案</strong>：
@@ -1852,7 +1830,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：VRRP的Master必须和对应VLAN的MSTP根桥在同一台设备上，否则可能出现次优路径导致数据绕行，影响转发效率，需结合MSTP多实例和VRRP多组统一规划。</p>
 </blockquote>
-<h3>6. VRRP认证（增强安全性）</h3>
+<h4>6. VRRP认证（增强安全性）</h4>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code>[S2-Vlan-interface5] vrrp vrid 5 authentication-mode md5 plain shangwen
 # 配置VRRP认证，使用MD5加密，密码为shangwen
@@ -1862,15 +1840,15 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：VRRP支持认证（如MD5加密密码），防止非法设备加入VRRP组造成干扰，提升协议安全性。</p>
 </blockquote>
-<h1>第十天</h1>
+<h2>第十天</h2>
 <blockquote>
 <p>核心内容：IRF（智能弹性架构）堆叠、M-LAG（跨设备链路聚合）</p>
 </blockquote>
-<h2>一、IRF（堆叠）</h2>
+<h3>一、IRF（堆叠）</h3>
 <blockquote>
 <p><strong>全称</strong>：Intelligent Resilient Framework（智能弹性架构），华三/华为的堆叠技术（华为称为CSS/iStack）</p>
 </blockquote>
-<h3>1. IRF的核心思想</h3>
+<h4>1. IRF的核心思想</h4>
 <p>IRF可以将<strong>多台物理设备</strong>从逻辑上虚拟成<strong>一台设备</strong>，在管理和转发层面都表现为单一设备。</p>
 <ul>
 <li>管理员只需登录一台设备即可管理整个堆叠系统。</li>
@@ -1879,7 +1857,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：IRF将多台物理设备虚拟成一台逻辑设备，统一管理、统一转发，简化网络架构。</p>
 </blockquote>
-<h3>2. IRF的角色</h3>
+<h4>2. IRF的角色</h4>
 <table>
 <thead>
 <tr>
@@ -1901,7 +1879,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：IRF中Master管理整个系统的配置并参与转发，Slave同步配置并参与转发，Master故障时Slave自动接替。</p>
 </blockquote>
-<h3>3. 堆叠连接方式</h3>
+<h4>3. 堆叠连接方式</h4>
 <p>设备之间通过<strong>堆叠线</strong>进行连接：</p>
 <ul>
 <li>可以使用<strong>专用堆叠线</strong>（如SFP+堆叠电缆）</li>
@@ -1911,7 +1889,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：堆叠设备之间通过专用堆叠线或光纤/网线连接，推荐使用环形拓扑以提升可靠性。</p>
 </blockquote>
-<h3>4. 堆叠线的作用</h3>
+<h4>4. 堆叠线的作用</h4>
 <ol>
 <li><strong>维持堆叠系统运作</strong>：传输堆叠协议报文，维护IRF成员状态。</li>
 <li><strong>设备间数据转发</strong>：跨设备的流量通过堆叠线转发。</li>
@@ -1919,7 +1897,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：堆叠线同时承载堆叠协议报文（维持系统运作）和跨设备数据转发。</p>
 </blockquote>
-<h3>5. IRF vs VRRP+MSTP 对比</h3>
+<h4>5. IRF vs VRRP+MSTP 对比</h4>
 <table>
 <thead>
 <tr>
@@ -1959,8 +1937,8 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：IRF管理简单、切换快（ms）、性能高，但要求同厂商同型号同版本且升级麻烦；VRRP+MSTP通用性强、升级便利，但管理复杂、切换慢（s）。</p>
 </blockquote>
-<h3>6. IRF配置命令</h3>
-<h4>① 第一台设备（Master）配置</h4>
+<h4>6. IRF配置命令</h4>
+<h5>① 第一台设备（Master）配置</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">S1</span><span class="o">]</span><span class="w"> </span><span class="n">irf</span><span class="w"> </span><span class="k">domain</span><span class="w"> </span><span class="mi">1</span><span class="w">                                    </span><span class="err">#</span><span class="w"> </span><span class="n">创建IRF域</span><span class="err">，</span><span class="n">域名为1</span>
 <span class="o">[</span><span class="n">S1</span><span class="o">]</span><span class="w"> </span><span class="n">irf</span><span class="w"> </span><span class="k">member</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">priority</span><span class="w"> </span><span class="mi">32</span><span class="w">                        </span><span class="err">#</span><span class="w"> </span><span class="n">调整本设备优先级为32</span><span class="err">（</span><span class="n">越高越优先成为Master</span><span class="err">）</span>
@@ -1981,7 +1959,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <span class="o">[</span><span class="n">S1</span><span class="o">]</span><span class="w"> </span><span class="n">irf</span><span class="o">-</span><span class="n">port</span><span class="o">-</span><span class="n">configuration</span><span class="w"> </span><span class="n">active</span><span class="w">                    </span><span class="err">#</span><span class="w"> </span><span class="n">激活IRF端口配置</span>
 </code></pre></div>
 
-<h4>② 第二台设备（Slave）配置</h4>
+<h5>② 第二台设备（Slave）配置</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">H3C</span><span class="o">]</span><span class="w"> </span><span class="n">irf</span><span class="w"> </span><span class="k">member</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">renumber</span><span class="w"> </span><span class="mi">2</span><span class="w">                        </span><span class="err">#</span><span class="w"> </span><span class="err">⚠️</span><span class="w"> </span><span class="n">关键步骤</span><span class="err">：</span><span class="n">将成员编号从1改为2</span><span class="err">（</span><span class="n">默认都是1</span><span class="err">，</span><span class="n">冲突</span><span class="err">）</span>
 <span class="err">#</span><span class="w"> </span><span class="n">配置完成后</span><span class="err">，</span><span class="n">保存重启生效</span><span class="err">。</span><span class="n">重启后接口编号变为</span><span class="w"> </span><span class="mi">2</span><span class="o">/</span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
@@ -2012,18 +1990,18 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </ul>
 <p>📌 一句话总结：IRF配置需修改成员编号避免冲突、配置堆叠口并交叉连接、保存配置后激活；堆叠口操作前必须先shutdown物理接口，完成后undo shutdown。</p>
 </blockquote>
-<h2>二、MAD（多Active检测）</h2>
+<h3>二、MAD（多Active检测）</h3>
 <blockquote>
 <p><strong>全称</strong>：Multi-Active Detection（多主检测）</p>
 </blockquote>
-<h3>1. MAD的产生背景</h3>
+<h4>1. MAD的产生背景</h4>
 <p><strong>问题场景</strong>：IRF堆叠系统发生<strong>分裂</strong>（如堆叠线缆全部断开），原来的一个堆叠系统会变成<strong>两个独立的IRF系统</strong>，且两个系统中都有Master设备，都认为自己是合法的，导致<strong>IP地址冲突、网络震荡</strong>。</p>
 <blockquote>
 <p>📌 一句话总结：IRF分裂后会出现两个独立的Master设备，导致IP地址冲突和网络震荡，MAD用于检测并处理这种分裂场景。</p>
 </blockquote>
-<h3>2. MAD的检测机制</h3>
+<h4>2. MAD的检测机制</h4>
 <p>MAD检测后，会在两个分裂的IRF系统中<strong>选择一个继续存活（Active）</strong>，另一个迁移为 <strong>Recovery（恢复）</strong> 状态。处于Recovery状态的IRF系统，<strong>除保留口外，其余所有接口全部关闭</strong>，从而避免冲突。</p>
-<h3>3. MAD的检测方式</h3>
+<h4>3. MAD的检测方式</h4>
 <table>
 <thead>
 <tr>
@@ -2064,16 +2042,16 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <p><strong>判定逻辑</strong>：如果Domain ID相同，但Active ID不同，则认为IRF已分裂。</p>
 <p>📌 一句话总结：MAD通过LACP/ARP/ND（不需要额外线路，但LACP仅限华三设备）或BFD（需额外线路，通用性强）检测IRF分裂，发现分裂后将其中一个系统设为Recovery状态并关闭其所有业务接口。</p>
 </blockquote>
-<h2>三、M-LAG（跨设备链路聚合）</h2>
+<h3>三、M-LAG（跨设备链路聚合）</h3>
 <blockquote>
 <p><strong>全称</strong>：Multi-Chassis Link Aggregation（跨设备链路聚合），华三称为M-LAG，华为称为E-Trunk，思科称为vPC</p>
 </blockquote>
-<h3>1. M-LAG的核心思想</h3>
+<h4>1. M-LAG的核心思想</h4>
 <p>M-LAG将<strong>两台独立的物理设备</strong>通过<strong>peer-link链路</strong>连接，在逻辑上表现为一台设备，实现<strong>跨设备的链路聚合</strong>。下游设备（如服务器或交换机）通过聚合口同时连接两台设备，实现<strong>设备级冗余</strong>。</p>
 <blockquote>
 <p>📌 一句话总结：M-LAG通过peer-link连接两台独立设备，使下游设备可以通过跨设备链路聚合实现设备级冗余，解决了VRRP中备设备闲置和IRF分裂风险大的问题。</p>
 </blockquote>
-<h3>2. M-LAG的三个核心概念</h3>
+<h4>2. M-LAG的三个核心概念</h4>
 <table>
 <thead>
 <tr>
@@ -2099,18 +2077,18 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：M-LAG三大核心——peer-link维持系统运行并转发跨设备数据，keepalive仅检测分裂（不维持系统），M-LAG组由两台设备上的聚合接口共同组成。</p>
 </blockquote>
-<h3>3. M-LAG流量转发原则</h3>
-<h4>原则①：单向隔离</h4>
+<h4>3. M-LAG流量转发原则</h4>
+<h5>原则①：单向隔离</h5>
 <p>从<strong>peer-link链路</strong>接收到的广播/组播/未知单播流量，<strong>不会</strong>再发送给M-LAG接口。这样可以防止同一条广播流量从peer-link和M-LAG接口同时到达下游设备，避免<strong>重复接收广播流量</strong>。</p>
 <blockquote>
 <p>📌 一句话总结：单向隔离——从peer-link收到的广播流量不再发送给M-LAG接口，防止下游设备收到重复广播。</p>
 </blockquote>
-<h4>原则②：本地优先转发</h4>
+<h5>原则②：本地优先转发</h5>
 <p>本设备能直接转发的流量，<strong>优先从本设备转发</strong>，不会绕行peer-link链路，从而节省peer-link带宽，降低延迟。</p>
 <blockquote>
 <p>📌 一句话总结：本地优先转发——能从本设备直接转发的流量不走peer-link绕行，节省带宽、降低延迟。</p>
 </blockquote>
-<h3>4. M-LAG vs IRF 对比</h3>
+<h4>4. M-LAG vs IRF 对比</h4>
 <table>
 <thead>
 <tr>
@@ -2145,8 +2123,8 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：M-LAG相比IRF分裂风险更小、支持逐台升级，设备要求更灵活，但管理上仍为独立设备。</p>
 </blockquote>
-<h3>5. M-LAG配置命令</h3>
-<h4>① 全局配置（两台设备基本一致）</h4>
+<h4>5. M-LAG配置命令</h4>
+<h5>① 全局配置（两台设备基本一致）</h5>
 <p><strong>设备S1配置</strong>：</p>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">S1</span><span class="o">]</span><span class="w"> </span><span class="n">m</span><span class="o">-</span><span class="n">lag</span><span class="w"> </span><span class="k">system</span><span class="o">-</span><span class="n">mac</span><span class="w"> </span><span class="mi">0001</span><span class="o">-</span><span class="mi">0001</span><span class="o">-</span><span class="mi">0001</span><span class="w">              </span><span class="err">#</span><span class="w"> </span><span class="n">配置M</span><span class="o">-</span><span class="n">LAG系统MAC</span><span class="err">，</span><span class="n">双方必须一致</span>
@@ -2165,7 +2143,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <span class="o">[</span><span class="n">S2</span><span class="o">]</span><span class="w"> </span><span class="n">m</span><span class="o">-</span><span class="n">lag</span><span class="w"> </span><span class="n">consistency</span><span class="o">-</span><span class="k">check</span><span class="w"> </span><span class="n">disable</span>
 </code></pre></div>
 
-<h4>② 配置peer-link链路</h4>
+<h5>② 配置peer-link链路</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">S1</span><span class="o">]</span><span class="w"> </span><span class="n">interface</span><span class="w"> </span><span class="n">Bridge</span><span class="o">-</span><span class="n">Aggregation</span><span class="w"> </span><span class="mi">100</span><span class="w">              </span><span class="err">#</span><span class="w"> </span><span class="n">创建聚合口100作为peer</span><span class="o">-</span><span class="n">link</span>
 <span class="o">[</span><span class="n">S1-Bridge-Aggregation100</span><span class="o">]</span><span class="w"> </span><span class="n">link</span><span class="o">-</span><span class="n">aggregation</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="k">dynamic</span><span class="w">   </span><span class="err">#</span><span class="w"> </span><span class="n">动态聚合</span>
@@ -2177,7 +2155,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <span class="o">[</span><span class="n">S1-Bridge-Aggregation100</span><span class="o">]</span><span class="w"> </span><span class="n">port</span><span class="w"> </span><span class="n">m</span><span class="o">-</span><span class="n">lag</span><span class="w"> </span><span class="n">peer</span><span class="o">-</span><span class="n">link</span><span class="w"> </span><span class="mi">1</span><span class="w">  </span><span class="err">#</span><span class="w"> </span><span class="n">配置该聚合口为peer</span><span class="o">-</span><span class="n">link</span><span class="err">，</span><span class="n">编号1</span>
 </code></pre></div>
 
-<h4>③ 配置M-LAG组（连接下游设备）</h4>
+<h5>③ 配置M-LAG组（连接下游设备）</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">S1</span><span class="o">]</span><span class="w"> </span><span class="n">interface</span><span class="w"> </span><span class="n">Bridge</span><span class="o">-</span><span class="n">Aggregation</span><span class="w"> </span><span class="mi">1</span><span class="w">                </span><span class="err">#</span><span class="w"> </span><span class="n">创建聚合口1</span>
 <span class="o">[</span><span class="n">S1-Bridge-Aggregation1</span><span class="o">]</span><span class="w"> </span><span class="n">link</span><span class="o">-</span><span class="n">aggregation</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="k">dynamic</span>
@@ -2192,7 +2170,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>S2上同样创建聚合口1并配置 <code>port m-lag group 1</code>，两台设备组成同一个M-LAG组。</p>
 </blockquote>
-<h4>④ 配置keepalive检测链路</h4>
+<h5>④ 配置keepalive检测链路</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">S1</span><span class="o">]</span><span class="w"> </span><span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">1</span><span class="o">/</span><span class="mi">0</span><span class="o">/</span><span class="mi">9</span>
 <span class="o">[</span><span class="n">S1-GigabitEthernet1/0/9</span><span class="o">]</span><span class="w"> </span><span class="n">port</span><span class="w"> </span><span class="n">link</span><span class="o">-</span><span class="n">mode</span><span class="w"> </span><span class="n">route</span><span class="w">      </span><span class="err">#</span><span class="w"> </span><span class="n">切换为三层模式</span>
@@ -2205,11 +2183,11 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：M-LAG配置分四步——配置系统参数（MAC/编号/优先级）、创建peer-link聚合口、创建M-LAG组连接下游设备、配置keepalive检测链路（用独立三层接口，IP不能与内网冲突）。</p>
 </blockquote>
-<h1>第十一天</h1>
+<h2>第十一天</h2>
 <blockquote>
 <p>核心内容：Monitor Link（接口联动）、BFD（双向转发检测）、NQA（网络质量分析）</p>
 </blockquote>
-<h2>一、Monitor Link（接口联动）</h2>
+<h3>一、Monitor Link（接口联动）</h3>
 <blockquote>
 <p><strong>作用</strong>：实现接口联动，提高上下行设备的切换速度。</p>
 </blockquote>
@@ -2217,11 +2195,11 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：Monitor Link通过上下行接口联动，上行故障时自动关闭下行接口，触发下游设备快速切换，提高收敛速度。</p>
 </blockquote>
-<h2>二、BFD（双向转发检测）</h2>
+<h3>二、BFD（双向转发检测）</h3>
 <blockquote>
 <p><strong>全称</strong>：Bidirectional Forwarding Detection（双向转发检测）</p>
 </blockquote>
-<h3>1. BFD的核心特点</h3>
+<h4>1. BFD的核心特点</h4>
 <ul>
 <li><strong>协议无关</strong>：可以与OSPF、IS-IS、BGP、静态路由等多种协议联动。</li>
 <li><strong>链路无关</strong>：支持各种类型的链路（以太网、MPLS、POS等）。</li>
@@ -2231,13 +2209,13 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：BFD是一种与协议和链路无关的高速检测机制，通过毫秒级Hello报文快速检测链路故障并通知上层协议触发切换。</p>
 </blockquote>
-<h3>2. BFD的重要机制</h3>
-<h4>① BFD无邻居发现机制</h4>
+<h4>2. BFD的重要机制</h4>
+<h5>① BFD无邻居发现机制</h5>
 <p>BFD本身<strong>不会主动发现邻居</strong>，必须<strong>依赖上层协议（如OSPF）指导</strong>完成会话建立。流程：上层协议先通过Hello发现并建立邻居 → BFD再与对应的邻居建立BFD会话。</p>
 <blockquote>
 <p>📌 一句话总结：BFD无邻居发现能力，必须依赖上层协议（如OSPF）先建立邻居后，BFD再与之建立会话。</p>
 </blockquote>
-<h4>② BFD检测特性</h4>
+<h5>② BFD检测特性</h5>
 <ul>
 <li><strong>支持多跳也支持单跳</strong>：单跳是不跨广播域（直连），多跳是跨广播域（非直连）。</li>
 <li><strong>支持回声功能（Echo）</strong> ：对端设备不支持BFD或对端不是自己的设备时，本端发送BFD回声报文，对端直接环回，由本端自行检测链路状态。</li>
@@ -2245,8 +2223,8 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：BFD支持单跳和多跳检测；回声功能允许本端发送报文、对端环回，由本端自行检测，适用于对端不支持BFD的场景。</p>
 </blockquote>
-<h3>3. BFD联动配置命令</h3>
-<h4>① BFD联动OSPF（接口下开启）</h4>
+<h4>3. BFD联动配置命令</h4>
+<h5>① BFD联动OSPF（接口下开启）</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R1</span><span class="o">]</span><span class="w"> </span><span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span>
 <span class="o">[</span><span class="n">R1-GigabitEthernet0/0</span><span class="o">]</span><span class="w"> </span><span class="n">ospf</span><span class="w"> </span><span class="n">bfd</span><span class="w"> </span><span class="n">enable</span><span class="w">                    </span><span class="err">#</span><span class="w"> </span><span class="n">接口下开启BFD联动OSPF</span>
@@ -2255,12 +2233,12 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <span class="o">[</span><span class="n">R1-GigabitEthernet0/0</span><span class="o">]</span><span class="w"> </span><span class="n">bfd</span><span class="w"> </span><span class="n">detect</span><span class="o">-</span><span class="n">multiplier</span><span class="w"> </span><span class="mi">3</span><span class="w">            </span><span class="err">#</span><span class="w"> </span><span class="n">配置检测倍数</span><span class="err">（</span><span class="mi">3</span><span class="err">×</span><span class="mi">100</span><span class="n">ms</span><span class="o">=</span><span class="mi">300</span><span class="n">ms检测到故障</span><span class="err">）</span>
 </code></pre></div>
 
-<h4>② 查看BFD会话</h4>
+<h5>② 查看BFD会话</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R1</span><span class="o">]</span><span class="w"> </span><span class="n">display</span><span class="w"> </span><span class="n">bfd</span><span class="w"> </span><span class="k">session</span><span class="w">                                   </span><span class="err">#</span><span class="w"> </span><span class="n">查看BFD会话状态</span>
 </code></pre></div>
 
-<h4>③ BFD回声功能配置</h4>
+<h5>③ BFD回声功能配置</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R1</span><span class="o">]</span><span class="w"> </span><span class="n">bfd</span><span class="w"> </span><span class="n">echo</span><span class="o">-</span><span class="n">source</span><span class="o">-</span><span class="n">ip</span><span class="w"> </span><span class="mf">100.100.100.100</span><span class="w">                    </span><span class="err">#</span><span class="w"> </span><span class="n">配置回声的源IP</span><span class="err">（</span><span class="n">只要本网络中不存在即可</span><span class="err">）</span>
 <span class="o">[</span><span class="n">R1</span><span class="o">]</span><span class="w"> </span><span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span>
@@ -2269,7 +2247,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <span class="o">[</span><span class="n">R1-GigabitEthernet0/0</span><span class="o">]</span><span class="w"> </span><span class="n">bfd</span><span class="w"> </span><span class="n">echo</span><span class="w"> </span><span class="n">enable</span>
 </code></pre></div>
 
-<h4>④ BFD联动静态路由</h4>
+<h5>④ BFD联动静态路由</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R1</span><span class="o">]</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">route</span><span class="o">-</span><span class="k">static</span><span class="w"> </span><span class="mf">10.2.2.0</span><span class="w"> </span><span class="mi">24</span><span class="w"> </span><span class="mf">192.168.12.2</span><span class="w"> </span><span class="n">bfd</span><span class="w"> </span><span class="n">control</span><span class="o">-</span><span class="n">packet</span><span class="w"> </span><span class="n">bfd</span><span class="o">-</span><span class="n">source</span><span class="w"> </span><span class="mf">192.168.12.1</span>
 <span class="err">#</span><span class="w"> </span><span class="n">配置静态路由联动BFD</span><span class="err">，</span><span class="n">检测到故障时自动撤销该路由</span>
@@ -2278,11 +2256,11 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：BFD配置需在接口下开启与上层协议的联动（如ospf bfd enable），设置发送/接收间隔和检测倍数；回声功能需配置echo-source-ip；静态路由可通过bfd control-packet参数联动。</p>
 </blockquote>
-<h2>三、NQA（网络质量分析）</h2>
+<h3>三、NQA（网络质量分析）</h3>
 <blockquote>
 <p><strong>全称</strong>：Network Quality Analyzer（网络质量分析）</p>
 </blockquote>
-<h3>1. NQA与BFD的区别</h3>
+<h4>1. NQA与BFD的区别</h4>
 <table>
 <thead>
 <tr>
@@ -2309,7 +2287,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h3>2. NQA的特点</h3>
+<h4>2. NQA的特点</h4>
 <ul>
 <li>不需要对端设备专门配置NQA，对端只需<strong>支持并开启相关服务</strong>（如ICMP ping响应、TCP端口监听、UDP服务等）。</li>
 <li>可主动探测网络路径的<strong>延迟、抖动、丢包率</strong>，还可探测<strong>服务可用性</strong>（如HTTP 200状态码、DNS解析是否成功）。</li>
@@ -2317,12 +2295,12 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：NQA相比BFD不仅能检测链路通断，还能检测网络质量（延迟/抖动/丢包）和服务状态（HTTP/DNS等），且只需一端配置探测参数，对端只需正常回应探测协议即可。</p>
 </blockquote>
-<h1>第十二天</h1>
+<h2>第十二天</h2>
 <blockquote>
 <p>核心内容：组播（完整版）、AAA认证授权计费、端口安全控制、园区网维护、路由聚合、OSPF补充</p>
 </blockquote>
-<h2>一、组播</h2>
-<h3>1. 组播的特点</h3>
+<h3>一、组播</h3>
+<h4>1. 组播的特点</h4>
 <p><strong>优点</strong>：</p>
 <ul>
 <li><strong>节约带宽</strong>：相比单播（给N个主机发N份），组播只发送一份数据，网络带宽占用少。</li>
@@ -2338,7 +2316,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：组播节约带宽、减轻服务器压力、可跨广播域且精准发送，适用于一对多场景，但只能基于UDP，存在丢包和乱序风险。</p>
 </blockquote>
-<h3>2. 组播地址</h3>
+<h4>2. 组播地址</h4>
 <p><strong>组播IP地址范围</strong>：<code>224.0.0.0 ~ 239.255.255.255</code></p>
 <p><strong>永久组地址（知名组播地址）</strong> ：<code>224.0.0.0 ~ 224.0.1.255</code></p>
 <ul>
@@ -2357,7 +2335,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：组播IP范围为224.0.0.0~239.255.255.255，其中224.0.0.0~224.0.1.255为知名组播地址（如224.0.0.5为OSPF、224.0.0.18为VRRP）；组播MAC地址固定以01-00-5E开头，因MAC只有23位可变而IP有28位可变，导致32个组播IP映射到同一个组播MAC。</p>
 </blockquote>
-<h3>3. 组播协议体系</h3>
+<h4>3. 组播协议体系</h4>
 <p>组播涉及三个层面的协议：</p>
 <table>
 <thead>
@@ -2385,12 +2363,12 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h2>二、IGMP（主机到路由器的协议）</h2>
+<h3>二、IGMP（主机到路由器的协议）</h3>
 <blockquote>
 <p><strong>全称</strong>：Internet Group Management Protocol（互联网组管理协议）
 <strong>作用</strong>：让主机告知路由器，自己需要哪个组播组的流量。整体机制是<strong>路由器查询，主机响应</strong>。</p>
 </blockquote>
-<h3>1. IGMPv1</h3>
+<h4>1. IGMPv1</h4>
 <p><strong>两种报文</strong>：</p>
 <ul>
 <li><strong>普遍组查询</strong>：路由器每隔 <strong>60秒</strong> 发送一次普遍组查询，查询广播域内是否存在组成员。</li>
@@ -2404,7 +2382,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：IGMPv1有普遍组查询和主机报告两种报文，通过报告抑制减少重复流量，但主机离组时不会通知路由器，需三次查询无响应后才停止转发。</p>
 </blockquote>
-<h3>2. IGMPv2（最常用）</h3>
+<h4>2. IGMPv2（最常用）</h4>
 <p><strong>四种报文</strong>：</p>
 <ul>
 <li><strong>普遍组查询</strong>：路由器周期性查询该网段有哪些组播组成员。</li>
@@ -2421,7 +2399,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：IGMPv2新增了主机离组和特定组查询两种报文，离组后路由器通过两次特定组查询（每秒一次）确认无成员后停止转发组播流量，解决了v1"默不作声离开"的问题。</p>
 </blockquote>
-<h3>3. IGMPv3</h3>
+<h4>3. IGMPv3</h4>
 <p><strong>核心改进</strong>：增加了<strong>组播源的选择能力</strong>——SSM（特定源组播）。</p>
 <table>
 <thead>
@@ -2447,7 +2425,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：IGMPv1/v2工作在ASM（任意源组播，主机只指定组地址），IGMPv3工作在SSM（特定源组播，主机可指定组播源地址），SSM尚未普及。</p>
 </blockquote>
-<h3>4. IGMP Snooping（侦听）</h3>
+<h4>4. IGMP Snooping（侦听）</h4>
 <p><strong>问题</strong>：
 交换机依赖MAC地址表进行转发，但MAC地址表<strong>不会自动学习组播MAC地址</strong>（组播MAC地址01-00-5E开头不会作为源MAC出现）。结果：所有组播流量在二层被<strong>泛洪转发</strong>——不管主机是否想接收，全部都会收到。</p>
 <p><strong>解决方案</strong>：交换机运行 <strong>IGMP Snooping</strong>，通过侦听路由器与主机之间的IGMP报文，自动学习并建立组播MAC地址表。</p>
@@ -2462,12 +2440,12 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <p><strong>组播MAC地址计算</strong>：前25位固定，后23位取组播IP地址的后23位。</p>
 <p>📌 一句话总结：IGMP Snooping让交换机通过侦听IGMP报文自动建立组播MAC地址表（组播MAC前25位固定、后23位取自组播IP），使组播流量只转发给有成员的接口，避免二层泛洪。</p>
 </blockquote>
-<h2>三、PIM（路由器到路由器的协议）</h2>
+<h3>三、PIM（路由器到路由器的协议）</h3>
 <blockquote>
 <p><strong>全称</strong>：Protocol Independent Multicast（协议无关组播）
 <strong>作用</strong>：构建组播分发树，确定组播流量的出接口。</p>
 </blockquote>
-<h3>1. 组播分发树与组播路由表</h3>
+<h4>1. 组播分发树与组播路由表</h4>
 <p>组播路由器之间运行PIM协议，构建<strong>组播分发树</strong>，形成组播路由表。</p>
 <p><strong>组播路由表格式</strong> <code>{S, G}</code>：</p>
 <ul>
@@ -2497,13 +2475,13 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <p>组播流量在网络中每个链路<strong>只出现一份</strong>，因此每个设备只能有一个入接口。</p>
 <p>📌 一句话总结：组播路由器构建分发树形成组播路由表{S,G}，其中IIF（入接口）只能有一个（组播流量每链路只出现一份），OIFlist（出接口列表）可以有多个。</p>
 </blockquote>
-<h3>2. RPF（反向路径转发）—— 确定入接口</h3>
+<h4>2. RPF（反向路径转发）—— 确定入接口</h4>
 <p>当一台组播路由器从<strong>多个接口</strong>都收到了同一份组播流量时，需要确定<strong>哪个接口作为入接口</strong>。</p>
 <p><strong>判断依据</strong>：查找<strong>单播路由表</strong>，去往该组播源（S）的<strong>出接口</strong>，就是组播的<strong>入接口（IIF）</strong>。只有从RPF接口收到的组播流量才被转发，其他接口收到的相同流量被丢弃。</p>
 <blockquote>
 <p>📌 一句话总结：RPF通过查询单播路由表确定去往组播源的出接口作为组播入接口（IIF），从非RPF接口收到的组播流量将被丢弃，防止环路。</p>
 </blockquote>
-<h3>3. PIM-DM（密集模式）</h3>
+<h4>3. PIM-DM（密集模式）</h4>
 <p><strong>核心逻辑</strong>：<strong>模拟所有广播域都有接收者</strong>。</p>
 <p><strong>工作机制</strong>：</p>
 <ul>
@@ -2523,7 +2501,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：PIM-DM采用"推"模式（先全部泛洪再剪枝），关键动作包括泛洪、剪枝（RPF失败/无IGMP报告/无出接口/断言失败）和嫁接，使用SPT源树，适用于接收者密集的小型网络。</p>
 </blockquote>
-<h3>4. PIM-SM（稀疏模式）</h3>
+<h4>4. PIM-SM（稀疏模式）</h4>
 <p><strong>核心逻辑</strong>：<strong>模拟没有任何接收者</strong>。</p>
 <p><strong>工作机制</strong>：</p>
 <ul>
@@ -2560,7 +2538,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：PIM-SM采用"拉"模式，通过RP点（静态或BSR选举）构建RPT共享树，接收者发Join建立（*,G）、源端发注册消息建立（S,G），流量达到阈值后从RPT切换到SPT源树，适用于接收者分散的大型网络。</p>
 </blockquote>
-<h3>5. SPT（源树）vs RPT（共享树）</h3>
+<h4>5. SPT（源树）vs RPT（共享树）</h4>
 <table>
 <thead>
 <tr>
@@ -2595,18 +2573,18 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：SPT源树路径最优但数量大，PIM-DM默认使用；RPT共享树节省资源但路径不一定最优且RP是单点故障，PIM-SM默认使用，流量达到阈值后从RPT切换为SPT。</p>
 </blockquote>
-<h2>四、AAA（认证、授权、计费）</h2>
+<h3>四、AAA（认证、授权、计费）</h3>
 <blockquote>
 <p><strong>全称</strong>：Authentication、Authorization、Accounting</p>
 </blockquote>
-<h3>1. AAA的作用</h3>
+<h4>1. AAA的作用</h4>
 <p>AAA是一种网络安全框架，提供三个核心功能：</p>
 <ul>
 <li><strong>认证（Authentication）</strong> ：确认用户身份是否合法。</li>
 <li><strong>授权（Authorization）</strong> ：确定合法用户可以访问哪些资源、执行哪些操作。</li>
 <li><strong>计费（Accounting）</strong> ：记录用户的操作行为，便于审计和计费。</li>
 </ul>
-<h3>2. AAA的应用场景</h3>
+<h4>2. AAA的应用场景</h4>
 <table>
 <thead>
 <tr>
@@ -2631,21 +2609,21 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：AAA提供认证、授权、计费三功能，远程管理设备常用TACACS+（三功能分离），用户接入认证常用RADIUS（认证+计费，无单独授权）。</p>
 </blockquote>
-<h2>五、端口安全控制</h2>
+<h3>五、端口安全控制</h3>
 <blockquote>
 <p><strong>目的</strong>：防止非法用户随意接入网络。</p>
 </blockquote>
-<h3>1. 802.1X认证</h3>
+<h4>1. 802.1X认证</h4>
 <ul>
 <li><strong>原理</strong>：交换机配合认证服务器（如RADIUS），终端未通过认证前<strong>内外网均无法访问</strong>。</li>
 <li><strong>特点</strong>：安全性极高，但需要交换机支持802.1X功能，成本较高。</li>
 </ul>
-<h3>2. MAC认证</h3>
+<h4>2. MAC认证</h4>
 <ul>
 <li><strong>原理</strong>：只有MAC地址在<strong>白名单</strong>中的设备才允许接入网络。</li>
 <li><strong>特点</strong>：配置简单，但MAC地址容易被仿冒，安全性相对较低。</li>
 </ul>
-<h3>3. 端口安全</h3>
+<h4>3. 端口安全</h4>
 <ul>
 <li><strong>原理</strong>：交换机端口自动学习并记录MAC地址，只有<strong>安全MAC（被允许的MAC）</strong> 才能通过该端口通信。</li>
 <li><strong>特点</strong>：可限制端口上允许的MAC地址数量，超出限制则触发惩罚动作（如关闭端口）。</li>
@@ -2653,8 +2631,8 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：端口安全控制包括802.1X认证（配合服务器、安全性高）、MAC认证（白名单、配置简单但易仿冒）和端口安全（自动学习安全MAC、可限制数量），防止非法用户接入。</p>
 </blockquote>
-<h2>六、园区网维护</h2>
-<h3>1. SNMP（简单网络管理协议）</h3>
+<h3>六、园区网维护</h3>
+<h4>1. SNMP（简单网络管理协议）</h4>
 <blockquote>
 <p><strong>作用</strong>：帮助管理员了解网络中设备的运行状态（CPU、内存、接口流量等）。</p>
 </blockquote>
@@ -2684,7 +2662,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：SNMP让管理员集中监控网络设备状态（CPU/内存/流量），v1和v2c用团体名认证（明文不安全），v3增加加密认证安全性最高。</p>
 </blockquote>
-<h3>2. Telemetry（远程遥测协议）</h3>
+<h4>2. Telemetry（远程遥测协议）</h4>
 <ul>
 <li><strong>新一代</strong>设备状态监控协议。</li>
 <li>相比SNMP，速度<strong>更快</strong>（采用<strong>订阅</strong>方式，设备主动推送数据，无需轮询）。</li>
@@ -2693,7 +2671,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：Telemetry是新一代监控协议，采用订阅推送方式替代SNMP轮询，速度更快、实时性更强。</p>
 </blockquote>
-<h3>3. LLDP（链路层发现协议）</h3>
+<h4>3. LLDP（链路层发现协议）</h4>
 <ul>
 <li><strong>作用</strong>：发现直连设备的相关信息（IP地址、功能、软件版本等），帮助自动发现整网拓扑。</li>
 <li><strong>安全建议</strong>：不使用的时候<strong>推荐关闭</strong>，因为存在信息泄露风险。</li>
@@ -2701,7 +2679,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：LLDP用于发现直连设备信息辅助拓扑发现，不使用时应关闭以防信息泄露。</p>
 </blockquote>
-<h3>4. 流量镜像技术</h3>
+<h4>4. 流量镜像技术</h4>
 <ul>
 <li><strong>作用</strong>：将一个接口的流量<strong>复制一份</strong>给另一个接口，主要用于<strong>流量监控</strong>（如IDS/IPS分析）。</li>
 <li><strong>本地流量镜像</strong>：源接口和目的接口都在<strong>同一台设备</strong>上。</li>
@@ -2710,7 +2688,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：流量镜像将接口流量复制一份用于监控分析，源和目的同设备为本地镜像，跨设备为远程镜像（需镜像VLAN）。</p>
 </blockquote>
-<h3>5. NTP（网络时间协议）</h3>
+<h4>5. NTP（网络时间协议）</h4>
 <ul>
 <li><strong>作用</strong>：在网络中设置NTP服务器，所有设备同步该服务器的时间，保证全网<strong>时间统一</strong>。</li>
 <li><strong>重要性</strong>：日志审计、证书验证、协议运行（如OSPF）都需要统一时间。</li>
@@ -2718,8 +2696,8 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：NTP让网络设备统一同步时间，确保日志审计、协议运行和证书验证的时间一致性。</p>
 </blockquote>
-<h2>七、路由聚合</h2>
-<h3>1. 路由聚合的优点</h3>
+<h3>七、路由聚合</h3>
+<h4>1. 路由聚合的优点</h4>
 <ul>
 <li><strong>减小路由表</strong>：多个子网路由合并为一条汇总路由，节省设备内存。</li>
 <li><strong>减少路由更新流量</strong>：路由协议传递的条目减少，节约带宽。</li>
@@ -2728,7 +2706,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：路由聚合减小路由表、减少更新流量、抑制局部网络波动影响范围。</p>
 </blockquote>
-<h3>2. 路由聚合分类</h3>
+<h4>2. 路由聚合分类</h4>
 <table>
 <thead>
 <tr>
@@ -2750,13 +2728,13 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h3>3. 路由聚合引发的环路及解决方案</h3>
+<h4>3. 路由聚合引发的环路及解决方案</h4>
 <p><strong>问题</strong>：聚合路由可能包含不存在的子网，当数据包访问这些不存在的子网时，可能会被路由到聚合路由的始发设备，而始发设备又通过默认路由或聚合路由再次转发，形成<strong>路由环路</strong>。</p>
 <p><strong>解决方案</strong>：在聚合路由的始发设备上，<strong>自动产生一条汇总路由指向null0（空接口）</strong> ，匹配到不存在的子网时直接丢弃，防止环路。</p>
 <blockquote>
 <p>📌 一句话总结：路由聚合需手工配置（推荐），为防止聚合后访问不存在子网引发环路，设备会在始发者上自动生成一条指向null0的汇总路由丢弃匹配流量。</p>
 </blockquote>
-<h3>4. CIDR 与 VLSM</h3>
+<h4>4. CIDR 与 VLSM</h4>
 <table>
 <thead>
 <tr>
@@ -2784,8 +2762,8 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：CIDR是"合"（多个子网聚合成一个大网段），VLSM是"分"（一个大网段划分成多个子网），两者方向相反，VLSM是为了节省IP地址。</p>
 </blockquote>
-<h2>八、OSPF补充</h2>
-<h3>1. OSPF区域</h3>
+<h3>八、OSPF补充</h3>
+<h4>1. OSPF区域</h4>
 <p><strong>划分区域的目的</strong>：减轻设备运算压力，每台路由器只需维护自己所属区域的完整链路状态信息。</p>
 <p><strong>区域规则</strong>：</p>
 <ul>
@@ -2800,7 +2778,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：OSPF划分区域减轻设备压力，所有非骨干区域必须直连Area 0；ABR连接区域（其一为Area 0），ASBR连接不同路由协议并需配置路由引入。</p>
 </blockquote>
-<h3>2. OSPF网络类型</h3>
+<h4>2. OSPF网络类型</h4>
 <blockquote>
 <p>OSPF网络类型是为了<strong>解决数据链路层兼容性问题</strong>。网络类型不是必须调整，但调整后会让OSPF在网络中运作更优（如PPP链路不选DR更好）。</p>
 </blockquote>
@@ -2878,11 +2856,11 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：OSPF网络类型因底层封装而异——Broadcast（以太网，选DR）、P2P（PPP，不选DR）、NBMA（帧中继，选DR且需手工建邻居）、P2MP（不选DR）；Loopback接口路由固定为32位；调整网络类型时需确保Hello时间和DR选举机制两端一致。</p>
 </blockquote>
-<h1>第十三天</h1>
+<h2>第十三天</h2>
 <blockquote>
 <p>核心内容：OSPF协议详解（报文类型、邻居状态机、邻居建立排障、LSA更新机制、LSA六种分类详解、路由引入、虚链路）</p>
 </blockquote>
-<h2>一、OSPF五种报文</h2>
+<h3>一、OSPF五种报文</h3>
 <table>
 <thead>
 <tr>
@@ -2923,7 +2901,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：OSPF五种报文各司其职——Hello发现维护邻居、DBD描述数据库摘要、LSR请求缺失LSA、LSU发送更新、LSACK确认保证可靠性，其中Hello通过224.0.0.5组播发送。</p>
 </blockquote>
-<h2>二、OSPF邻居状态机</h2>
+<h3>二、OSPF邻居状态机</h3>
 <table>
 <thead>
 <tr>
@@ -2969,8 +2947,8 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：OSPF邻居经历DOWN→INIT→2-way（邻居建立，广播网只与DR/BDR继续）→Exstart（选主从）→Exchange→Loading→FULL（邻接建立），NBMA特有Attempt状态。</p>
 </blockquote>
-<h2>三、OSPF邻居无法建立的十大原因</h2>
-<h3>1. 子网掩码不匹配</h3>
+<h3>三、OSPF邻居无法建立的十大原因</h3>
+<h4>1. 子网掩码不匹配</h4>
 <p><strong>现象</strong>：收到Hello包，但因参数不匹配不认可，邻居表为空。</p>
 <p><strong>排查命令</strong>：</p>
 <p>bash</p>
@@ -2983,7 +2961,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：掩码不匹配时路由器会收到Hello包但不认可，邻居表为空，可通过display ospf statistics error或debugging ospf packet hello排查。</p>
 </blockquote>
-<h3>2. Router-ID冲突</h3>
+<h4>2. Router-ID冲突</h4>
 <table>
 <thead>
 <tr>
@@ -3014,12 +2992,12 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：Router-ID冲突直连无法建邻居，不直连可建但路由震荡，不同区域可正常建邻——结论是OSPF Router-ID只要本区域不冲突即可。</p>
 </blockquote>
-<h3>3. Area-ID不匹配</h3>
+<h4>3. Area-ID不匹配</h4>
 <p>报错提示：一端提示错误的area-id，另一端提示错误的虚链路。</p>
 <blockquote>
 <p>📌 一句话总结：Area-ID不匹配会导致邻居建立失败，报错信息分别提示区域ID错误和虚链路错误。</p>
 </blockquote>
-<h3>4. 认证类型不匹配</h3>
+<h4>4. 认证类型不匹配</h4>
 <p>OSPF认证分为：</p>
 <ul>
 <li><strong>明文认证（simple）</strong> 和 <strong>MD5认证</strong>。</li>
@@ -3041,11 +3019,11 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：OSPF认证分明文和MD5两种，按范围分接口认证和区域认证，接口认证优先级高于区域认证，双方认证类型必须一致。</p>
 </blockquote>
-<h3>5. 认证密码不匹配</h3>
+<h4>5. 认证密码不匹配</h4>
 <blockquote>
 <p>📌 一句话总结：认证类型相同但密码不同也会导致邻居建立失败。</p>
 </blockquote>
-<h3>6. Hello/Dead时间不匹配</h3>
+<h4>6. Hello/Dead时间不匹配</h4>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code>[R1-GigabitEthernet0/0] ospf timer hello 5
 # 调整hello时间，dead时间会自动调整为hello的4倍
@@ -3054,11 +3032,11 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：Hello时间不匹配导致无法建邻居，调整hello后dead自动适配，dead也可单独调整。</p>
 </blockquote>
-<h3>7. Option不匹配</h3>
+<h4>7. Option不匹配</h4>
 <blockquote>
 <p>📌 一句话总结：Option字段（如特殊区域标记）不一致会导致邻居建立失败。</p>
 </blockquote>
-<h3>8. Attempt状态——NBMA单向邻居</h3>
+<h4>8. Attempt状态——NBMA单向邻居</h4>
 <blockquote>
 <p>NBMA网络需要手工建立邻居。</p>
 </blockquote>
@@ -3071,7 +3049,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：NBMA网络因无法自动发现邻居，需手工配置peer，此时会出现Attempt状态。</p>
 </blockquote>
-<h3>9. 邻居卡在2-way——DR选举失败</h3>
+<h4>9. 邻居卡在2-way——DR选举失败</h4>
 <p><strong>原因</strong>：广播域内所有路由器的OSPF优先级都为0，无法选出DR。</p>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code>[R1-GigabitEthernet0/0] ospf dr-priority 0
@@ -3081,7 +3059,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：广播域内所有设备优先级均为0时无法选出DR，邻居将一直卡在2-way状态（因为只有DR/BDR才继续交换）。</p>
 </blockquote>
-<h3>10. MTU不匹配</h3>
+<h4>10. MTU不匹配</h4>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code>[R1-GigabitEthernet0/0] mtu 1400
 [R1-GigabitEthernet0/0] ospf mtu-enable
@@ -3092,8 +3070,8 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：MTU不匹配时邻居卡在Exstart状态，华三默认不检查MTU，需用ospf mtu-enable开启检查。</p>
 </blockquote>
-<h2>四、OSPF LSDB更新机制</h2>
-<h3>1. LSA更新机制</h3>
+<h3>四、OSPF LSDB更新机制</h3>
+<h4>1. LSA更新机制</h4>
 <table>
 <thead>
 <tr>
@@ -3124,7 +3102,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h3>2. 默认路由通告</h3>
+<h4>2. 默认路由通告</h4>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code>[R1-ospf-1] default-route-advertise              # 向内部通告默认路由，但本设备必须存在默认路由
 [R1-ospf-1] default-route-advertise always       # 不管本地是否存在默认路由，都会向内部通告默认路由
@@ -3133,9 +3111,9 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：OSPF采用每1800秒定期更新加触发更新结合的方式，序列号递增标识新路由，最大年龄3600秒；default-route-advertise需本地有默认路由，加always参数可无条件通告。</p>
 </blockquote>
-<h2>五、OSPF LSA六种分类详解</h2>
-<h3>1. 区域内LSA</h3>
-<h4>（1）Router LSA（1类LSA）</h4>
+<h3>五、OSPF LSA六种分类详解</h3>
+<h4>1. 区域内LSA</h4>
+<h5>（1）Router LSA（1类LSA）</h5>
 <ul>
 <li><strong>谁发的</strong>：<strong>每台路由器</strong>都会为自己所属区域产生一条</li>
 <li><strong>干什么用</strong>：描述自身的<strong>拓扑信息</strong>和<strong>路由信息</strong></li>
@@ -3146,7 +3124,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <li><strong>P2P网络</strong>：几个邻居就有几个拓扑信息，几个直连网段就有几个路由信息</li>
 <li><strong>广播型网络（Broadcast）</strong> ：广播域内不管几个路由器都<strong>只有一个拓扑信息</strong>（DR），中间互连网段<strong>不需要</strong>1类LSA描述</li>
 </ul>
-<h4>（2）Network LSA（2类LSA）</h4>
+<h5>（2）Network LSA（2类LSA）</h5>
 <ul>
 <li><strong>谁发的</strong>：由该广播域的 <strong>DR</strong> 发出</li>
 <li><strong>干什么用</strong>：描述本广播域的<strong>拓扑信息</strong>和<strong>路由信息</strong></li>
@@ -3155,8 +3133,8 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：1类LSA每台路由器每个区域发一条描述自身拓扑和路由，P2P邻居数即拓扑数、广播域只有DR一个拓扑；2类LSA由DR发出描述广播域拓扑和路由，均在区域内传播。</p>
 </blockquote>
-<h3>2. 区域间LSA</h3>
-<h4>（3）Summary-Network LSA（3类LSA）</h4>
+<h4>2. 区域间LSA</h4>
+<h5>（3）Summary-Network LSA（3类LSA）</h5>
 <ul>
 <li><strong>谁发的</strong>：由<strong>起始区域的ABR</strong>产生，<strong>后续区域的ABR重新生成</strong>（ABR转发时重新封装）</li>
 <li><strong>干什么用</strong>：描述<strong>区域间的路由信息</strong></li>
@@ -3166,8 +3144,8 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：3类LSA由ABR产生并逐跳重生，一条路由一个LSA，描述去往目标网段需经过的ABR，在除本区域外的所有区域传递。</p>
 </blockquote>
-<h3>3. 外部路由LSA</h3>
-<h4>（4）Summary-ASBR LSA（4类LSA）</h4>
+<h4>3. 外部路由LSA</h4>
+<h5>（4）Summary-ASBR LSA（4类LSA）</h5>
 <ul>
 <li><strong>谁发的</strong>：由<strong>ASBR所属区域的ABR</strong>产生，<strong>后续区域的ABR重新生成</strong></li>
 <li><strong>干什么用</strong>：描述<strong>如何到达ASBR的router-id</strong></li>
@@ -3176,7 +3154,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：4类LSA由ASBR所在区域的ABR产生并逐跳重生，描述去往ASBR的路径，在除ASBR所在区域外的所有区域传递。</p>
 </blockquote>
-<h4>（5）AS-External LSA（5类LSA）</h4>
+<h5>（5）AS-External LSA（5类LSA）</h5>
 <ul>
 <li><strong>谁发的</strong>：由 <strong>ASBR</strong> 产生</li>
 <li><strong>干什么用</strong>：描述<strong>外部路由信息</strong></li>
@@ -3212,7 +3190,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：5类LSA由ASBR产生在整个OSPF域泛洪，描述外部路由；默认Type 2只算外部开销，Type 1为内+外开销更精确。</p>
 </blockquote>
-<h3>4. 路由引入配置</h3>
+<h4>4. 路由引入配置</h4>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R6</span><span class="o">]</span><span class="w"> </span><span class="n">rip</span><span class="w"> </span><span class="mi">1</span>
 <span class="o">[</span><span class="n">R6-rip-1</span><span class="o">]</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="mi">2</span>
@@ -3236,8 +3214,8 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：路由引入在边界设备上配置且为单向，需双向分别配置才能互访，默认只引入协议路由不含直连，加allow-direct可一并引入直连路由。</p>
 </blockquote>
-<h2>六、虚链路（Virtual Link）</h2>
-<h3>1. 虚链路的使用场景</h3>
+<h3>六、虚链路（Virtual Link）</h3>
+<h4>1. 虚链路的使用场景</h4>
 <table>
 <thead>
 <tr>
@@ -3260,12 +3238,12 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h3>2. 虚链路的限制</h3>
+<h4>2. 虚链路的限制</h4>
 <ul>
 <li>虚链路<strong>只能跨越一个区域</strong>（不能跨越多个区域）</li>
 <li>可以连续启用多个虚链路，但<strong>不推荐</strong></li>
 </ul>
-<h3>3. 虚链路配置</h3>
+<h4>3. 虚链路配置</h4>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R4</span><span class="o">]</span><span class="w"> </span><span class="n">ospf</span><span class="w"> </span><span class="mi">1</span>
 <span class="o">[</span><span class="n">R4-ospf-1</span><span class="o">]</span><span class="w"> </span><span class="n">area</span><span class="w"> </span><span class="mi">1</span><span class="w">                    </span><span class="err">#</span><span class="w"> </span><span class="n">中间穿越区域</span>
@@ -3275,7 +3253,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：虚链路用于解决不连续骨干区域或非骨干未连骨干的问题，只能跨越一个区域、可多跳但不推荐，通过vlink-peer指定对端router-id配置。</p>
 </blockquote>
-<h2>七、OSPF路由优先级顺序</h2>
+<h3>七、OSPF路由优先级顺序</h3>
 <table>
 <thead>
 <tr>
@@ -3311,19 +3289,19 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <p><strong>顺序</strong>：<strong>OSPF区域内 &gt; OSPF区域间 &gt; OSPF外部路由一类 &gt; OSPF外部路由二类</strong></p>
 <p>📌 一句话总结：OSPF路由优先级从高到低为：区域内（O_INTRA）&gt; 区域间（O_INTER）&gt; 外部一类（O_ASE1）&gt; 外部二类（O_ASE2）。</p>
 </blockquote>
-<h1>第十四天</h1>
+<h2>第十四天</h2>
 <blockquote>
 <p>核心内容：OSPF特殊区域（Stub/Totally Stub/NSSA/Totally NSSA）、OSPF路由聚合、OSPF安全机制（认证/静默端口/路由过滤）</p>
 </blockquote>
-<h2>一、OSPF特殊区域</h2>
-<h3>1. 特殊区域的产生背景</h3>
+<h3>一、OSPF特殊区域</h3>
+<h4>1. 特殊区域的产生背景</h4>
 <p>OSPF划分区域之后，路由器只维护自己区域的<strong>拓扑信息</strong>，但<strong>仍然要维护所有的路由信息</strong>。对于末端路由器来说，路由表的规模仍然很大，压力依然存在。</p>
 <p><strong>特殊区域的核心思想</strong>：拒绝某些LSA进入本区域，从而<strong>减小路由表</strong>，用<strong>一条默认路由</strong>取代所有被拒绝的外部/区域间路由信息。</p>
 <p><strong>配置限制</strong>：特殊区域<strong>只能配置在末端区域</strong>（Area 0 和虚链路穿越的区域不能配置特殊区域）。</p>
 <blockquote>
 <p>📌 一句话总结：OSPF特殊区域通过拒绝部分LSA进入末端区域来减小路由表，用一条默认路由取代所有外部/区域间路由，但只能配置在非骨干且无虚链路的末端区域。</p>
 </blockquote>
-<h3>2. Stub区域（末节区域）</h3>
+<h4>2. Stub区域（末节区域）</h4>
 <p><strong>拒绝的LSA</strong>：<strong>4类、5类LSA</strong>（外部路由）</p>
 <p><strong>允许的LSA</strong>：1类、2类、3类LSA</p>
 <p><strong>默认路由</strong>：由 <strong>ABR自动产生</strong> 一条默认路由（3类LSA），用于访问外部网络。</p>
@@ -3340,7 +3318,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：Stub区域拒绝4/5类LSA（外部路由），ABR自动生成默认路由替代，区域内所有路由器均需配置stub，且丧失引入外部路由功能。</p>
 </blockquote>
-<h3>3. Totally Stub区域（完全末节区域）</h3>
+<h4>3. Totally Stub区域（完全末节区域）</h4>
 <p><strong>拒绝的LSA</strong>：<strong>3类、4类、5类LSA</strong>（区域间路由 + 外部路由全部拒绝）</p>
 <p><strong>允许的LSA</strong>：1类、2类LSA</p>
 <p><strong>默认路由</strong>：由 <strong>ABR自动产生</strong> 一条默认路由（3类LSA），用于访问区域外所有网络。</p>
@@ -3361,7 +3339,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：Totally Stub在Stub基础上进一步拒绝3类LSA（区域间路由），ABR加no-summary参数后生成默认路由替代所有区域外路由，区域内只保留1/2类LSA。</p>
 </blockquote>
-<h3>4. NSSA区域（次末节区域）</h3>
+<h4>4. NSSA区域（次末节区域）</h4>
 <blockquote>
 <p><strong>全称</strong>：Not-So-Stubby Area</p>
 </blockquote>
@@ -3392,7 +3370,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：NSSA拒绝4/5类LSA进入，但允许本区域ASBR产生7类LSA引入外部路由（仅在NSSA内传递，传出恢复为5类），且是唯一不自动产生默认路由的特殊区域，需在ABR手工指定default-route-advertise。</p>
 </blockquote>
-<h3>5. Totally NSSA区域（完全次末节区域）</h3>
+<h4>5. Totally NSSA区域（完全次末节区域）</h4>
 <p><strong>拒绝的LSA</strong>：<strong>3类、4类、5类LSA</strong>（区域间路由 + 外部路由全部拒绝）</p>
 <p><strong>特殊能力</strong>：本区域引入的外部路由仍可以以 <strong>7类LSA</strong> 进入。</p>
 <p><strong>默认路由</strong>：由 <strong>ABR自动产生</strong> 一条默认路由。</p>
@@ -3414,7 +3392,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：Totally NSSA在NSSA基础上增加拒绝3类LSA，ABR加no-summary后自动生成默认路由，既支持本区域引入外部路由（7类LSA）又减少路由条目。</p>
 </blockquote>
-<h3>6. 四种特殊区域对比总结</h3>
+<h4>6. 四种特殊区域对比总结</h4>
 <table>
 <thead>
 <tr>
@@ -3456,11 +3434,11 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h2>二、OSPF路由聚合</h2>
+<h3>二、OSPF路由聚合</h3>
 <blockquote>
 <p>OSPF<strong>只能</strong>在区域间和外部路由两个位置实现路由聚合。</p>
 </blockquote>
-<h3>1. 区域间路由聚合（ABR上配置）</h3>
+<h4>1. 区域间路由聚合（ABR上配置）</h4>
 <p><strong>配置位置</strong>：只能在 <strong>ABR</strong> 上进行配置。</p>
 <p><strong>配置命令</strong>：</p>
 <p>bash</p>
@@ -3470,7 +3448,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <span class="err">#</span><span class="w"> </span><span class="n">将区域0中的路由聚合为10</span><span class="mf">.2.2.0</span><span class="o">/</span><span class="mi">23</span>
 </code></pre></div>
 
-<h3>2. 外部路由聚合（ASBR上配置）</h3>
+<h4>2. 外部路由聚合（ASBR上配置）</h4>
 <p><strong>配置位置</strong>：只能在 <strong>ASBR</strong> 上配置。</p>
 <p><strong>配置命令</strong>：</p>
 <p>bash</p>
@@ -3479,13 +3457,13 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <span class="err">#</span><span class="w"> </span><span class="n">将引入的外部路由聚合为10</span><span class="mf">.1.0.0</span><span class="o">/</span><span class="mi">22</span>
 </code></pre></div>
 
-<h3>3. 防环机制</h3>
+<h4>3. 防环机制</h4>
 <p>配置OSPF汇总后，设备会自动产生一条<strong>指向null0</strong>的汇总路由，用于<strong>防止路由环路</strong>。</p>
 <blockquote>
 <p>📌 一句话总结：OSPF路由聚合分两种——ABR上使用abr-summary聚合区域间路由，ASBR上使用asbr-summary聚合外部路由，配置后自动生成指向null0的防环路由。</p>
 </blockquote>
-<h2>三、OSPF安全机制</h2>
-<h3>1. 认证</h3>
+<h3>三、OSPF安全机制</h3>
+<h4>1. 认证</h4>
 <p>OSPF支持<strong>明文认证</strong>和<strong>MD5认证</strong>，按影响范围分为<strong>接口认证</strong>和<strong>区域认证</strong>。</p>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="cp"># 接口明文认证</span>
@@ -3500,7 +3478,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：OSPF认证分明文和MD5两种，可配置在接口级或区域级，接口认证优先级高于区域认证。</p>
 </blockquote>
-<h3>2. 静默端口（Silent-Interface）</h3>
+<h4>2. 静默端口（Silent-Interface）</h4>
 <p><strong>功能</strong>：配置静默端口后，该接口<strong>只发布网段信息</strong>，<strong>不建立OSPF邻居</strong>，<strong>不发送Hello包</strong>。</p>
 <p><strong>适用场景</strong>：</p>
 <ul>
@@ -3524,7 +3502,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：静默端口只发布网段信息但不建立OSPF邻居（不发送Hello），常用于连接终端的接口，也可通过silent-interface all+undo实现白名单效果。</p>
 </blockquote>
-<h3>3. 路由过滤（Filter-Policy）</h3>
+<h4>3. 路由过滤（Filter-Policy）</h4>
 <p><strong>目标</strong>：实现IT部门不能访问财务部门，可以从两个层面实现：</p>
 <table>
 <thead>
@@ -3589,7 +3567,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：Filter-Policy在Import方向阻止LSA生成路由表（但不阻止LSA进入）；在Export方向对3类LSA无效、对5类LSA有效（仅ASBR）；本质是控制平面过滤，被过滤路由后续路由器仍可能收到。</p>
 </blockquote>
-<h2>四、优化技术总结表</h2>
+<h3>四、优化技术总结表</h3>
 <table>
 <thead>
 <tr>
@@ -3692,11 +3670,11 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h2>五、ISIS协议</h2>
+<h3>五、ISIS协议</h3>
 <blockquote>
 <p><strong>全称</strong>：Intermediate System to Intermediate System（中间系统到中间系统协议）</p>
 </blockquote>
-<h3>1. ISIS与OSPF的宏观对比</h3>
+<h4>1. ISIS与OSPF的宏观对比</h4>
 <table>
 <thead>
 <tr>
@@ -3746,7 +3724,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：ISIS兼容性好且更适用于扁平化运营商网络，基于设备划分区域（整台设备一个区域）、基于数据链路层工作；OSPF更适用于灵活园区网，基于接口划分区域、基于IP层工作。</p>
 </blockquote>
-<h3>2. ISIS区域与邻居规则</h3>
+<h4>2. ISIS区域与邻居规则</h4>
 <p><strong>ISIS区域特点</strong>：</p>
 <ul>
 <li><strong>Level 1区域</strong>：由所有Level 1路由器组成，<strong>建立邻居要求区域ID必须一致</strong>。</li>
@@ -3756,7 +3734,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：ISIS的Level 1建邻居要求区域ID一致，Level 2不要求一致，与OSPF的"非骨干必须直连骨干"机制不同。</p>
 </blockquote>
-<h3>3. ISIS角色与OSPF对照</h3>
+<h4>3. ISIS角色与OSPF对照</h4>
 <table>
 <thead>
 <tr>
@@ -3786,7 +3764,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：ISIS角色分Level 1（非骨干）、Level 2（骨干）、Level 1-2（ABR），Level 2所有路由器共同组成骨干区域，与区域ID无关。</p>
 </blockquote>
-<h3>4. ISIS术语对照</h3>
+<h4>4. ISIS术语对照</h4>
 <table>
 <thead>
 <tr>
@@ -3831,7 +3809,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：ISIS的IS=路由器、ES=终端、IIH=Hello、LSP=LSA、CSNP=DBD、PSNP=LSR+LSACK。</p>
 </blockquote>
-<h3>5. NET地址（网络实体标题）</h3>
+<h4>5. NET地址（网络实体标题）</h4>
 <blockquote>
 <p><strong>全称</strong>：Network Entity Title</p>
 </blockquote>
@@ -3852,15 +3830,15 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：ISIS的NET地址格式为"区域ID+System-ID+00"，从后往前解析：SEL固定00、System-ID六字节全网唯一、区域ID变长；不同设备的System-ID必须唯一。</p>
 </blockquote>
-<h3>6. ISIS基本配置命令</h3>
-<h4>① 全局启用ISIS并配置NET地址</h4>
+<h4>6. ISIS基本配置命令</h4>
+<h5>① 全局启用ISIS并配置NET地址</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R1</span><span class="o">]</span><span class="w"> </span><span class="n">isis</span><span class="w"> </span><span class="mi">1</span>
 <span class="o">[</span><span class="n">R1-isis-1</span><span class="o">]</span><span class="w"> </span><span class="n">network</span><span class="o">-</span><span class="n">entity</span><span class="w"> </span><span class="mf">49.0001.0000.0000.0001.00</span>
 <span class="o">[</span><span class="n">R1-isis-1</span><span class="o">]</span><span class="w"> </span><span class="k">is</span><span class="o">-</span><span class="k">level</span><span class="w"> </span><span class="k">level</span><span class="o">-</span><span class="mi">1</span><span class="w">                        </span><span class="err">#</span><span class="w"> </span><span class="n">调整路由器角色</span><span class="err">，</span><span class="n">默认是level</span><span class="o">-</span><span class="mi">1</span><span class="o">-</span><span class="mi">2</span>
 </code></pre></div>
 
-<h4>② 接口下启用ISIS（无宣告命令）</h4>
+<h5>② 接口下启用ISIS（无宣告命令）</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R1</span><span class="o">]</span><span class="w"> </span><span class="n">interface</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span><span class="w"> </span><span class="n">LoopBack</span><span class="w"> </span><span class="mi">0</span>
 <span class="o">[</span><span class="n">R1-if-range</span><span class="o">]</span><span class="w"> </span><span class="n">isis</span><span class="w"> </span><span class="n">enable</span><span class="w"> </span><span class="mi">1</span><span class="w">                         </span><span class="err">#</span><span class="w"> </span><span class="n">ISIS只能基于接口配置</span><span class="err">，</span><span class="n">没有network宣告</span>
@@ -3869,12 +3847,12 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p><strong>关键区别</strong>：OSPF需要在接口下network宣告网段，ISIS直接在接口下 <code>isis enable</code> 即可，宣告接口本身。</p>
 </blockquote>
-<h4>③ 调整接口网络类型</h4>
+<h5>③ 调整接口网络类型</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="p">[</span><span class="nx">R5</span><span class="o">-</span><span class="nx">GigabitEthernet0</span><span class="o">/</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="nx">isis</span><span class="w"> </span><span class="nx">circuit</span><span class="o">-</span><span class="k">type</span><span class="w"> </span><span class="nx">p2p</span><span class="w">       </span><span class="err">#</span><span class="w"> </span><span class="nx">调整为点到点类型</span><span class="err">（</span><span class="nx">默认根据封装自动判断</span><span class="err">）</span>
 </code></pre></div>
 
-<h4>④ 调整DIS优先级</h4>
+<h5>④ 调整DIS优先级</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code>[R1-GigabitEthernet0/0] isis dis-priority 100       # 调整DIS优先级，越大越好，默认64
 </code></pre></div>
@@ -3882,7 +3860,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：ISIS配置分三步——全局创建ISIS进程并配置NET地址、调整路由器角色（可选）、在接口下isis enable启用协议（无需network宣告）；接口类型和DIS优先级可单独调整。</p>
 </blockquote>
-<h3>7. ISIS邻居状态</h3>
+<h4>7. ISIS邻居状态</h4>
 <p>ISIS的邻居关系只有三个状态，<strong>没有邻居和邻接之分</strong>：</p>
 <table>
 <thead>
@@ -3910,7 +3888,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <p>等同于OSPF的 DOWN → INIT → 2-Way（直接进入FULL）</p>
 <p>📌 一句话总结：ISIS邻居状态只有DOWN-INIT-UP三级，没有OSPF中邻居与邻接的区分，建立后即为FULL状态。</p>
 </blockquote>
-<h3>8. ISIS的DIS（指定中间系统）</h3>
+<h4>8. ISIS的DIS（指定中间系统）</h4>
 <blockquote>
 <p><strong>全称</strong>：Designated Intermediate System，相当于OSPF的DR</p>
 </blockquote>
@@ -3969,7 +3947,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：ISIS的DIS选举看优先级（0也参与）和MAC，支持抢占、无BDR备份；作用为周期性发送CSNP，所有路由器可直接建立邻接；DIS的Hello时间为普通路由器的1/3，三次未收到则重新选举。</p>
 </blockquote>
-<h2>五、ISIS vs OSPF 全面对比总结</h2>
+<h3>五、ISIS vs OSPF 全面对比总结</h3>
 <table>
 <thead>
 <tr>
@@ -4026,26 +4004,26 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h1>第十五天</h1>
+<h2>第十五天</h2>
 <blockquote>
 <p>核心内容：ISIS协议（认证、路由汇总、路由泄露）、路由匹配工具（ACL/前缀列表/Route-Policy）、双点双向重分布（次优路径/环路/Tag解决）</p>
 </blockquote>
-<h2>一、ISIS认证（三种层次）</h2>
+<h3>一、ISIS认证（三种层次）</h3>
 <p>ISIS认证分为三个层次，<strong>接口认证影响邻居建立，区域认证和路由域认证只影响路由学习</strong>。</p>
-<h3>1. 接口认证（邻居认证）</h3>
+<h4>1. 接口认证（邻居认证）</h4>
 <p><strong>原理</strong>：认证密钥在 <strong>IIH（Hello）信息</strong> 中携带，<strong>直接影响邻居建立</strong>。两端密码不一致则无法建立邻居关系。</p>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code>[R4-GigabitEthernet0/0] isis authentication-mode md5 plain shangwen
 </code></pre></div>
 
-<h3>2. 区域认证（Level 1认证）</h3>
+<h4>2. 区域认证（Level 1认证）</h4>
 <p><strong>原理</strong>：认证密钥在 <strong>Level 1的LSP、CSNP、PSNP</strong> 中携带，<strong>不影响邻居建立</strong>，但<strong>影响路由学习</strong>（LSP无法通过认证则不能同步）。</p>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R1</span><span class="o">]</span><span class="w"> </span><span class="n">isis</span><span class="w"> </span><span class="mi">1</span>
 <span class="o">[</span><span class="n">R1-isis-1</span><span class="o">]</span><span class="w"> </span><span class="n">area</span><span class="o">-</span><span class="n">authentication</span><span class="o">-</span><span class="n">mode</span><span class="w"> </span><span class="n">md5</span><span class="w"> </span><span class="n">plain</span><span class="w"> </span><span class="n">shangwen</span>
 </code></pre></div>
 
-<h3>3. 路由域认证（Level 2认证）</h3>
+<h4>3. 路由域认证（Level 2认证）</h4>
 <p><strong>原理</strong>：认证密钥在 <strong>Level 2的LSP、CSNP、PSNP</strong> 中携带，<strong>不影响邻居建立</strong>，但<strong>影响路由学习</strong>。</p>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R4</span><span class="o">]</span><span class="w"> </span><span class="n">isis</span><span class="w"> </span><span class="mi">1</span>
@@ -4055,7 +4033,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：ISIS认证分三层——接口认证在IIH中携带影响邻居建立，区域认证（Level 1）和路由域认证（Level 2）在LSP/CSNP/PSNP中携带，不影响邻居但影响路由学习。</p>
 </blockquote>
-<h2>二、ISIS路由汇总</h2>
+<h3>二、ISIS路由汇总</h3>
 <p><strong>原理</strong>：在ISIS中配置路由汇总，减小路由表规模，同时自动生成指向null0的防环路由。</p>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R1</span><span class="o">]</span><span class="w"> </span><span class="n">isis</span><span class="w"> </span><span class="mi">1</span>
@@ -4071,14 +4049,14 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：ISIS路由汇总在IPv4地址族下用summary命令配置，默认只对Level 2汇总，可加level-1同时对Level 1汇总，并自动生成null0防环路由。</p>
 </blockquote>
-<h2>三、ISIS路由泄露（Level 2 → Level 1）</h2>
-<h3>问题背景</h3>
+<h3>三、ISIS路由泄露（Level 2 → Level 1）</h3>
+<h4>问题背景</h4>
 <ul>
 <li><strong>Level 2</strong> 路由器可以接收所有区域的路由信息。</li>
 <li><strong>Level 1</strong> 路由器只能接收本区域的路由信息，<strong>通过一条默认路由访问其他区域</strong>。</li>
 <li>由于Level 1无法学习Level 2的明细路由，会<strong>忽略Level 2区域的开销</strong>，导致<strong>次优路径</strong>问题。</li>
 </ul>
-<h3>解决方案：路由泄露</h3>
+<h4>解决方案：路由泄露</h4>
 <p>将Level 2的<strong>明细路由</strong>泄露到Level 1区域，使Level 1路由器能够根据真实开销选择最优路径。</p>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R3</span><span class="o">]</span><span class="w"> </span><span class="n">isis</span><span class="w"> </span><span class="mi">1</span>
@@ -4089,15 +4067,15 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：ISIS的Level 1只能通过默认路由访问其他区域，无法感知Level 2开销导致次优路径，需通过路由泄露（将Level 2路由引入Level 1）解决。</p>
 </blockquote>
-<h2>四、路由匹配工具</h2>
-<h3>1. ACL匹配路由（局限性）</h3>
+<h3>四、路由匹配工具</h3>
+<h4>1. ACL匹配路由（局限性）</h4>
 <p><strong>特点</strong>：</p>
 <ul>
 <li>可以匹配<strong>路由</strong>和<strong>数据</strong>（两者都能用）</li>
 <li>通过<strong>源地址部分</strong>匹配网段</li>
 <li><strong>ACL无法匹配掩码</strong> → <code>192.168.1.0/24</code> 和 <code>192.168.1.0/27</code> 无法分开匹配</li>
 </ul>
-<h3>2. 前缀列表（Prefix-List）</h3>
+<h4>2. 前缀列表（Prefix-List）</h4>
 <p><strong>特点</strong>：</p>
 <ul>
 <li><strong>只能匹配路由</strong>（不能匹配数据）</li>
@@ -4152,18 +4130,18 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <p><strong>规则</strong>：只有单独不写 <code>le</code> 时 <code>le</code> 等于32，其余时候 <code>le</code> 都等于前面写的掩码值。</p>
 <p>📌 一句话总结：ACL匹配路由无法区分掩码（/24和/27分不开），前缀列表专用于路由匹配且支持掩码范围控制（通过ge/le参数），写法上"permit 0.0.0.0 0"匹配默认路由、"permit 0.0.0.0 0 le 32"匹配所有路由。</p>
 </blockquote>
-<h2>五、Route-Policy（路由策略）</h2>
+<h3>五、Route-Policy（路由策略）</h3>
 <blockquote>
 <p><strong>功能</strong>：相比 <code>filter-policy</code> 只能允许或拒绝路由条目，<code>route-policy</code> 除了允许/拒绝外，<strong>还可以调整路由的属性</strong>（开销、类型、Tag、优先级等）。</p>
 </blockquote>
-<h3>1. Route-Policy的基本结构</h3>
+<h4>1. Route-Policy的基本结构</h4>
 <p>text</p>
 <div class="highlight"><pre><span></span><code><span class="nv">route</span><span class="o">-</span><span class="nv">policy</span><span class="w"> </span>名称<span class="w"> </span><span class="nv">permit</span><span class="o">/</span><span class="nv">deny</span><span class="w"> </span><span class="nv">node</span><span class="w"> </span>节点号
 <span class="w">  </span><span class="k">if</span><span class="o">-</span><span class="nv">match</span><span class="w"> </span>条件<span class="w">        </span>#<span class="w"> </span>匹配条件（可多个，<span class="nv">AND</span>关系）
 <span class="w">  </span><span class="nv">apply</span><span class="w"> </span>动作<span class="w">            </span>#<span class="w"> </span>执行动作（修改属性）
 </code></pre></div>
 
-<h3>2. 匹配条件（if-match）</h3>
+<h4>2. 匹配条件（if-match）</h4>
 <table>
 <thead>
 <tr>
@@ -4190,7 +4168,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h3>3. 执行动作（apply）</h3>
+<h4>3. 执行动作（apply）</h4>
 <table>
 <thead>
 <tr>
@@ -4217,7 +4195,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h3>4. Route-Policy配置示例</h3>
+<h4>4. Route-Policy配置示例</h4>
 <p><strong>需求</strong>：</p>
 <ul>
 <li><code>10.1.1.1/32</code> → type 2, cost 10</li>
@@ -4250,12 +4228,12 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：Route-Policy不仅可允许/拒绝路由，还能修改属性（cost/type/tag/preference），通过if-match匹配条件、apply执行动作，路由策略默认拒绝所有未匹配条目，通常在路由引入时调用。</p>
 </blockquote>
-<h2>六、双点双向重分布</h2>
+<h3>六、双点双向重分布</h3>
 <blockquote>
 <p><strong>场景</strong>：两个协议（如RIP和OSPF/ISIS）之间，在<strong>两台边界路由器</strong>上相互引入路由，形成"双点双向"。</p>
 </blockquote>
-<h3>1. 双点双向重分布引发的问题</h3>
-<h4>① 次优路径问题</h4>
+<h4>1. 双点双向重分布引发的问题</h4>
+<h5>① 次优路径问题</h5>
 <p><strong>规律</strong>：<strong>谁弱谁次优</strong>（协议优先级数值大的容易产生次优）。</p>
 <p><strong>OSPF + RIP场景</strong>：</p>
 <ul>
@@ -4263,9 +4241,9 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <li>当RIP路由被引入OSPF后，OSPF的外部路由优先级为150（不如RIP的100优），可能出现次优路径</li>
 </ul>
 <p><strong>解决方案</strong>：调整OSPF内部/外部优先级，防止次优路径。（思科/锐捷默认OSPF优先级都是110，问题更明显）</p>
-<h4>② 环路问题</h4>
+<h5>② 环路问题</h5>
 <p><strong>形成条件</strong>：在出现次优路径的基础上，原本为RIP的路由被重新重分布回RIP，且<strong>开销值比原来的更好</strong>，导致RIP路由表中形成环路。</p>
-<h3>2. 解决方案——Tag（路由标记）</h3>
+<h4>2. 解决方案——Tag（路由标记）</h4>
 <p><strong>核心思想</strong>：为路由打上<strong>Tag标记</strong>，识别路由的来源，防止路由被重分布回源协议。</p>
 <p><strong>规划</strong>：</p>
 <ul>
@@ -4312,7 +4290,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <span class="p">[</span><span class="n">R5</span><span class="o">-</span><span class="n">isis</span><span class="o">-</span><span class="mi">1</span><span class="o">-</span><span class="n">ipv4</span><span class="p">]</span><span class="w"> </span><span class="nb">filter</span><span class="o">-</span><span class="n">policy</span><span class="w"> </span><span class="mi">2000</span><span class="w"> </span><span class="kn">import</span><span class="w">                    </span><span class="c1"># 在ISIS中过滤路由</span>
 </code></pre></div>
 
-<h3>3. 调整协议优先级（配合Route-Policy）</h3>
+<h4>3. 调整协议优先级（配合Route-Policy）</h4>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R5</span><span class="o">]</span><span class="w"> </span><span class="n">route</span><span class="o">-</span><span class="n">policy</span><span class="w"> </span><span class="n">youxianji</span><span class="w"> </span><span class="n">permit</span><span class="w"> </span><span class="n">node</span><span class="w"> </span><span class="mi">10</span>
 <span class="o">[</span><span class="n">R5-route-policy-youxianji-10</span><span class="o">]</span><span class="w"> </span><span class="k">if</span><span class="o">-</span><span class="k">match</span><span class="w"> </span><span class="n">tag</span><span class="w"> </span><span class="mi">100</span>
@@ -4326,7 +4304,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：双点双向重分布会产生次优路径（谁弱谁次优，调优先级可缓解）和环路（路由被重分布回源协议且开销更优）；解决方案是使用Tag标记路由来源，在重分布时拒绝带有本协议Tag的路由，配合Route-Policy实现防环。</p>
 </blockquote>
-<h2>七、双点双向重分布防环完整配置模板</h2>
+<h3>七、双点双向重分布防环完整配置模板</h3>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="o">==========</span><span class="w"> </span><span class="n">边界路由器A</span><span class="w"> </span><span class="o">==========</span>
 
@@ -4363,18 +4341,18 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：双点双向重分布防环的关键——两侧边界设备使用统一的Tag规划，在重分布时利用Route-Policy拒绝携带本协议Tag的路由，配合调整协议优先级解决次优路径。</p>
 </blockquote>
-<h1>第十六天</h1>
+<h2>第十六天</h2>
 <blockquote>
 <p>核心内容：策略路由（PBR）、BGP（边界网关协议）</p>
 </blockquote>
-<h2>一、策略路由（PBR）</h2>
-<h3>1. 策略路由的产生背景</h3>
+<h3>一、策略路由（PBR）</h3>
+<h4>1. 策略路由的产生背景</h4>
 <p><strong>传统路由的局限</strong>：传统路由只能<strong>依赖于目标地址</strong>进行数据转发。但在某些特殊场景下，可能需要<strong>依赖于源地址</strong>进行转发（例如：学生走联通出口、老师走电信出口），此时需要<strong>策略路由（PBR）</strong> 实现定向转发。</p>
 <p><strong>策略路由的能力</strong>：可以匹配<strong>源IP、目的IP、报文长度</strong>等多个因素，实现灵活的定向转发。</p>
 <blockquote>
 <p>📌 一句话总结：策略路由可以匹配源IP/目的IP/报文长度等多种因素进行定向转发，解决了传统路由只能依赖目标地址的局限。</p>
 </blockquote>
-<h3>2. 策略路由与路由策略的区别</h3>
+<h4>2. 策略路由与路由策略的区别</h4>
 <table>
 <thead>
 <tr>
@@ -4406,7 +4384,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h3>3. 策略路由的注意事项</h3>
+<h4>3. 策略路由的注意事项</h4>
 <ol>
 <li><strong>策略路由如果匹配不到，则走普通路由</strong>（策略路由优先于普通路由，但不覆盖）</li>
 <li>策略路由调用位置一定是<strong>转发平面的入方向</strong>（数据包进入设备时应用）</li>
@@ -4415,7 +4393,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：PBR工作于转发平面，匹配不到则走普通路由，只能影响本设备且调用在入方向；Route-Policy工作于控制平面，可影响其他设备。</p>
 </blockquote>
-<h3>4. 两种需求的不同实现方式</h3>
+<h4>4. 两种需求的不同实现方式</h4>
 <table>
 <thead>
 <tr>
@@ -4437,7 +4415,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h3>5. PBR配置命令</h3>
+<h4>5. PBR配置命令</h4>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="mf">1.</span><span class="w"> </span><span class="n">定义ACL匹配流量</span>
 <span class="o">[</span><span class="n">R1</span><span class="o">]</span><span class="w"> </span><span class="n">acl</span><span class="w"> </span><span class="n">advanced</span><span class="w"> </span><span class="mi">3000</span>
@@ -4478,8 +4456,8 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：PBR配置分三步——ACL匹配流量、Route-Policy定义动作（apply next-hop强制转发/default-next-hop做默认网关）、接口入方向调用；apply next-hop优先于普通路由，apply default-next-hop则相反。</p>
 </blockquote>
-<h2>二、BGP（边界网关协议）</h2>
-<h3>1. BGP概述</h3>
+<h3>二、BGP（边界网关协议）</h3>
+<h4>1. BGP概述</h4>
 <blockquote>
 <p><strong>全称</strong>：Border Gateway Protocol（边界网关协议）
 <strong>作用</strong>：用于<strong>AS之间</strong>实现通信的外部网关协议（EGP）。</p>
@@ -4495,7 +4473,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：BGP是AS间的外部网关协议，基于TCP 179端口可靠传输，支持超大型网络、丰富路径属性和增量更新。</p>
 </blockquote>
-<h3>2. BGP邻居类型</h3>
+<h4>2. BGP邻居类型</h4>
 <table>
 <thead>
 <tr>
@@ -4523,7 +4501,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h4>① EBGP邻居配置（直连接口）</h4>
+<h5>① EBGP邻居配置（直连接口）</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R1</span><span class="o">]</span><span class="w"> </span><span class="n">bgp</span><span class="w"> </span><span class="mi">100</span><span class="w">                                    </span><span class="err">#</span><span class="w"> </span><span class="n">AS号为100</span>
 <span class="o">[</span><span class="n">R1-bgp-default</span><span class="o">]</span><span class="w"> </span><span class="n">peer</span><span class="w"> </span><span class="mf">192.168.12.2</span><span class="w"> </span><span class="k">as</span><span class="o">-</span><span class="n">number</span><span class="w"> </span><span class="mi">200</span><span class="w">   </span><span class="err">#</span><span class="w"> </span><span class="n">对端AS为200</span>
@@ -4536,7 +4514,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <span class="o">[</span><span class="n">R2-bgp-default-ipv4</span><span class="o">]</span><span class="w"> </span><span class="n">peer</span><span class="w"> </span><span class="mf">192.168.12.1</span><span class="w"> </span><span class="n">enable</span>
 </code></pre></div>
 
-<h4>② IBGP邻居配置（Loopback接口）</h4>
+<h5>② IBGP邻居配置（Loopback接口）</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R2</span><span class="o">]</span><span class="w"> </span><span class="n">bgp</span><span class="w"> </span><span class="mi">200</span>
 <span class="o">[</span><span class="n">R2-bgp-default</span><span class="o">]</span><span class="w"> </span><span class="n">peer</span><span class="w"> </span><span class="mf">10.4.4.4</span><span class="w"> </span><span class="k">as</span><span class="o">-</span><span class="n">number</span><span class="w"> </span><span class="mi">200</span>
@@ -4560,7 +4538,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：EBGP邻居跨AS通常用直连接口建邻（TTL=1），IBGP邻居同AS通常用Loopback跨设备建邻（需connect-interface强制源地址），华三需在IPv4地址族下手动enable。</p>
 </blockquote>
-<h3>3. BGP邻居状态机</h3>
+<h4>3. BGP邻居状态机</h4>
 <table>
 <thead>
 <tr>
@@ -4598,8 +4576,8 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：BGP邻居状态经历IDLE→Connect→OpenSent（协商参数）→OpenConfirm→Established（建立成功），Active表示TCP三次握手失败。</p>
 </blockquote>
-<h3>4. BGP路由发布（两种方式）</h3>
-<h4>方式一：network 宣告</h4>
+<h4>4. BGP路由发布（两种方式）</h4>
+<h5>方式一：network 宣告</h5>
 <p><strong>特点</strong>：</p>
 <ul>
 <li><strong>不需要直连</strong>，只要本地路由表中存在即可宣告</li>
@@ -4611,7 +4589,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <span class="o">[</span><span class="n">R1-bgp-default-ipv4</span><span class="o">]</span><span class="w"> </span><span class="n">network</span><span class="w"> </span><span class="mf">10.1.1.1</span><span class="w"> </span><span class="mi">32</span>
 </code></pre></div>
 
-<h4>方式二：路由引入（import-route）</h4>
+<h5>方式二：路由引入（import-route）</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code>[R2-bgp-default-ipv4] import-route ospf 1
 </code></pre></div>
@@ -4619,7 +4597,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：BGP发布路由有两种方式——network需本地路由表存在且前缀掩码完全匹配才能宣告，import-route直接引入其他协议路由。</p>
 </blockquote>
-<h3>5. BGP路由传递原则（下一跳行为）</h3>
+<h4>5. BGP路由传递原则（下一跳行为）</h4>
 <p><strong>原则</strong>：<strong>IBGP邻居之间传递路由时，下一跳不变</strong>。</p>
 <p><strong>问题</strong>：这可能导致下一跳不可达（例如：EBGP传来的路由下一跳在AS外，IBGP邻居无法到达）。</p>
 <p><strong>解决方案</strong>：在IBGP邻居上配置 <code>next-hop-local</code>，将下一跳改为本设备地址。</p>
@@ -4632,18 +4610,18 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：BGP传递路由时IBGP邻居间下一跳默认不变，可能导致下一跳不可达，需用next-hop-local强制修改为本地地址。</p>
 </blockquote>
-<h3>6. BGP防环机制</h3>
-<h4>① IBGP防环：水平分割</h4>
+<h4>6. BGP防环机制</h4>
+<h5>① IBGP防环：水平分割</h5>
 <p><strong>原则</strong>：IBGP邻居之间只能传递一跳，即从IBGP邻居收到的路由<strong>不会</strong>再传递给另一个IBGP邻居。</p>
-<h4>② EBGP防环：AS-Path</h4>
+<h5>② EBGP防环：AS-Path</h5>
 <p><strong>原则</strong>：每经过一个AS，AS-Path中<strong>记录当前AS号</strong>。如果收到一条路由，其AS-Path中<strong>存在自身的AS号</strong>，则丢弃该路由。</p>
 <blockquote>
 <p>📌 一句话总结：BGP防环——IBGP靠水平分割（只传一跳），EBGP靠AS-Path记录路径（看到自己AS则丢弃）。</p>
 </blockquote>
-<h3>7. BGP路由黑洞及其解决方案</h3>
-<h4>问题：BGP路由黑洞</h4>
+<h4>7. BGP路由黑洞及其解决方案</h4>
+<h5>问题：BGP路由黑洞</h5>
 <p>中间设备（未运行BGP）没有去往目标网络的路由，导致BGP路由无法转发。</p>
-<h4>方案1：同步规则（不推荐）</h4>
+<h5>方案1：同步规则（不推荐）</h5>
 <p>将BGP路由<strong>重分布进入IGP</strong>（如OSPF），让IGP承载BGP路由。</p>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R2</span><span class="o">]</span><span class="w"> </span><span class="n">ospf</span><span class="w"> </span><span class="mi">1</span>
@@ -4651,10 +4629,10 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </code></pre></div>
 
 <p><strong>不推荐原因</strong>：BGP路由信息量较大，OSPF可能<strong>无法承载</strong>这么多路由。</p>
-<h4>方案2：全互联建立BGP邻居（不推荐）</h4>
+<h5>方案2：全互联建立BGP邻居（不推荐）</h5>
 <p>让中间设备通过BGP学习到路由。但由于IBGP水平分割，IBGP邻居只能传递一跳，必须<strong>全互联</strong>建立邻居。设备数量多时，邻居数非常庞大（n(n-1)/2）。</p>
 <p><strong>不推荐原因</strong>：邻居数量太大。</p>
-<h4>方案3：BGP路由反射器（RR，推荐）</h4>
+<h5>方案3：BGP路由反射器（RR，推荐）</h5>
 <p><strong>原理</strong>：打破IBGP水平分割原则，让路由可以传递多跳。</p>
 <p><strong>反射器的关键原则</strong>：</p>
 <ul>
@@ -4675,7 +4653,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：路由反射器通过打破IBGP水平分割解决黑洞，只需在RR上配置reflect-client，反射原则是"非客户端↔非客户端不反射"，通过Originator-ID和Cluster-List防环，可配置多台RR避免单点故障。</p>
 </blockquote>
-<h4>方案4：BGP联盟（BGP Confederation）</h4>
+<h5>方案4：BGP联盟（BGP Confederation）</h5>
 <p><strong>原理</strong>：在AS内部划分多个<strong>子AS</strong>，将原本的IBGP邻居关系变成<strong>变相的EBGP邻居关系</strong>，从而解决水平分割。</p>
 <p><strong>联盟规则</strong>：</p>
 <ul>
@@ -4722,12 +4700,12 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：BGP联盟在AS内划分子AS将IBGP转为联盟EBGP解决水平分割，联盟子AS仅本地生效、透明传递且不影响选路，配置需confederation id（对外AS号）和confederation peer-as（对端子AS）。</p>
 </blockquote>
-<h4>方案5：MPLS（多协议标签交换）</h4>
+<h5>方案5：MPLS（多协议标签交换）</h5>
 <p>R3<strong>不需要配置任何协议</strong>，也<strong>不需要学习到这条路由</strong>，就可以解决黑洞。（MPLS通过标签转发绕过路由查找）</p>
 <blockquote>
 <p>📌 一句话总结：MPLS通过标签转发机制，中间设备无需学习BGP路由也能转发数据，从根本上解决BGP路由黑洞（后续课程详讲）。</p>
 </blockquote>
-<h3>8. 五种黑洞解决方案对比</h3>
+<h4>8. 五种黑洞解决方案对比</h4>
 <table>
 <thead>
 <tr>
@@ -4770,12 +4748,12 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h1>第十七天</h1>
+<h2>第十七天</h2>
 <blockquote>
 <p>核心内容：BGP路径属性与选路（Preferred-value/Local-preference/AS-Path/Origin/MED）、BGP路由聚合、BGP对等体组、BGP团体属性</p>
 </blockquote>
-<h2>一、BGP路径属性与选路</h2>
-<h3>1. BGP选路概述</h3>
+<h3>一、BGP路径属性与选路</h3>
+<h4>1. BGP选路概述</h4>
 <p>BGP默认情况下<strong>不进行负载分担</strong>，只选择一条最优路径。BGP通过多种路径属性来控制选路，常用的选路属性按优先级从高到低依次为：</p>
 <ol>
 <li><strong>Preferred-value</strong>（华为私有，本地有效，<strong>最高优先级</strong>）</li>
@@ -4789,14 +4767,14 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p><strong>负载分担条件</strong>：前八条选路规则一致时，才能实现负载分担。</p>
 </blockquote>
-<h3>2. Preferred-value（华为私有属性）</h3>
+<h4>2. Preferred-value（华为私有属性）</h4>
 <p><strong>特点</strong>：</p>
 <ul>
 <li><strong>华为私有属性</strong>，仅本地有效，不会传递给邻居</li>
 <li>值越大越优，<strong>优先级最高</strong></li>
 <li>只能在<strong>入方向</strong>应用</li>
 </ul>
-<h4>① 主备方式配置</h4>
+<h5>① 主备方式配置</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R4</span><span class="o">]</span><span class="w"> </span><span class="n">bgp</span><span class="w"> </span><span class="mi">200</span>
 <span class="o">[</span><span class="n">R4-bgp-default</span><span class="o">]</span><span class="w"> </span><span class="n">address</span><span class="o">-</span><span class="n">family</span><span class="w"> </span><span class="n">ipv4</span>
@@ -4804,7 +4782,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <span class="err">#</span><span class="w"> </span><span class="n">从10</span><span class="mf">.3.3.3</span><span class="n">收到的所有路由优先级设为100</span><span class="err">（</span><span class="n">高于默认值0</span><span class="err">），</span><span class="n">走主路径</span>
 </code></pre></div>
 
-<h4>② 负载分担配置（基于源IP匹配不同邻居）</h4>
+<h5>② 负载分担配置（基于源IP匹配不同邻居）</h5>
 <p><strong>需求</strong>：源IP <code>10.1.1.x</code> 走R2，源IP <code>10.1.2.x</code> 走R3。</p>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">定义ACL匹配不同源地址</span>
@@ -4835,14 +4813,14 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：Preferred-value是华为私有属性且仅本地有效、优先级最高、只在入方向生效；值越大越优，主备方式对邻居整体设置，负载分担方式通过Route-Policy结合ACL对特定路由设置不同值实现多路径分担。</p>
 </blockquote>
-<h3>3. Local-preference（本地优先级）</h3>
+<h4>3. Local-preference（本地优先级）</h4>
 <p><strong>特点</strong>：</p>
 <ul>
 <li>公认必遵属性，在<strong>AS内部传递</strong>，越大越优</li>
 <li>影响<strong>出AS的流量</strong>选路</li>
 <li>可以在<strong>入方向</strong>或<strong>出方向</strong>应用</li>
 </ul>
-<h4>① 主备方式配置</h4>
+<h5>① 主备方式配置</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R3</span><span class="o">]</span><span class="w"> </span><span class="n">bgp</span><span class="w"> </span><span class="mi">200</span>
 <span class="o">[</span><span class="n">R3-bgp-default</span><span class="o">]</span><span class="w"> </span><span class="n">address</span><span class="o">-</span><span class="n">family</span><span class="w"> </span><span class="n">ipv4</span>
@@ -4850,7 +4828,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <span class="err">#</span><span class="w"> </span><span class="n">将所有路由的本地优先级设为150</span><span class="err">（</span><span class="n">默认100</span><span class="err">），</span><span class="n">使本设备成为更优出口</span>
 </code></pre></div>
 
-<h4>② 负载分担配置</h4>
+<h5>② 负载分担配置</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">定义ACL</span>
 <span class="o">[</span><span class="n">R2</span><span class="o">]</span><span class="w"> </span><span class="n">acl</span><span class="w"> </span><span class="n">basic</span><span class="w"> </span><span class="mi">2000</span>
@@ -4878,7 +4856,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：Local-preference在AS内传递、越大越优，影响出AS流量选路；主备方式用default local-preference全局设值，负载分担方式通过Route-Policy在export方向对不同路由设不同值。</p>
 </blockquote>
-<h3>4. AS-Path（AS路径）</h3>
+<h4>4. AS-Path（AS路径）</h4>
 <p><strong>特点</strong>：</p>
 <ul>
 <li>公认必遵属性，用于<strong>EBGP防环</strong></li>
@@ -4905,7 +4883,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：AS-Path是公认必遵属性，用于EBGP防环，值越短越优；修改时只能增加不能减少，在export方向增加自身AS可使路由在其他AS选路中变得不优（路径变长），<strong>不推荐常规使用</strong>。</p>
 </blockquote>
-<h3>5. Origin（起源属性）</h3>
+<h4>5. Origin（起源属性）</h4>
 <p><strong>特点</strong>：</p>
 <ul>
 <li>公认必遵属性</li>
@@ -4940,7 +4918,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：Origin是公认必遵属性，优先级顺序为 i &gt; e &gt; ?，network宣告优先级最高，import-route引入优先级最低。</p>
 </blockquote>
-<h3>6. MED（多出口鉴别器）</h3>
+<h4>6. MED（多出口鉴别器）</h4>
 <p><strong>特点</strong>：</p>
 <ul>
 <li>可选非过渡属性</li>
@@ -4952,7 +4930,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：MED是可选非过渡属性，值越小越优，用于影响对端AS进入本AS的流量选路；EBGP邻居发出的路由会继承本地路由表中的开销值作为MED。</p>
 </blockquote>
-<h3>7. EBGP优于IBGP</h3>
+<h4>7. EBGP优于IBGP</h4>
 <p><strong>特点</strong>：</p>
 <ul>
 <li>思科/锐捷设备：EBGP优先级为20，IBGP优先级为200</li>
@@ -4961,11 +4939,11 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：EBGP路径优于IBGP路径（思科/锐捷EBGP 20 vs IBGP 200）。</p>
 </blockquote>
-<h3>8. 优选下一跳度量值低的路径</h3>
+<h4>8. 优选下一跳度量值低的路径</h4>
 <blockquote>
 <p>📌 一句话总结：到达目标网络，下一跳IGP度量值越低的路径越优，即经过直连或低开销链路的路径优先。</p>
 </blockquote>
-<h3>9. 负载分担条件</h3>
+<h4>9. 负载分担条件</h4>
 <p><strong>前提</strong>：前八条选路规则<strong>全部一致</strong>时，才能实现负载分担。</p>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code>[R4-bgp-default-ipv4] balance ibgp 2
@@ -4975,8 +4953,8 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：BGP默认不负载分担，需要前八条选路规则完全一致时才能通过balance命令开启，负载分担后并行路径数由balance参数控制。</p>
 </blockquote>
-<h2>二、BGP路由聚合</h2>
-<h3>1. 自动汇总（不推荐）</h3>
+<h3>二、BGP路由聚合</h3>
+<h4>1. 自动汇总（不推荐）</h4>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R1</span><span class="o">]</span><span class="w"> </span><span class="n">bgp</span><span class="w"> </span><span class="mi">100</span>
 <span class="o">[</span><span class="n">R1-bgp-default</span><span class="o">]</span><span class="w"> </span><span class="n">address</span><span class="o">-</span><span class="n">family</span><span class="w"> </span><span class="n">ipv4</span>
@@ -4989,7 +4967,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <li><strong>只能汇总引入的路由</strong>（import-route的路由）</li>
 <li><strong>不推荐</strong>（不支持不连续子网，粒度太粗）</li>
 </ul>
-<h3>2. 手工汇总（推荐）</h3>
+<h4>2. 手工汇总（推荐）</h4>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R1</span><span class="o">]</span><span class="w"> </span><span class="n">bgp</span><span class="w"> </span><span class="mi">100</span>
 <span class="o">[</span><span class="n">R1-bgp-default</span><span class="o">]</span><span class="w"> </span><span class="n">address</span><span class="o">-</span><span class="n">family</span><span class="w"> </span><span class="n">ipv4</span>
@@ -5005,7 +4983,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：BGP路由聚合推荐手工方式，自动汇总只汇总引入路由且粒度太粗不推荐；手工汇总用aggregate命令，加detail-suppressed可抑制明细路由只发汇总，配置后自动生成null0防环路由。</p>
 </blockquote>
-<h2>三、BGP对等体组（Peer-Group）</h2>
+<h3>三、BGP对等体组（Peer-Group）</h3>
 <p><strong>本质</strong>：BGP配置的<strong>简化工具</strong>，将一组具有相同策略的邻居统一配置，减少重复命令。</p>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R4</span><span class="o">]</span><span class="w"> </span><span class="n">bgp</span><span class="w"> </span><span class="mi">200</span>
@@ -5028,18 +5006,18 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：BGP对等体组是配置简化工具，将具有相同策略的邻居统一配置，提高配置效率和可维护性；创建组后对邻居执行的各种策略只需对组配置一次即可。</p>
 </blockquote>
-<h3>EBGP对等体组创建</h3>
+<h4>EBGP对等体组创建</h4>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R1</span><span class="o">]</span><span class="w"> </span><span class="n">bgp</span><span class="w"> </span><span class="mi">100</span>
 <span class="o">[</span><span class="n">R1-bgp-default</span><span class="o">]</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="n">shangwen</span><span class="w"> </span><span class="k">external</span><span class="w"> </span><span class="k">as</span><span class="o">-</span><span class="n">number</span><span class="w"> </span><span class="mi">200</span><span class="w">   </span><span class="err">#</span><span class="w"> </span><span class="n">创建EBGP对等体组</span><span class="err">，</span><span class="n">需指定AS</span>
 <span class="o">[</span><span class="n">R1-bgp-default</span><span class="o">]</span><span class="w"> </span><span class="n">peer</span><span class="w"> </span><span class="mf">192.168.12.2</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="n">shangwen</span>
 </code></pre></div>
 
-<h2>四、BGP团体属性（Community）</h2>
+<h3>四、BGP团体属性（Community）</h3>
 <p><strong>作用</strong>：类似于OSPF/ISIS的Tag，将具有相同特性的路由打上相同的Community值，<strong>便于后续策略的批量调用</strong>。</p>
 <p><strong>默认行为</strong>：BGP默认<strong>不发送</strong>Community属性，需手动开启。</p>
-<h3>配置示例</h3>
-<h4>① R1：为特定路由打上Community标签</h4>
+<h4>配置示例</h4>
+<h5>① R1：为特定路由打上Community标签</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R1</span><span class="o">]</span><span class="w"> </span><span class="n">acl</span><span class="w"> </span><span class="n">basic</span><span class="w"> </span><span class="mi">2000</span>
 <span class="o">[</span><span class="n">R1-acl-ipv4-basic-2000</span><span class="o">]</span><span class="w"> </span><span class="k">rule</span><span class="w"> </span><span class="n">permit</span><span class="w"> </span><span class="n">source</span><span class="w"> </span><span class="mf">10.1.1.1</span><span class="w"> </span><span class="mf">0.0.0.0</span>
@@ -5056,7 +5034,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <span class="o">[</span><span class="n">R1-bgp-default-ipv4</span><span class="o">]</span><span class="w"> </span><span class="n">peer</span><span class="w"> </span><span class="mf">192.168.13.3</span><span class="w"> </span><span class="n">advertise</span><span class="o">-</span><span class="n">community</span><span class="w">   </span><span class="err">#</span><span class="w"> </span><span class="n">必须开启</span><span class="err">，</span><span class="n">才能发送Community</span>
 </code></pre></div>
 
-<h4>② R3：根据Community匹配路由并调整Local-preference</h4>
+<h5>② R3：根据Community匹配路由并调整Local-preference</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R3</span><span class="o">]</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">community</span><span class="o">-</span><span class="n">list</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">permit</span><span class="w"> </span><span class="mi">100</span><span class="err">:</span><span class="mi">1</span><span class="w">              </span><span class="err">#</span><span class="w"> </span><span class="n">定义Community列表</span>
 
@@ -5080,12 +5058,12 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：BGP团体属性类似于Tag，为路由打上标签便于批量调用策略，需用advertise-community开启发送，接收端用community-list匹配后执行相应动作，支持跨设备传递。</p>
 </blockquote>
-<h1>第十八天</h1>
+<h2>第十八天</h2>
 <blockquote>
 <p>核心内容：IPv6过渡技术（手动隧道/自动隧道/6to4隧道）、VPN技术概述、GRE VPN、IPsec VPN（机密性/完整性/真实性）</p>
 </blockquote>
-<h2>一、IPv6过渡技术</h2>
-<h3>1. 手动隧道（IPv6 over IPv4手动隧道）</h3>
+<h3>一、IPv6过渡技术</h3>
+<h4>1. 手动隧道（IPv6 over IPv4手动隧道）</h4>
 <p><strong>原理</strong>：在IPv4网络上手工指定隧道的源和目的地址，建立点到点的IPv6隧道，用于IPv6孤岛之间的互联。</p>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R2</span><span class="o">]</span><span class="w"> </span><span class="n">interface</span><span class="w"> </span><span class="n">Tunnel</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="n">ipv6</span><span class="o">-</span><span class="n">ipv4</span>
@@ -5104,7 +5082,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：IPv6 over IPv4手动隧道需手工指定源和目的地址，支持OSPFv3等组播路由协议，适用于IPv6孤岛间互联。</p>
 </blockquote>
-<h3>2. 自动隧道（6to4隧道）</h3>
+<h4>2. 自动隧道（6to4隧道）</h4>
 <p><strong>原理</strong>：自动隧道只指定源地址，<strong>目标地址隐藏在目的IPv6地址中</strong>（通过内嵌的IPv4地址自动计算出隧道终点）。不管有多少条隧道，都<strong>只有一个Tunnel接口</strong>。</p>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R2</span><span class="o">]</span><span class="w"> </span><span class="n">interface</span><span class="w"> </span><span class="n">Tunnel</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="n">ipv6</span><span class="o">-</span><span class="n">ipv4</span><span class="w"> </span><span class="mi">6</span><span class="n">to4</span>
@@ -5158,7 +5136,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：6to4自动隧道只配置源地址（目标地址隐藏在IPv6地址中的IPv4部分），一个隧道接口服务所有目的地，但<strong>不支持OSPFv3</strong>（只能用静态/BGP），适用于没有固定公网IP的场景。</p>
 </blockquote>
-<h3>3. 手动隧道 vs 自动隧道对比</h3>
+<h4>3. 手动隧道 vs 自动隧道对比</h4>
 <table>
 <thead>
 <tr>
@@ -5195,13 +5173,13 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h2>二、VPN概述</h2>
-<h3>1. VPN的核心思想</h3>
+<h3>二、VPN概述</h3>
+<h4>1. VPN的核心思想</h4>
 <p>VPN的核心是<strong>隧道（Tunnel）</strong>，隧道通过<strong>封装</strong>技术实现。无论哪种VPN，本质都是将数据包封装后在公网上传输。</p>
 <blockquote>
 <p>📌 一句话总结：所有VPN的核心都是隧道技术，通过封装实现私网数据在公网上的安全传输。</p>
 </blockquote>
-<h3>2. VPN分类</h3>
+<h4>2. VPN分类</h4>
 <table>
 <thead>
 <tr>
@@ -5223,11 +5201,11 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h2>三、GRE VPN</h2>
+<h3>三、GRE VPN</h3>
 <blockquote>
 <p><strong>全称</strong>：Generic Routing Encapsulation（通用路由封装）</p>
 </blockquote>
-<h3>1. GRE VPN的特点</h3>
+<h4>1. GRE VPN的特点</h4>
 <table>
 <thead>
 <tr>
@@ -5275,11 +5253,11 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：GRE VPN配置简单、支持组播和多协议，但不提供加密安全性不足，且为点到点模式需要双方有固定公网IP。</p>
 </blockquote>
-<h2>四、IPsec VPN</h2>
+<h3>四、IPsec VPN</h3>
 <blockquote>
 <p><strong>全称</strong>：IP Security（IP安全协议）</p>
 </blockquote>
-<h3>1. IPsec的核心目标</h3>
+<h4>1. IPsec的核心目标</h4>
 <p>IPsec VPN能保证数据的三大安全性：</p>
 <table>
 <thead>
@@ -5310,8 +5288,8 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：IPsec VPN通过加密算法保证机密性、通过散列算法保证完整性、通过身份认证保证真实性。</p>
 </blockquote>
-<h3>2. 机密性——加解密算法</h3>
-<h4>对称加密算法</h4>
+<h4>2. 机密性——加解密算法</h4>
+<h5>对称加密算法</h5>
 <table>
 <thead>
 <tr>
@@ -5338,7 +5316,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h4>非对称加密算法</h4>
+<h5>非对称加密算法</h5>
 <table>
 <thead>
 <tr>
@@ -5365,7 +5343,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h4>IPsec的实际加密方式</h4>
+<h5>IPsec的实际加密方式</h5>
 <p><strong>混合使用两者</strong>：</p>
 <ul>
 <li>使用<strong>对称加密算法</strong>（AES）加密用户数据（因为数据量大，需要快）</li>
@@ -5375,7 +5353,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：IPsec用对称加密（AES/DES）加密用户数据（速度快），用非对称加密（RSA/DH）加密对称密钥（安全），兼顾性能与安全。</p>
 </blockquote>
-<h3>3. 完整性——散列算法</h3>
+<h4>3. 完整性——散列算法</h4>
 <table>
 <thead>
 <tr>
@@ -5405,7 +5383,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：完整性通过散列算法（MD5/SHA）实现，相同输入产生相同输出、不同输入几乎不会碰撞，但散列值本身需防止被篡改。</p>
 </blockquote>
-<h3>4. 真实性——身份认证</h3>
+<h4>4. 真实性——身份认证</h4>
 <table>
 <thead>
 <tr>
@@ -5430,7 +5408,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：真实性通过公钥认证（用自己的私钥加密、对方用公钥解密验证）或PSK预共享密钥实现，确认通信双方身份合法。</p>
 </blockquote>
-<h3>5. 非对称加密的两个用途总结</h3>
+<h4>5. 非对称加密的两个用途总结</h4>
 <table>
 <thead>
 <tr>
@@ -5452,12 +5430,12 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h1>第十九天</h1>
+<h2>第十九天</h2>
 <blockquote>
 <p>核心内容：IPsec VPN（体系结构、工作模式、密钥管理、SA/IKE）、IPsec完整配置、IPsec与NAT共存注意事项</p>
 </blockquote>
-<h2>一、IPsec VPN回顾与总结</h2>
-<h3>1. IPsec的优缺点</h3>
+<h3>一、IPsec VPN回顾与总结</h3>
+<h4>1. IPsec的优缺点</h4>
 <table>
 <thead>
 <tr>
@@ -5487,8 +5465,8 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：IPsec安全性高但配置复杂、消耗资源且不支持组播（不能用OSPF）。</p>
 </blockquote>
-<h2>二、IPsec体系结构</h2>
-<h3>1. 安全协议</h3>
+<h3>二、IPsec体系结构</h3>
+<h4>1. 安全协议</h4>
 <table>
 <thead>
 <tr>
@@ -5516,7 +5494,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：AH只认证不加密，ESP同时提供加密+认证+完整性，实际部署推荐ESP。</p>
 </blockquote>
-<h3>2. 工作模式</h3>
+<h4>2. 工作模式</h4>
 <table>
 <thead>
 <tr>
@@ -5544,7 +5522,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：传输模式不新增IP头适用于主机到主机，隧道模式新增IP头适用于站点到站点VPN（推荐）。</p>
 </blockquote>
-<h3>3. 密钥管理</h3>
+<h4>3. 密钥管理</h4>
 <table>
 <thead>
 <tr>
@@ -5569,7 +5547,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：手工密钥配置繁琐且无生命周期管理不安全，IKE自动协商密钥配置简单安全性高（推荐）。</p>
 </blockquote>
-<h3>4. SA（安全联盟）</h3>
+<h4>4. SA（安全联盟）</h4>
 <blockquote>
 <p><strong>全称</strong>：Security Association（安全联盟）</p>
 </blockquote>
@@ -5589,11 +5567,11 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：SA是通信双方的安全约定，<strong>单向存在</strong>（一出一入成对），只要双方一致即可，推荐通过IKE自动建立。</p>
 </blockquote>
-<h2>三、IKE建立SA流程</h2>
+<h3>三、IKE建立SA流程</h3>
 <blockquote>
 <p><strong>IKE</strong>：Internet Key Exchange（互联网密钥交换协议）</p>
 </blockquote>
-<h3>第一阶段：IKE SA建立（保护二阶段）</h3>
+<h4>第一阶段：IKE SA建立（保护二阶段）</h4>
 <p><strong>目的</strong>：为第二阶段建立<strong>安全的通道</strong>（加密二阶段的协商过程）。</p>
 <p><strong>两种模式对比</strong>：</p>
 <table>
@@ -5626,7 +5604,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <li><strong>进行密钥生成</strong>（通过DH算法生成共享密钥）</li>
 <li><strong>进行身份认证</strong>（PSK预共享密钥或证书认证）</li>
 </ol>
-<h3>第二阶段：IPsec SA建立（产生用户使用的参数）</h3>
+<h4>第二阶段：IPsec SA建立（产生用户使用的参数）</h4>
 <p><strong>模式</strong>：快速模式（Quick Mode）</p>
 <p><strong>二阶段协商的内容</strong>：</p>
 <ul>
@@ -5638,9 +5616,9 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：IKE分两阶段建立SA——<strong>一阶段主模式（6包）或野蛮模式（3包）协商加密参数并完成身份认证以保护二阶段，二阶段快速模式产生真正加密用户数据的ESP/AH参数</strong>。</p>
 </blockquote>
-<h2>四、IPsec完整配置命令</h2>
-<h3>1. 第一阶段配置（IKE）</h3>
-<h4>① 创建IKE提议（加密参数）</h4>
+<h3>四、IPsec完整配置命令</h3>
+<h4>1. 第一阶段配置（IKE）</h4>
+<h5>① 创建IKE提议（加密参数）</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R2</span><span class="o">]</span><span class="w"> </span><span class="n">ike</span><span class="w"> </span><span class="n">proposal</span><span class="w"> </span><span class="mi">1</span>
 <span class="o">[</span><span class="n">R2-ike-proposal-1</span><span class="o">]</span><span class="w"> </span><span class="n">encryption</span><span class="o">-</span><span class="n">algorithm</span><span class="w"> </span><span class="n">aes</span><span class="o">-</span><span class="n">cbc</span><span class="o">-</span><span class="mi">256</span><span class="w">      </span><span class="err">#</span><span class="w"> </span><span class="n">选择加密协议</span><span class="err">（</span><span class="n">对称</span><span class="err">）</span>
@@ -5650,14 +5628,14 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </code></pre></div>
 
 <p><strong>注意</strong>：以上信息都可以不配置，设备存在一个默认的<code>default</code>策略，但需确保<strong>双方取值一致</strong>。</p>
-<h4>② 创建预共享密钥策略（Keychain）</h4>
+<h5>② 创建预共享密钥策略（Keychain）</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R2</span><span class="o">]</span><span class="w"> </span><span class="n">ike</span><span class="w"> </span><span class="n">keychain</span><span class="w"> </span><span class="n">K1</span>
 <span class="o">[</span><span class="n">R2-ike-keychain-K1</span><span class="o">]</span><span class="w"> </span><span class="n">pre</span><span class="o">-</span><span class="n">shared</span><span class="o">-</span><span class="k">key</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">100.1.34.4</span><span class="w"> </span><span class="k">key</span><span class="w"> </span><span class="n">simple</span><span class="w"> </span><span class="n">shangwen</span>
 <span class="err">#</span><span class="w"> </span><span class="n">和100</span><span class="mf">.1.34.4</span><span class="err">（</span><span class="n">对端公网IP</span><span class="err">）</span><span class="n">的共享密钥为shangwen</span>
 </code></pre></div>
 
-<h4>③ 创建IKE Profile（绑定上述信息）</h4>
+<h5>③ 创建IKE Profile（绑定上述信息）</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R2</span><span class="o">]</span><span class="w"> </span><span class="n">ike</span><span class="w"> </span><span class="n">profile</span><span class="w"> </span><span class="n">yijieduan</span>
 <span class="o">[</span><span class="n">R2-ike-profile-yijieduan</span><span class="o">]</span><span class="w"> </span><span class="n">proposal</span><span class="w"> </span><span class="mi">1</span><span class="w">                     </span><span class="err">#</span><span class="w"> </span><span class="n">强制指定只能用1建议项</span>
@@ -5669,8 +5647,8 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：一阶段配置分三步——创建ike proposal定义加密参数、创建ike keychain设置PSK预共享密钥、创建ike profile绑定前两者并指定对端地址和模式。</p>
 </blockquote>
-<h3>2. 第二阶段配置（IPsec）</h3>
-<h4>① 创建Transform-Set（传输变换集）</h4>
+<h4>2. 第二阶段配置（IPsec）</h4>
+<h5>① 创建Transform-Set（传输变换集）</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R2</span><span class="o">]</span><span class="w"> </span><span class="n">ipsec</span><span class="w"> </span><span class="n">transform</span><span class="o">-</span><span class="k">set</span><span class="w"> </span><span class="n">erjieduan</span>
 <span class="o">[</span><span class="n">R2-ipsec-transform-set-erjieduan</span><span class="o">]</span><span class="w"> </span><span class="n">encapsulation</span><span class="o">-</span><span class="n">mode</span><span class="w"> </span><span class="n">tunnel</span><span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">隧道模式</span><span class="err">（</span><span class="n">默认</span><span class="err">）</span>
@@ -5678,14 +5656,14 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <span class="o">[</span><span class="n">R2-ipsec-transform-set-erjieduan</span><span class="o">]</span><span class="w"> </span><span class="n">esp</span><span class="w"> </span><span class="n">encryption</span><span class="o">-</span><span class="n">algorithm</span><span class="w"> </span><span class="mi">3</span><span class="n">des</span><span class="o">-</span><span class="n">cbc</span>
 </code></pre></div>
 
-<h4>② 创建ACL匹配感兴趣流（哪些流量走IPsec）</h4>
+<h5>② 创建ACL匹配感兴趣流（哪些流量走IPsec）</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R2</span><span class="o">]</span><span class="w"> </span><span class="n">acl</span><span class="w"> </span><span class="n">advanced</span><span class="w"> </span><span class="mi">3000</span>
 <span class="o">[</span><span class="n">R2-acl-ipv4-adv-3000</span><span class="o">]</span><span class="w"> </span><span class="k">rule</span><span class="w"> </span><span class="n">permit</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">source</span><span class="w"> </span><span class="mf">10.1.1.1</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="n">destination</span><span class="w"> </span><span class="mf">10.5.5.5</span><span class="w"> </span><span class="mi">0</span>
 <span class="o">[</span><span class="n">R2-acl-ipv4-adv-3000</span><span class="o">]</span><span class="w"> </span><span class="k">rule</span><span class="w"> </span><span class="n">permit</span><span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">source</span><span class="w"> </span><span class="mf">192.168.12.0</span><span class="w"> </span><span class="mf">0.0.0.255</span><span class="w"> </span><span class="n">destination</span><span class="w"> </span><span class="mf">192.168.45.0</span><span class="w"> </span><span class="mf">0.0.0.255</span>
 </code></pre></div>
 
-<h4>③ 创建IPsec策略</h4>
+<h5>③ 创建IPsec策略</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R2</span><span class="o">]</span><span class="w"> </span><span class="n">ipsec</span><span class="w"> </span><span class="n">policy</span><span class="w"> </span><span class="n">shangwen</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="n">isakmp</span>
 <span class="err">#</span><span class="w"> </span><span class="n">建立IPsec策略</span><span class="err">，</span><span class="n">名为shangwen</span><span class="err">，</span><span class="n">序号5</span><span class="err">，</span><span class="n">通过IKE建立</span>
@@ -5695,7 +5673,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <span class="o">[</span><span class="n">R2-ipsec-policy-isakmp-shangwen-5</span><span class="o">]</span><span class="w"> </span><span class="n">remote</span><span class="o">-</span><span class="n">address</span><span class="w"> </span><span class="mf">100.1.34.4</span>
 </code></pre></div>
 
-<h4>④ 在公网接口调用IPsec策略</h4>
+<h5>④ 在公网接口调用IPsec策略</h5>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">R2</span><span class="o">]</span><span class="w"> </span><span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
 <span class="o">[</span><span class="n">R2-GigabitEthernet0/1</span><span class="o">]</span><span class="w"> </span><span class="n">ipsec</span><span class="w"> </span><span class="n">apply</span><span class="w"> </span><span class="n">policy</span><span class="w"> </span><span class="n">shangwen</span>
@@ -5704,14 +5682,14 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：二阶段配置分四步——创建ipsec transform-set定义ESP/AH加密和认证参数、创建ACL定义感兴趣流（匹配哪些流量走VPN）、创建ipsec policy绑定profile/transform-set/ACL/对端地址、在公网接口调用policy。</p>
 </blockquote>
-<h2>五、IPsec与NAT共存的关键注意事项</h2>
-<h3>问题描述</h3>
+<h3>五、IPsec与NAT共存的关键注意事项</h3>
+<h4>问题描述</h4>
 <p><strong>IPsec和NAT都调用在公网出接口</strong>，但存在执行顺序问题：</p>
 <ul>
 <li><strong>NAT先执行，IPsec后执行</strong></li>
 <li>如果NAT先处理了IPsec的流量，数据包已被转换，IPsec无法正常封装</li>
 </ul>
-<h3>解决方案</h3>
+<h4>解决方案</h4>
 <p><strong>在NAT的ACL中拒绝掉IPsec的流量</strong>，让IPsec流量先经过IPsec处理，不经过NAT转换。</p>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">创建NAT</span><span class="w"> </span><span class="n">ACL</span><span class="err">，</span><span class="n">拒绝IPsec流量</span>
@@ -5737,7 +5715,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 <blockquote>
 <p>📌 一句话总结：<strong>IPsec调用位置与NAT同在公网出接口且NAT先执行，必须在NAT的ACL中deny掉IPsec的感兴趣流</strong>，否则IPsec流量会被NAT转换破坏封装导致通信失败。</p>
 </blockquote>
-<h2>六、配置要点速查</h2>
+<h3>六、配置要点速查</h3>
 <table>
 <thead>
 <tr>
@@ -5789,7 +5767,7 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
 </tr>
 </tbody>
 </table>
-<h2>七、完整配置汇总（R2）</h2>
+<h3>七、完整配置汇总（R2）</h3>
 <p>bash</p>
 <div class="highlight"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="o">==========</span><span class="w"> </span><span class="nx">一阶段</span><span class="err">：</span><span class="nx">IKE</span><span class="w"> </span><span class="o">==========</span>
 <span class="err">#</span><span class="w"> </span><span class="mi">1</span><span class="p">.</span><span class="w"> </span><span class="nx">创建IKE提议</span>
@@ -6116,66 +6094,11 @@ VRRP的Master和MSTP的根桥必须<strong>在同一台设备上</strong>。如�
         border-left: 3px solid #2a8a5a;
     }
 
-    /* ===== 宽屏右侧常驻目录（≥1500px 才出现，窄屏仍用左上角滑出面板） ===== */
-    #toc-rail { display: none; }
-    @media (min-width: 1500px) {
-        #toc-rail {
-            display: block;
-            position: fixed;
-            top: 110px;
-            right: 28px;
-            width: 220px;
-            max-height: calc(100vh - 240px);
-            overflow-y: auto;
-            padding: 14px 10px;
-            background: rgba(18, 30, 26, .55);
-            border: 1px solid rgba(255, 255, 255, .12);
-            border-radius: 14px;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            z-index: 5;
-        }
-        #toc-rail::-webkit-scrollbar { width: 5px; }
-        #toc-rail::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, .18);
-            border-radius: 3px;
-        }
-    }
-    .toc-rail-title {
-        color: #e8f3ee;
-        font-size: .74rem;
-        letter-spacing: .14em;
-        text-transform: uppercase;
-        padding: 0 8px 10px;
-        margin-bottom: 8px;
-        border-bottom: 1px solid rgba(255, 255, 255, .1);
-    }
-    #toc-rail ul { list-style: none; margin: 0; padding: 0; }
-    #toc-rail li { margin: 1px 0; }
-    #toc-rail ul ul { padding-left: 14px; }
-    #toc-rail a {
-        display: block;
-        padding: 4px 8px;
-        border-left: 2px solid transparent;
-        border-radius: 6px;
-        color: #bdd9d0;
-        font-size: .86rem;
-        line-height: 1.45;
-        text-decoration: none;
-        transition: background .15s, color .15s, border-color .15s;
-        word-break: break-word;
-    }
-    #toc-rail a:hover { background: rgba(255, 255, 255, .08); color: #fff; }
-    #toc-rail a.active {
-        background: rgba(42, 157, 143, .28);
-        color: #7ad0b5;
-        border-left-color: #2a8a5a;
-    }
-
     /* 跳锚点时给固定导航栏留位置，否则标题会被顶栏压住 */
     .article-body h2,
     .article-body h3,
-    .article-body h4 { scroll-margin-top: 90px; }
+    .article-body h4,
+    .article-body h5 { scroll-margin-top: 90px; }
 
     /* 移动端适配：窄屏时调整按钮位置和面板宽度 */
     @media (max-width: 700px) {
@@ -6293,30 +6216,6 @@ document.addEventListener('DOMContentLoaded', function() {
     var tocContainer = document.getElementById('toc-content');
     tocContainer.appendChild(tocList);
 
-    // ----- 1.5 宽屏右侧常驻目录 -----
-    // 克隆一份挂在页面右侧（窄屏由 CSS 隐藏）。必须在加折叠按钮之前克隆，
-    // 否则克隆出来的按钮没有事件监听，点了是死的。
-    var rail = document.createElement('aside');
-    rail.id = 'toc-rail';
-    rail.setAttribute('aria-label', '文章目录');
-    var railTitle = document.createElement('div');
-    railTitle.className = 'toc-rail-title';
-    railTitle.textContent = '目录';
-    rail.appendChild(railTitle);
-    rail.appendChild(tocList.cloneNode(true));
-    document.body.appendChild(rail);
-
-    // 克隆节点不继承 addEventListener，这里补上（右侧目录没有折叠按钮，结构是平的）
-    rail.querySelectorAll('a').forEach(function (link) {
-        link.addEventListener('click', function (e) {
-            e.preventDefault();
-            var target = document.getElementById(this.getAttribute('href').substring(1));
-            if (target) {
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        });
-    });
-
     // ----- 2. 为有子目录的条目添加展开/收起按钮 -----
     tocContainer.querySelectorAll('li').forEach(function(li) {
         var childList = li.querySelector(':scope > ul');
@@ -6369,8 +6268,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // ----- 4. 滚动时高亮当前标题（左侧面板和右侧目录同时跟着变） -----
-    var tocLinks = document.querySelectorAll('#toc-content a, #toc-rail a');
+    // ----- 4. 滚动时高亮当前标题 -----
+    var tocLinks = document.querySelectorAll('#toc-content a');
     function setActiveLink() {
         var activeId = null;
         headings.forEach(function(h) {
@@ -6571,8 +6470,75 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         /* ===== 页面滚动时保持背景稳定 ===== */
-        html, body {
+        /* 主题自带的 `body,html{height:100%}` 会让 body 也变成一个滚动容器：
+           于是外层 html 有一根几乎没行程的滚动条、内层 body 才是真正在滚的，
+           两根叠在一起，拖外面那根会像卡住不动。这里把 body 放开，
+           只让 <html> 滚，全站就只剩一根正常滚动条。 */
+        html {
+            height: 100%;
             overflow-y: auto;
+            overflow-x: hidden;
+        }
+        body {
+            height: auto !important;
+            min-height: 100%;
+            overflow-y: visible !important;
+            overflow-x: hidden;
+        }
+
+        /* ===== 页面滚动条：常驻可见、可拖动 =====
+           显式写 ::-webkit-scrollbar 会让 Chrome 从"悬停才浮现"的覆盖式
+           滚动条切回经典滚动条，所以它一定是可见的。 */
+        html {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(42, 157, 143, .6) rgba(15, 26, 33, .08);
+        }
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        html::-webkit-scrollbar-track,
+        body::-webkit-scrollbar-track {
+            background: rgba(15, 26, 33, .06);
+        }
+        html::-webkit-scrollbar-thumb,
+        body::-webkit-scrollbar-thumb {
+            background: rgba(42, 157, 143, .6);
+            border: 3px solid transparent;      /* 用透明边框做出内缩的细条感 */
+            background-clip: padding-box;
+            border-radius: 8px;
+            min-height: 48px;
+        }
+        html::-webkit-scrollbar-thumb:hover,
+        body::-webkit-scrollbar-thumb:hover {
+            background: rgba(42, 157, 143, .9);
+            background-clip: padding-box;
+        }
+        html::-webkit-scrollbar-thumb:active,
+        body::-webkit-scrollbar-thumb:active {
+            background: #2a9d8f;
+            background-clip: padding-box;
+        }
+        /* 夜间：换成浅一点的青，免得在深底上糊成一片 */
+        html.night { background-color: #0b1118; }   /* 滚动条轨道所在的画布也跟着变暗 */
+        html.night { scrollbar-color: rgba(127, 214, 176, .55) rgba(255, 255, 255, .06); }
+        html.night::-webkit-scrollbar-track,
+        body.night::-webkit-scrollbar-track { background: rgba(255, 255, 255, .05); }
+        html.night::-webkit-scrollbar-thumb,
+        body.night::-webkit-scrollbar-thumb {
+            background: rgba(127, 214, 176, .55);
+            background-clip: padding-box;
+        }
+        html.night::-webkit-scrollbar-thumb:hover,
+        body.night::-webkit-scrollbar-thumb:hover {
+            background: rgba(127, 214, 176, .85);
+            background-clip: padding-box;
+        }
+        html.night::-webkit-scrollbar-thumb:active,
+        body.night::-webkit-scrollbar-thumb:active {
+            background: #7fd6b0;
+            background-clip: padding-box;
         }
 
         /* ========================================================
@@ -7283,7 +7249,8 @@ document.addEventListener('DOMContentLoaded', function() {
             var root = document.getElementById('hero-photos');
             if (!root) return;
 
-            var PHOTOS = ["https://codeshy-1119.github.io/images/hero/v3/hero-01.webp","https://codeshy-1119.github.io/images/hero/v3/hero-02.webp","https://codeshy-1119.github.io/images/hero/v3/hero-03.webp","https://codeshy-1119.github.io/images/hero/v3/hero-04.webp","https://codeshy-1119.github.io/images/hero/v3/hero-05.webp","https://codeshy-1119.github.io/images/hero/v3/hero-06.webp"];
+            /* 文章页只有封面这一张：数组长度为 1，下面的轮播逻辑会自动跳过 */
+            var PHOTOS = ["https://codeshy-1119.github.io/posts/network_study/封面.png"];
             var SECONDS = 10;
             var layers = root.querySelectorAll('.photo-layer');
             var reduceMotion = window.matchMedia &&
@@ -7387,6 +7354,8 @@ document.addEventListener('DOMContentLoaded', function() {
         function apply(night, persist) {
             sw.classList.toggle('daySwitch', !night);        // 白天 = 有 daySwitch
             document.body.classList.toggle('night', night);
+            /* 滚动条挂在 <html> 上，class 要同步一份到 html 才能换色 */
+            document.documentElement.classList.toggle('night', night);
             /* 手机浏览器地址栏跟着变色 */
             var meta = document.querySelector('meta[name="theme-color"]');
             if (meta) meta.setAttribute('content', night ? '#0b1118' : '#2563eb');

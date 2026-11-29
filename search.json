@@ -10,7 +10,7 @@
       "PyQt5",
       "Python"
     ],
-    "keywords": "物资管理信息系统 - 数据库课程设计完整报告 | 目录 | 项目概述 | 1.1 项目背景 | 1.2 系统目标 | 1.3 系统角色 | 技术栈与开发环境 | 安装依赖 | 系统需求分析 | 3.1 功能模块图 | 3.2 权限设计 | 数据库设计 | 4.1 E-R 图 | 4.2 表结构设计 | 4.2.1 Users（用户信息表） | 4.2.2 Departments（部门信息表） | 4.2.3 Materials（物资表） | 4.2.4 MaterialRequests（物资需求表） | 4.2.5 StockPlans（库存计划表） | 4.2.6 PurchasePlans（采购计划表） | 4.2.7 StockIn（物资入库表） | 4.2.8 StockOut（物资出库表） | 4.2.9 FundAllocations（资金下拨表） | 4.2.10 FundIncomes（资金入账表） | 4.2.11 FundSummary（资金汇总表） | 4.3 表间关联关系 | 系统架构设计 | 5.1 MVC 架构 | 5.2 数据库连接层设计 | 功能模块实现 | 6.1 用户认证模块 | 登录界面 (views/loginwindow.py) | 用户模型 (models/usermodel.py) | 6.2 物资管理模块 | 物资模型 (models/materialmodel.py) | 物资管理界面 (views/admin/materialmanagementview.py) | 6.3 入库管理模块 | 入库模型 (models/stockmodel.py - StockInModel) | 6.4 出库管理模块 | 出库模型 (models/stockmodel.py - StockOutModel) | 6.5 资金管理模块 | 资金模型 (models/fundmodel.py) | 6.6 报表管理模块 | 报表模型 (models/reportmodel.py) | 6.7 计划管理模块 | 计划模型 (models/planmodel.py) | 6.8 普通用户模块 | 普通用户主窗口 (views/usermainwindow.py) | 界面展示 | 7.1 登录界面 | 7.2 管理员主界面 | 7.3 物资管理界面 | 7.4 入库管理界面 | 7.5 资金管理界面 | 7.6 报表管理界面 | 7.7 普通用户界面 | 项目目录结构 | 开发过程中遇到的问题与解决方案 | 问题 1：PyQt5 无法启动 - \"no Qt platform plugin\" | 自动定位 PyQt5 的 plugins 目录 | 问题 2：SQL Server 连接失败 - \"Adaptive Server connection failed\" | 问题 3：Windows 身份验证失败 - \"该登录名来自不受信任的域\" | 问题 4：PyQt5 安装到用户目录导致插件路径不一致 | 问题 5：报表模块因 None 值导致格式化错误 | 总结与心得 | 8.1 项目总结 | 8.2 技术心得 | 8.3 经验教训 | 8.4 未来扩展方向 | 附录 | A. 建表 SQL | B. 测试数据 | C. 版本记录 | 参考资料",
+    "keywords": "目录 | 项目概述 | 1.1 项目背景 | 1.2 系统目标 | 1.3 系统角色 | 技术栈与开发环境 | 安装依赖 | 系统需求分析 | 3.1 功能模块图 | 3.2 权限设计 | 数据库设计 | 4.1 E-R 图 | 4.2 表结构设计 | 4.2.1 Users（用户信息表） | 4.2.2 Departments（部门信息表） | 4.2.3 Materials（物资表） | 4.2.4 MaterialRequests（物资需求表） | 4.2.5 StockPlans（库存计划表） | 4.2.6 PurchasePlans（采购计划表） | 4.2.7 StockIn（物资入库表） | 4.2.8 StockOut（物资出库表） | 4.2.9 FundAllocations（资金下拨表） | 4.2.10 FundIncomes（资金入账表） | 4.2.11 FundSummary（资金汇总表） | 4.3 表间关联关系 | 系统架构设计 | 5.1 MVC 架构 | 5.2 数据库连接层设计 | 功能模块实现 | 6.1 用户认证模块 | 登录界面 (views/loginwindow.py) | 用户模型 (models/usermodel.py) | 6.2 物资管理模块 | 物资模型 (models/materialmodel.py) | 物资管理界面 (views/admin/materialmanagementview.py) | 6.3 入库管理模块 | 入库模型 (models/stockmodel.py - StockInModel) | 6.4 出库管理模块 | 出库模型 (models/stockmodel.py - StockOutModel) | 6.5 资金管理模块 | 资金模型 (models/fundmodel.py) | 6.6 报表管理模块 | 报表模型 (models/reportmodel.py) | 6.7 计划管理模块 | 计划模型 (models/planmodel.py) | 6.8 普通用户模块 | 普通用户主窗口 (views/usermainwindow.py) | 界面展示 | 7.1 登录界面 | 7.2 管理员主界面 | 7.3 物资管理界面 | 7.4 入库管理界面 | 7.5 资金管理界面 | 7.6 报表管理界面 | 7.7 普通用户界面 | 项目目录结构 | 开发过程中遇到的问题与解决方案 | 问题 1：PyQt5 无法启动 - \"no Qt platform plugin\" | 自动定位 PyQt5 的 plugins 目录 | 问题 2：SQL Server 连接失败 - \"Adaptive Server connection failed\" | 问题 3：Windows 身份验证失败 - \"该登录名来自不受信任的域\" | 问题 4：PyQt5 安装到用户目录导致插件路径不一致 | 问题 5：报表模块因 None 值导致格式化错误 | 总结与心得 | 8.1 项目总结 | 8.2 技术心得 | 8.3 经验教训 | 8.4 未来扩展方向 | 附录 | A. 建表 SQL | B. 测试数据 | C. 版本记录 | 参考资料",
     "image": "/posts/database-design/封面.png"
   },
   {
@@ -30,7 +30,7 @@
       "GRE",
       "Eve-NG"
     ],
-    "keywords": "企业网综合实验：从二层高可用到跨 AS 的 VPN 主备 | 目录 | 实验环境与拓扑 | 设备清单 | 需求拆解 | 地址规划 | 互联链路（全部 /30） | Loopback 与 AS | 公网地址与密钥 | 配置顺序（最关键的一节） | 阶段一：二层与网关高可用 | SW11（核心 1） | SW12（核心 2） | SW13（接入层） | 关键点说明 | 验证 | 阶段二：总公司 OSPF 10 | 宣告规则（容易出错的地方） | R11（Router-ID 10.3.3.3） | R12（Router-ID 10.4.4.4，含 VPN 网段重分布） | SW11 / SW12 | 验证 | 阶段三：GRE over IPsec 隧道与 NAT | 为什么是 GRE over IPsec | Internet（模拟公网） | R12（隧道主端 + NAT 出口） | R41（隧道对端 + 网点网关） | 为什么还要改 MTU | 验证（分层，断在哪层就查哪层） | 阶段四：承载网 BGP 与分公司接入 | 拓扑与角色 | R21（AS 65420，接 R11 + 两个 IBGP 邻居） | R22（纯 IBGP 中转） | R23（AS 65420，接 R31） | R31（AS 65430，ABR） | R11（AS 65410，把 OSPF 10 送进 BGP） | PC3（分公司终端） | 验证 | 阶段五：VPN 主备路径 | 第一步：R41 加入 OSPF 30 区域 1 | 第二步：R31 把网点网段送进 BGP | 第三步：给总公司侧补一条\"劣于 VPN\"的备份入口 | 终端与 PC 配置 | 验证记录 | 踩坑汇总与版本差异 | 一、配置层面的坑 | 二、锐捷 RGOS 版本差异（照这个写，否则报错） | 三、排错顺序建议 | 小结",
+    "keywords": "目录 | 实验环境与拓扑 | 设备清单 | 需求拆解 | 地址规划 | 互联链路（全部 /30） | Loopback 与 AS | 公网地址与密钥 | 配置顺序（最关键的一节） | 阶段一：二层与网关高可用 | SW11（核心 1） | SW12（核心 2） | SW13（接入层） | 关键点说明 | 验证 | 阶段二：总公司 OSPF 10 | 宣告规则（容易出错的地方） | R11（Router-ID 10.3.3.3） | R12（Router-ID 10.4.4.4，含 VPN 网段重分布） | SW11 / SW12 | 验证 | 阶段三：GRE over IPsec 隧道与 NAT | 为什么是 GRE over IPsec | Internet（模拟公网） | R12（隧道主端 + NAT 出口） | R41（隧道对端 + 网点网关） | 为什么还要改 MTU | 验证（分层，断在哪层就查哪层） | 阶段四：承载网 BGP 与分公司接入 | 拓扑与角色 | R21（AS 65420，接 R11 + 两个 IBGP 邻居） | R22（纯 IBGP 中转） | R23（AS 65420，接 R31） | R31（AS 65430，ABR） | R11（AS 65410，把 OSPF 10 送进 BGP） | PC3（分公司终端） | 验证 | 阶段五：VPN 主备路径 | 第一步：R41 加入 OSPF 30 区域 1 | 第二步：R31 把网点网段送进 BGP | 第三步：给总公司侧补一条\"劣于 VPN\"的备份入口 | 终端与 PC 配置 | 验证记录 | 踩坑汇总与版本差异 | 一、配置层面的坑 | 二、锐捷 RGOS 版本差异（照这个写，否则报错） | 三、排错顺序建议 | 小结",
     "image": "/posts/enterprise-vpn-bgp-lab/封面.png"
   },
   {
@@ -41,7 +41,7 @@
       "网络",
       "仿真"
     ],
-    "keywords": "项目报告 | 目录 | 项目目的 | 项目要求 | 主要知识点 | 项目分析 | VLAN划分与Trunk配置 | VLAN间路由 | 链路聚合 | NAT转换 | 路由协议与路由重分布 | 服务器搭建与域名访问 | ACL访问控制 | 端口安全性 | 项目规划设计 | 设备选型 | 拓扑结构 | IP地址规划 | 项目仿真实现 | R0（出口路由器） | R1（核心路由器） | R2（汇聚层路由器） | S31（汇聚交换机2） | S32（汇聚交换机1） | S21（接入层交换机1） | S22（接入层交换机2）",
+    "keywords": "目录 | 项目目的 | 项目要求 | 主要知识点 | 项目分析 | VLAN划分与Trunk配置 | VLAN间路由 | 链路聚合 | NAT转换 | 路由协议与路由重分布 | 服务器搭建与域名访问 | ACL访问控制 | 端口安全性 | 项目规划设计 | 设备选型 | 拓扑结构 | IP地址规划 | 项目仿真实现 | R0（出口路由器） | R1（核心路由器） | R2（汇聚层路由器） | S31（汇聚交换机2） | S32（汇聚交换机1） | S21（接入层交换机1） | S22（接入层交换机2）",
     "image": "/posts/network-design/封面.png"
   },
   {
@@ -55,7 +55,7 @@
       "Netmiko",
       "运维"
     ],
-    "keywords": "网络自动化实战：用 Python + ENSP 搭建企业级网络运维系统 | 🛠 环境准备 | 硬件与软件 | Python 依赖安装 | ENSP 拓扑设计 | 📂 项目结构 | 🔌 核心功能一：批量连接所有设备 | 设备清单 config/devices.yaml | 连接函数 core/connector.py | 修复 Python 3.10 与 ENSP 旧版 SSH 算法的兼容性 | 运行效果 | 📋 核心功能二：批量执行任意命令 | 脚本 scripts/batchcommand.py | 使用场景：查看所有交换机的 VLAN | 运行效果 | 价值分析 | 💾 核心功能三：批量备份配置 | 脚本 scripts/batchbackup.py | 备份文件命名规范 | 运行效果 | 实际应用价值 | 🏥 核心功能四：自动化巡检 | 脚本 scripts/healthcheck.py | 巡检报告示例 | 📊 功能对比：手动 vs 自动化 | 💡 关键技术要点 | 1. Python 3.10 与 ENSP 旧版 SSH 的兼容性 | 2. Cloud 设备端口映射 | 3. 端口互联必须划入同一 VLAN | 🚀 扩展方向 | 📝 总结 | 🔗 参考资料",
+    "keywords": "🛠 环境准备 | 硬件与软件 | Python 依赖安装 | ENSP 拓扑设计 | 📂 项目结构 | 🔌 核心功能一：批量连接所有设备 | 设备清单 config/devices.yaml | 连接函数 core/connector.py | 修复 Python 3.10 与 ENSP 旧版 SSH 算法的兼容性 | 运行效果 | 📋 核心功能二：批量执行任意命令 | 脚本 scripts/batchcommand.py | 使用场景：查看所有交换机的 VLAN | 运行效果 | 价值分析 | 💾 核心功能三：批量备份配置 | 脚本 scripts/batchbackup.py | 备份文件命名规范 | 运行效果 | 实际应用价值 | 🏥 核心功能四：自动化巡检 | 脚本 scripts/healthcheck.py | 巡检报告示例 | 📊 功能对比：手动 vs 自动化 | 💡 关键技术要点 | 1. Python 3.10 与 ENSP 旧版 SSH 的兼容性 | 2. Cloud 设备端口映射 | 3. 端口互联必须划入同一 VLAN | 🚀 扩展方向 | 📝 总结 | 🔗 参考资料",
     "image": "/posts/Network_Automation-desigm/封面.png"
   },
   {
@@ -88,7 +88,7 @@
       "MediaPipe",
       "ESP32"
     ],
-    "keywords": "译言译行——聋哑人第一人称AI手语翻译眼镜（MediaPipe 版） | 一、项目背景 | 二、项目简介 | 三、系统总体架构 | 四、硬件设计 | 五、数据集构建（第一代原始数据） | 六、关键点数据集构建（V2 核心） | 从图像数据集提取关键点（约 1~3 分钟） | 可选：从视频再采集一份，数据更丰富 | 七、关键点特征设计 | 1. 相对手腕（平移不变） | 2. 尺度归一化（尺度不变） | 3. 可选深度 z | 八、模型训练（轻量 MLP） | 1. 网络结构 | 2. 数据增强 | 3. 训练设置 | 4. 实验结果 | 5. 训练产物 | 九、实时识别实现 | 1. 主循环流程 | 2. 关键设计点 | 十、环境准备与踩坑记录 | 1. numpy 必须 < 2（最关键！） | 2. mediapipe 中文路径 bug（Windows） | 3. 语音依赖 | 4. 控制台中文/emoji 乱码 | 5. 其他 | 十一、界面与演示 | 1. 一键启动 | 2. 实时识别窗口 | 3. 移动端 App 原型 | 十二、训练交付包（论文复现） | 十三、项目结构（V2） | 十四、旧方案回顾（V1：CNN 图像方案） | 总结与展望",
+    "keywords": "一、项目背景 | 二、项目简介 | 三、系统总体架构 | 四、硬件设计 | 五、数据集构建（第一代原始数据） | 六、关键点数据集构建（V2 核心） | 从图像数据集提取关键点（约 1~3 分钟） | 可选：从视频再采集一份，数据更丰富 | 七、关键点特征设计 | 1. 相对手腕（平移不变） | 2. 尺度归一化（尺度不变） | 3. 可选深度 z | 八、模型训练（轻量 MLP） | 1. 网络结构 | 2. 数据增强 | 3. 训练设置 | 4. 实验结果 | 5. 训练产物 | 九、实时识别实现 | 1. 主循环流程 | 2. 关键设计点 | 十、环境准备与踩坑记录 | 1. numpy 必须 < 2（最关键！） | 2. mediapipe 中文路径 bug（Windows） | 3. 语音依赖 | 4. 控制台中文/emoji 乱码 | 5. 其他 | 十一、界面与演示 | 1. 一键启动 | 2. 实时识别窗口 | 3. 移动端 App 原型 | 十二、训练交付包（论文复现） | 十三、项目结构（V2） | 十四、旧方案回顾（V1：CNN 图像方案） | 总结与展望",
     "image": "/posts/sign-language-glasses/封面.png"
   }
 ]

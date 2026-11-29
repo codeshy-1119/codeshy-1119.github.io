@@ -314,8 +314,75 @@
         }
 
         /* ===== 页面滚动时保持背景稳定 ===== */
-        html, body {
+        /* 主题自带的 `body,html{height:100%}` 会让 body 也变成一个滚动容器：
+           于是外层 html 有一根几乎没行程的滚动条、内层 body 才是真正在滚的，
+           两根叠在一起，拖外面那根会像卡住不动。这里把 body 放开，
+           只让 <html> 滚，全站就只剩一根正常滚动条。 */
+        html {
+            height: 100%;
             overflow-y: auto;
+            overflow-x: hidden;
+        }
+        body {
+            height: auto !important;
+            min-height: 100%;
+            overflow-y: visible !important;
+            overflow-x: hidden;
+        }
+
+        /* ===== 页面滚动条：常驻可见、可拖动 =====
+           显式写 ::-webkit-scrollbar 会让 Chrome 从"悬停才浮现"的覆盖式
+           滚动条切回经典滚动条，所以它一定是可见的。 */
+        html {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(42, 157, 143, .6) rgba(15, 26, 33, .08);
+        }
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        html::-webkit-scrollbar-track,
+        body::-webkit-scrollbar-track {
+            background: rgba(15, 26, 33, .06);
+        }
+        html::-webkit-scrollbar-thumb,
+        body::-webkit-scrollbar-thumb {
+            background: rgba(42, 157, 143, .6);
+            border: 3px solid transparent;      /* 用透明边框做出内缩的细条感 */
+            background-clip: padding-box;
+            border-radius: 8px;
+            min-height: 48px;
+        }
+        html::-webkit-scrollbar-thumb:hover,
+        body::-webkit-scrollbar-thumb:hover {
+            background: rgba(42, 157, 143, .9);
+            background-clip: padding-box;
+        }
+        html::-webkit-scrollbar-thumb:active,
+        body::-webkit-scrollbar-thumb:active {
+            background: #2a9d8f;
+            background-clip: padding-box;
+        }
+        /* 夜间：换成浅一点的青，免得在深底上糊成一片 */
+        html.night { background-color: #0b1118; }   /* 滚动条轨道所在的画布也跟着变暗 */
+        html.night { scrollbar-color: rgba(127, 214, 176, .55) rgba(255, 255, 255, .06); }
+        html.night::-webkit-scrollbar-track,
+        body.night::-webkit-scrollbar-track { background: rgba(255, 255, 255, .05); }
+        html.night::-webkit-scrollbar-thumb,
+        body.night::-webkit-scrollbar-thumb {
+            background: rgba(127, 214, 176, .55);
+            background-clip: padding-box;
+        }
+        html.night::-webkit-scrollbar-thumb:hover,
+        body.night::-webkit-scrollbar-thumb:hover {
+            background: rgba(127, 214, 176, .85);
+            background-clip: padding-box;
+        }
+        html.night::-webkit-scrollbar-thumb:active,
+        body.night::-webkit-scrollbar-thumb:active {
+            background: #7fd6b0;
+            background-clip: padding-box;
         }
 
         /* ========================================================
@@ -1026,6 +1093,7 @@
             var root = document.getElementById('hero-photos');
             if (!root) return;
 
+            /* 文章页只有封面这一张：数组长度为 1，下面的轮播逻辑会自动跳过 */
             var PHOTOS = ["https://codeshy-1119.github.io/images/hero/v3/hero-01.webp","https://codeshy-1119.github.io/images/hero/v3/hero-02.webp","https://codeshy-1119.github.io/images/hero/v3/hero-03.webp","https://codeshy-1119.github.io/images/hero/v3/hero-04.webp","https://codeshy-1119.github.io/images/hero/v3/hero-05.webp","https://codeshy-1119.github.io/images/hero/v3/hero-06.webp"];
             var SECONDS = 10;
             var layers = root.querySelectorAll('.photo-layer');
@@ -1130,6 +1198,8 @@
         function apply(night, persist) {
             sw.classList.toggle('daySwitch', !night);        // 白天 = 有 daySwitch
             document.body.classList.toggle('night', night);
+            /* 滚动条挂在 <html> 上，class 要同步一份到 html 才能换色 */
+            document.documentElement.classList.toggle('night', night);
             /* 手机浏览器地址栏跟着变色 */
             var meta = document.querySelector('meta[name="theme-color"]');
             if (meta) meta.setAttribute('content', night ? '#0b1118' : '#2563eb');

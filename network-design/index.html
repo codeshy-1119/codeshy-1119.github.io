@@ -32,32 +32,10 @@
     <div id="global-hero" data-style="photos">
         <div id="hero-photos">
           <div class="photo-layer on">
-            <img alt="" decoding="async" fetchpriority="high">
-            <span class="veil"></span>
-          </div>
-          <div class="photo-layer" aria-hidden="true">
-            <img alt="" decoding="async">
+            <img src="https://codeshy-1119.github.io/posts/network-design/封面.png" alt="" decoding="async" fetchpriority="high">
             <span class="veil"></span>
           </div>
         </div>
-        <script>
-          /* 首图在这里就地随机选一张：紧跟在元素后面执行，
-             图片能马上开始下载，不会因为等到底部脚本才请求而闪空。
-             用 sessionStorage 记住上一次的选择，连点几个页面不会出现同一张。 */
-          (function () {
-            var LIST = ["https://codeshy-1119.github.io/images/hero/v3/hero-01.webp","https://codeshy-1119.github.io/images/hero/v3/hero-02.webp","https://codeshy-1119.github.io/images/hero/v3/hero-03.webp","https://codeshy-1119.github.io/images/hero/v3/hero-04.webp","https://codeshy-1119.github.io/images/hero/v3/hero-05.webp","https://codeshy-1119.github.io/images/hero/v3/hero-06.webp"];
-            var K = 'caihua_heroIdx', last = -1, pick = 0, i = 0;
-            try { last = parseInt(sessionStorage.getItem(K), 10); } catch (e) {}
-            for (i = 0; i < 12; i++) {
-              pick = Math.floor(Math.random() * LIST.length);
-              if (LIST.length < 2 || pick !== last) break;
-            }
-            try { sessionStorage.setItem(K, pick); } catch (e) {}
-            window.__heroStart = pick;
-            var img = document.querySelector('#hero-photos .photo-layer img');
-            if (img && LIST[pick]) img.src = LIST[pick];
-          })();
-        </script>
     </div>
 
     <!-- ===== 昼夜切换开关（纯 CSS 画的太阳/月亮） ===== -->
@@ -121,8 +99,7 @@
                         <a href="https://codeshy-1119.github.io/tag/wang-luo.html">网络</a>,                        <a href="https://codeshy-1119.github.io/tag/fang-zhen.html">仿真</a>            </p>
         </header>
         <div class="article-body">
-            <h1>项目报告</h1>
-<p><strong>课程名称：</strong> 《路由与交换技术》 
+            <p><strong>课程名称：</strong> 《路由与交换技术》 
 <strong>课题名称：</strong> 网络综合设计与仿真实现  </p>
 <hr>
 <h2>目录</h2>
@@ -774,66 +751,11 @@ no shutdown
         border-left: 3px solid #2a8a5a;
     }
 
-    /* ===== 宽屏右侧常驻目录（≥1500px 才出现，窄屏仍用左上角滑出面板） ===== */
-    #toc-rail { display: none; }
-    @media (min-width: 1500px) {
-        #toc-rail {
-            display: block;
-            position: fixed;
-            top: 110px;
-            right: 28px;
-            width: 220px;
-            max-height: calc(100vh - 240px);
-            overflow-y: auto;
-            padding: 14px 10px;
-            background: rgba(18, 30, 26, .55);
-            border: 1px solid rgba(255, 255, 255, .12);
-            border-radius: 14px;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            z-index: 5;
-        }
-        #toc-rail::-webkit-scrollbar { width: 5px; }
-        #toc-rail::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, .18);
-            border-radius: 3px;
-        }
-    }
-    .toc-rail-title {
-        color: #e8f3ee;
-        font-size: .74rem;
-        letter-spacing: .14em;
-        text-transform: uppercase;
-        padding: 0 8px 10px;
-        margin-bottom: 8px;
-        border-bottom: 1px solid rgba(255, 255, 255, .1);
-    }
-    #toc-rail ul { list-style: none; margin: 0; padding: 0; }
-    #toc-rail li { margin: 1px 0; }
-    #toc-rail ul ul { padding-left: 14px; }
-    #toc-rail a {
-        display: block;
-        padding: 4px 8px;
-        border-left: 2px solid transparent;
-        border-radius: 6px;
-        color: #bdd9d0;
-        font-size: .86rem;
-        line-height: 1.45;
-        text-decoration: none;
-        transition: background .15s, color .15s, border-color .15s;
-        word-break: break-word;
-    }
-    #toc-rail a:hover { background: rgba(255, 255, 255, .08); color: #fff; }
-    #toc-rail a.active {
-        background: rgba(42, 157, 143, .28);
-        color: #7ad0b5;
-        border-left-color: #2a8a5a;
-    }
-
     /* 跳锚点时给固定导航栏留位置，否则标题会被顶栏压住 */
     .article-body h2,
     .article-body h3,
-    .article-body h4 { scroll-margin-top: 90px; }
+    .article-body h4,
+    .article-body h5 { scroll-margin-top: 90px; }
 
     /* 移动端适配：窄屏时调整按钮位置和面板宽度 */
     @media (max-width: 700px) {
@@ -951,30 +873,6 @@ document.addEventListener('DOMContentLoaded', function() {
     var tocContainer = document.getElementById('toc-content');
     tocContainer.appendChild(tocList);
 
-    // ----- 1.5 宽屏右侧常驻目录 -----
-    // 克隆一份挂在页面右侧（窄屏由 CSS 隐藏）。必须在加折叠按钮之前克隆，
-    // 否则克隆出来的按钮没有事件监听，点了是死的。
-    var rail = document.createElement('aside');
-    rail.id = 'toc-rail';
-    rail.setAttribute('aria-label', '文章目录');
-    var railTitle = document.createElement('div');
-    railTitle.className = 'toc-rail-title';
-    railTitle.textContent = '目录';
-    rail.appendChild(railTitle);
-    rail.appendChild(tocList.cloneNode(true));
-    document.body.appendChild(rail);
-
-    // 克隆节点不继承 addEventListener，这里补上（右侧目录没有折叠按钮，结构是平的）
-    rail.querySelectorAll('a').forEach(function (link) {
-        link.addEventListener('click', function (e) {
-            e.preventDefault();
-            var target = document.getElementById(this.getAttribute('href').substring(1));
-            if (target) {
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        });
-    });
-
     // ----- 2. 为有子目录的条目添加展开/收起按钮 -----
     tocContainer.querySelectorAll('li').forEach(function(li) {
         var childList = li.querySelector(':scope > ul');
@@ -1027,8 +925,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // ----- 4. 滚动时高亮当前标题（左侧面板和右侧目录同时跟着变） -----
-    var tocLinks = document.querySelectorAll('#toc-content a, #toc-rail a');
+    // ----- 4. 滚动时高亮当前标题 -----
+    var tocLinks = document.querySelectorAll('#toc-content a');
     function setActiveLink() {
         var activeId = null;
         headings.forEach(function(h) {
@@ -1229,8 +1127,75 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         /* ===== 页面滚动时保持背景稳定 ===== */
-        html, body {
+        /* 主题自带的 `body,html{height:100%}` 会让 body 也变成一个滚动容器：
+           于是外层 html 有一根几乎没行程的滚动条、内层 body 才是真正在滚的，
+           两根叠在一起，拖外面那根会像卡住不动。这里把 body 放开，
+           只让 <html> 滚，全站就只剩一根正常滚动条。 */
+        html {
+            height: 100%;
             overflow-y: auto;
+            overflow-x: hidden;
+        }
+        body {
+            height: auto !important;
+            min-height: 100%;
+            overflow-y: visible !important;
+            overflow-x: hidden;
+        }
+
+        /* ===== 页面滚动条：常驻可见、可拖动 =====
+           显式写 ::-webkit-scrollbar 会让 Chrome 从"悬停才浮现"的覆盖式
+           滚动条切回经典滚动条，所以它一定是可见的。 */
+        html {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(42, 157, 143, .6) rgba(15, 26, 33, .08);
+        }
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        html::-webkit-scrollbar-track,
+        body::-webkit-scrollbar-track {
+            background: rgba(15, 26, 33, .06);
+        }
+        html::-webkit-scrollbar-thumb,
+        body::-webkit-scrollbar-thumb {
+            background: rgba(42, 157, 143, .6);
+            border: 3px solid transparent;      /* 用透明边框做出内缩的细条感 */
+            background-clip: padding-box;
+            border-radius: 8px;
+            min-height: 48px;
+        }
+        html::-webkit-scrollbar-thumb:hover,
+        body::-webkit-scrollbar-thumb:hover {
+            background: rgba(42, 157, 143, .9);
+            background-clip: padding-box;
+        }
+        html::-webkit-scrollbar-thumb:active,
+        body::-webkit-scrollbar-thumb:active {
+            background: #2a9d8f;
+            background-clip: padding-box;
+        }
+        /* 夜间：换成浅一点的青，免得在深底上糊成一片 */
+        html.night { background-color: #0b1118; }   /* 滚动条轨道所在的画布也跟着变暗 */
+        html.night { scrollbar-color: rgba(127, 214, 176, .55) rgba(255, 255, 255, .06); }
+        html.night::-webkit-scrollbar-track,
+        body.night::-webkit-scrollbar-track { background: rgba(255, 255, 255, .05); }
+        html.night::-webkit-scrollbar-thumb,
+        body.night::-webkit-scrollbar-thumb {
+            background: rgba(127, 214, 176, .55);
+            background-clip: padding-box;
+        }
+        html.night::-webkit-scrollbar-thumb:hover,
+        body.night::-webkit-scrollbar-thumb:hover {
+            background: rgba(127, 214, 176, .85);
+            background-clip: padding-box;
+        }
+        html.night::-webkit-scrollbar-thumb:active,
+        body.night::-webkit-scrollbar-thumb:active {
+            background: #7fd6b0;
+            background-clip: padding-box;
         }
 
         /* ========================================================
@@ -1941,7 +1906,8 @@ document.addEventListener('DOMContentLoaded', function() {
             var root = document.getElementById('hero-photos');
             if (!root) return;
 
-            var PHOTOS = ["https://codeshy-1119.github.io/images/hero/v3/hero-01.webp","https://codeshy-1119.github.io/images/hero/v3/hero-02.webp","https://codeshy-1119.github.io/images/hero/v3/hero-03.webp","https://codeshy-1119.github.io/images/hero/v3/hero-04.webp","https://codeshy-1119.github.io/images/hero/v3/hero-05.webp","https://codeshy-1119.github.io/images/hero/v3/hero-06.webp"];
+            /* 文章页只有封面这一张：数组长度为 1，下面的轮播逻辑会自动跳过 */
+            var PHOTOS = ["https://codeshy-1119.github.io/posts/network-design/封面.png"];
             var SECONDS = 10;
             var layers = root.querySelectorAll('.photo-layer');
             var reduceMotion = window.matchMedia &&
@@ -2045,6 +2011,8 @@ document.addEventListener('DOMContentLoaded', function() {
         function apply(night, persist) {
             sw.classList.toggle('daySwitch', !night);        // 白天 = 有 daySwitch
             document.body.classList.toggle('night', night);
+            /* 滚动条挂在 <html> 上，class 要同步一份到 html 才能换色 */
+            document.documentElement.classList.toggle('night', night);
             /* 手机浏览器地址栏跟着变色 */
             var meta = document.querySelector('meta[name="theme-color"]');
             if (meta) meta.setAttribute('content', night ? '#0b1118' : '#2563eb');
