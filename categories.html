@@ -21,7 +21,7 @@
     <div id="global-hero" data-style="photos">
         <div id="hero-photos">
           <div class="photo-layer on">
-            <img src="https://codeshy-1119.github.io/images/hero/v3/hero-01.webp" alt="" decoding="async" fetchpriority="high">
+            <img alt="" decoding="async" fetchpriority="high">
             <span class="veil"></span>
           </div>
           <div class="photo-layer" aria-hidden="true">
@@ -29,6 +29,24 @@
             <span class="veil"></span>
           </div>
         </div>
+        <script>
+          /* 首图在这里就地随机选一张：紧跟在元素后面执行，
+             图片能马上开始下载，不会因为等到底部脚本才请求而闪空。
+             用 sessionStorage 记住上一次的选择，连点几个页面不会出现同一张。 */
+          (function () {
+            var LIST = ["https://codeshy-1119.github.io/images/hero/v3/hero-01.webp","https://codeshy-1119.github.io/images/hero/v3/hero-02.webp","https://codeshy-1119.github.io/images/hero/v3/hero-03.webp","https://codeshy-1119.github.io/images/hero/v3/hero-04.webp","https://codeshy-1119.github.io/images/hero/v3/hero-05.webp","https://codeshy-1119.github.io/images/hero/v3/hero-06.webp"];
+            var K = 'caihua_heroIdx', last = -1, pick = 0, i = 0;
+            try { last = parseInt(sessionStorage.getItem(K), 10); } catch (e) {}
+            for (i = 0; i < 12; i++) {
+              pick = Math.floor(Math.random() * LIST.length);
+              if (LIST.length < 2 || pick !== last) break;
+            }
+            try { sessionStorage.setItem(K, pick); } catch (e) {}
+            window.__heroStart = pick;
+            var img = document.querySelector('#hero-photos .photo-layer img');
+            if (img && LIST[pick]) img.src = LIST[pick];
+          })();
+        </script>
     </div>
 
     <!-- ===== 昼夜切换开关（纯 CSS 画的太阳/月亮） ===== -->
@@ -713,7 +731,12 @@
             margin-top: 20px;
             text-align: center;
             color: var(--hero-ink-soft);
-            transition: color .45s ease;
+            transition: color .45s ease, opacity .42s ease, transform .42s ease;
+        }
+        /* 背景换图时诗句跟着淡出换句（由 hero:photo 事件触发） */
+        .hero-poem.poem-swapping {
+            opacity: 0;
+            transform: translateY(6px);
         }
         .hero-poem .poem-text {
             font-size: 1rem;
@@ -953,7 +976,10 @@
                 window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
             var active = 0;        // 当前可见的层
-            var current = PHOTOS[0];
+            /* 首图由上面那段脚本随机选定，这里保持一致 */
+            var START = (typeof window.__heroStart === 'number' && PHOTOS[window.__heroStart])
+                ? window.__heroStart : 0;
+            var current = PHOTOS[START];
             var queue = [];        // 待播队列，一轮播完重新洗牌
 
             /* 采样平均亮度 → 亮图遮罩压得重一点，暗图轻一点 */
@@ -992,12 +1018,12 @@
             }
 
             function refill() {
-                queue = PHOTOS.slice();
+                /* 只排当前这张以外的，保证不会连着放同一张 */
+                queue = PHOTOS.filter(function (u) { return u !== current; });
                 for (var i = queue.length - 1; i > 0; i--) {
                     var j = Math.floor(Math.random() * (i + 1));
                     var t = queue[i]; queue[i] = queue[j]; queue[j] = t;
                 }
-                if (queue[0] === current) queue.push(queue.shift());
             }
 
             function tick() {
@@ -1005,6 +1031,10 @@
                 if (!queue.length) refill();
                 current = queue.shift();
                 paint(layers[1 - active], current);
+                /* 通知首页：背景换图了，诗句跟着换一句 */
+                try {
+                    document.dispatchEvent(new CustomEvent('hero:photo', { detail: { url: current } }));
+                } catch (e) {}
             }
 
             /* 首图遮罩算一次 */
@@ -1019,14 +1049,15 @@
 
             if (reduceMotion || PHOTOS.length < 2) return;
 
-            /* 第一轮按配置顺序播，之后每轮洗牌 */
-            queue = PHOTOS.slice(1);
-            current = PHOTOS[0];
+            /* 从随机的首图之后开始洗牌轮转（首图已由上面的脚本选定） */
+            refill();
 
-            /* 空闲时把剩下的图预热，切的时候不卡 */
+            /* 空闲时把其余的图预热，切的时候不卡 */
             var idle = window.requestIdleCallback || function (fn) { setTimeout(fn, 1200); };
             idle(function () {
-                for (var i = 1; i < PHOTOS.length; i++) { new Image().src = PHOTOS[i]; }
+                for (var i = 0; i < PHOTOS.length; i++) {
+                    if (PHOTOS[i] !== current) new Image().src = PHOTOS[i];
+                }
             });
 
             setInterval(tick, SECONDS * 1000);
