@@ -832,6 +832,30 @@
         body.night .directory-index,
         body.night .directory-arrow { color: #7fd6b0 !important; }
 
+        /* ---- 作者 / 关于页 ----
+           该页同样把样式写在自己的模板里，且一条夜间规则都没有 */
+        body.night .author-card {
+            background: rgba(28,34,43,.9) !important;
+            box-shadow: 0 8px 40px rgba(0,0,0,.5) !important;
+        }
+        body.night .author-name { color: #e6f0ea !important; }
+        body.night .author-bio { color: #b9c4ce !important; }
+        body.night .avatar { background: #1e252d !important; }
+        body.night .stats {
+            color: #94a1ae !important;
+            border-top-color: rgba(255,255,255,.12) !important;
+        }
+        body.night .cert-card {
+            background: rgba(32,39,49,.92) !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,.4) !important;
+        }
+        body.night .cert-info h3 { color: #dbe7f0 !important; }
+        body.night .cert-info p { color: #94a1ae !important; }
+        body.night .cert-empty { color: #7c8894 !important; }
+        /* 这页的文章卡片图位是自定义的 #e8ece8，night 规则在上面已经覆盖过，
+           这里只兜底 placeholder 的浅灰 */
+        body.night .placeholder-img { opacity: .18; }
+
         /* ---- 文章详情页 ---- */
         body.night #article-content article {
             background: rgba(30,36,45,.93) !important;
