@@ -1128,9 +1128,12 @@ document.addEventListener('DOMContentLoaded', function() {
             background: transparent !important;
         }
 
-        /* ===== 确保所有内容层级在视频之上 ===== */
+        /* ===== 确保所有内容层级在视频之上 =====
+           注意：这里绝对不能带 #header-fixed。它自己要用 position:fixed
+           贴在视口中间，一旦被这条规则改成 position:relative，它的 top:25%
+           就会变成"按 body 高度算的偏移量"，body 高度又随诗句换行/图片
+           加载而变，于是搜索框会自己往上跑。 */
         #navbar,
-        #header-fixed,
         #content-drawer,
         #archives-header,
         #timeline,
@@ -1642,6 +1645,9 @@ document.addEventListener('DOMContentLoaded', function() {
         /* ===== 搜索框下面那行诗句 ===== */
         .hero-poem {
             margin-top: 20px;
+            /* 预留两行的高度：诗句长短不一，换句时整块高度不变，
+               上面的标题和搜索框就不会跟着抖动 */
+            min-height: 88px;
             text-align: center;
             color: var(--hero-ink-soft);
             transition: color .45s ease, opacity .42s ease, transform .42s ease;

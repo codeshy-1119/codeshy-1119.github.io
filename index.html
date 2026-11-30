@@ -351,19 +351,30 @@ document.addEventListener('DOMContentLoaded', function() {
         background: transparent;
     }
 
+    /* ===== 首屏：标题 + 搜索框 + 诗句 =====
+       改动说明（修 bug）：
+       原来这里写的是 position:fixed; top:25%，但 base.html 末尾还有一条
+       更靠后的 `#header-fixed { position: relative; z-index: 1 }`，
+       同权重、后出现的胜出 → 实际变成"相对定位"，top:25% 也跟着变成
+       按 body 高度计算的偏移。body 高度会随诗句换行、图片加载、抽屉
+       开合而变化，所以每次背景换图（诗句跟着换）它就会自己往上跑。
+       现在：position 用 !important 锁死成 fixed，居中改用
+       translate(-50%,-50%) 做，位置只跟视口有关，内容怎么变都不会动。 */
     #header-fixed {
-        position: fixed;
-        top: 25%;
+        position: fixed !important;
+        top: 43% !important;
         left: 50%;
-        transform: translateX(-50%);
+        transform: translate(-50%, -50%) !important;
         z-index: 2;
         width: 90%;
         max-width: 600px;
         pointer-events: none;
-        transition: top 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     }
+    /* 抽屉打开时整块上移让出空间：只动 transform，不改 top，
+       短屏幕上也不会被算成负数顶到导航栏里去（最大上移 120px 或 12vh） */
     #header-fixed.shift-up {
-        top: calc(25% - 140px);
+        transform: translate(-50%, -50%) translateY(max(-120px, -12vh)) !important;
     }
     #header-fixed .hero-content {
         pointer-events: auto;
@@ -601,9 +612,6 @@ document.addEventListener('DOMContentLoaded', function() {
         .hero-title {
             font-size: 2.2rem;
         }
-        #header-fixed {
-            top: 18%;
-        }
         html body #content-drawer {
             height: 75vh !important;
         }
@@ -793,9 +801,12 @@ document.addEventListener('DOMContentLoaded', function() {
             background: transparent !important;
         }
 
-        /* ===== 确保所有内容层级在视频之上 ===== */
+        /* ===== 确保所有内容层级在视频之上 =====
+           注意：这里绝对不能带 #header-fixed。它自己要用 position:fixed
+           贴在视口中间，一旦被这条规则改成 position:relative，它的 top:25%
+           就会变成"按 body 高度算的偏移量"，body 高度又随诗句换行/图片
+           加载而变，于是搜索框会自己往上跑。 */
         #navbar,
-        #header-fixed,
         #content-drawer,
         #archives-header,
         #timeline,
@@ -1307,6 +1318,9 @@ document.addEventListener('DOMContentLoaded', function() {
         /* ===== 搜索框下面那行诗句 ===== */
         .hero-poem {
             margin-top: 20px;
+            /* 预留两行的高度：诗句长短不一，换句时整块高度不变，
+               上面的标题和搜索框就不会跟着抖动 */
+            min-height: 88px;
             text-align: center;
             color: var(--hero-ink-soft);
             transition: color .45s ease, opacity .42s ease, transform .42s ease;
