@@ -40,6 +40,9 @@
     <loc>https://codeshy-1119.github.io/fist-blog/</loc>
   </url>
   <url>
+    <loc>https://codeshy-1119.github.io/mpls-vpn-enterprise-lab/</loc>
+  </url>
+  <url>
     <loc>https://codeshy-1119.github.io/network-automation/</loc>
   </url>
   <url>
@@ -91,7 +94,13 @@
     <loc>https://codeshy-1119.github.io/tag/mediapipe.html</loc>
   </url>
   <url>
+    <loc>https://codeshy-1119.github.io/tag/mpls.html</loc>
+  </url>
+  <url>
     <loc>https://codeshy-1119.github.io/tag/mstp.html</loc>
+  </url>
+  <url>
+    <loc>https://codeshy-1119.github.io/tag/nat.html</loc>
   </url>
   <url>
     <loc>https://codeshy-1119.github.io/tag/negao-ji-jiao-huan.html</loc>
@@ -143,6 +152,9 @@
   </url>
   <url>
     <loc>https://codeshy-1119.github.io/tag/vpn.html</loc>
+  </url>
+  <url>
+    <loc>https://codeshy-1119.github.io/tag/vrf.html</loc>
   </url>
   <url>
     <loc>https://codeshy-1119.github.io/tag/vrrp.html</loc>

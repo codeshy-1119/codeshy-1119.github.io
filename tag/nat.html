@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="chinese (simplified)">
+<head>
+    <title>#NAT - 才华恒毅的blog</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 尽早定下深浅色，避免暗色系统上先闪一下白底（body 还没解析，只能先标在 <html> 上） -->
+    <script>
+      (function () {
+        try {
+          var s = localStorage.getItem('caihua_isNight');
+          var dark = s === '1' || (s === null && window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.className += ' pre-dark';
+        } catch (e) {}
+      })();
+    </script>
+    <!-- ===== 站点图标 ===== -->
+    <link rel="icon" type="image/svg+xml" href="https://codeshy-1119.github.io/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="https://codeshy-1119.github.io/favicon-32x32.png" />
+    <link rel="shortcut icon" href="https://codeshy-1119.github.io/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="https://codeshy-1119.github.io/apple-touch-icon.png" />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="stylesheet" href="https://codeshy-1119.github.io/theme/css/style.min.css" />
+    <link rel="stylesheet" href="https://codeshy-1119.github.io/theme/css/dark-theme.min.css" />
+    <link rel="stylesheet" href="https://codeshy-1119.github.io/custom.css" />
+</head>
+
+<body class="hero-photos">
+
+    <!-- ===== 全局背景层：photos = 插画轮播；scene = CSS 山谷；image = 原来的随机图 ===== -->
+    <div id="global-hero" data-style="photos">
+        <div id="hero-photos">
+          <div class="photo-layer on">
+            <img alt="" decoding="async" fetchpriority="high">
+            <span class="veil"></span>
+          </div>
+          <div class="photo-layer" aria-hidden="true">
+            <img alt="" decoding="async">
+            <span class="veil"></span>
+          </div>
+        </div>
+        <script>
+          /* 首图在这里就地随机选一张：紧跟在元素后面执行，
+             图片能马上开始下载，不会因为等到底部脚本才请求而闪空。
+             用 sessionStorage 记住上一次的选择，连点几个页面不会出现同一张。 */
+          (function () {
+            var LIST = ["https://codeshy-1119.github.io/images/hero/v3/hero-01.webp","https://codeshy-1119.github.io/images/hero/v3/hero-02.webp","https://codeshy-1119.github.io/images/hero/v3/hero-03.webp","https://codeshy-1119.github.io/images/hero/v3/hero-04.webp","https://codeshy-1119.github.io/images/hero/v3/hero-05.webp","https://codeshy-1119.github.io/images/hero/v3/hero-06.webp"];
+            var K = 'caihua_heroIdx', last = -1, pick = 0, i = 0;
+            try { last = parseInt(sessionStorage.getItem(K), 10); } catch (e) {}
+            for (i = 0; i < 12; i++) {
+              pick = Math.floor(Math.random() * LIST.length);
+              if (LIST.length < 2 || pick !== last) break;
+            }
+            try { sessionStorage.setItem(K, pick); } catch (e) {}
+            window.__heroStart = pick;
+            var img = document.querySelector('#hero-photos .photo-layer img');
+            if (img && LIST[pick]) img.src = LIST[pick];
+          })();
+        </script>
+    </div>
+
+    <!-- ===== 昼夜切换开关（纯 CSS 画的太阳/月亮） ===== -->
+    <div id="dayNightSwitch" title="切换日间 / 夜间">
+      <div class="onOff daySwitch">
+        <div class="star star1"></div>
+        <div class="star star2"></div>
+        <div class="star star3"></div>
+        <div class="star star4"></div>
+        <div class="star star5"></div>
+        <div class="star sky"></div>
+        <div class="sunMoon">
+          <div class="crater crater1"></div>
+          <div class="crater crater2"></div>
+          <div class="crater crater3"></div>
+          <div class="cloud part1"></div>
+          <div class="cloud part2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 顶部导航栏（固定） ===== -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="https://codeshy-1119.github.io/" class="nav-brand">才华恒毅的blog</a>
+            </div>
+            <div class="nav-right">
+                <a href="https://codeshy-1119.github.io/" class="nav-link">首页</a>
+                <a href="https://codeshy-1119.github.io/archives.html" class="nav-link">归档</a>
+                <a href="https://codeshy-1119.github.io/categories.html" class="nav-link">分类</a>
+                <a href="https://codeshy-1119.github.io/tags.html" class="nav-link">标签</a>
+                <a href="https://codeshy-1119.github.io/author/cai-hua-heng-yi.html" class="nav-link">关于</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== 页面内容（子模板填充） ===== -->
+<main class="archive-page">
+	<header class="archive-header">
+		<a class="back-link" href="https://codeshy-1119.github.io/tags.html">← 返回标签</a>
+		<span class="eyebrow">TAG / #NAT</span>
+		<h1>#NAT</h1>
+		<p>1 篇文章，按时间倒序排列</p>
+	</header>
+	<section class="article-list">
+		<article class="article-card ">
+			<div class="card-text">
+				<span class="card-number">01</span>
+				<h2><a href="https://codeshy-1119.github.io/mpls-vpn-enterprise-lab/">MPLS VPN 综合实验全记录：VRF、VPNv4、RR 与 GRE 站点，一台台配到全通</a></h2>
+				<p class="post-meta">周四 03 十二月 2026 · 网络技术</p>
+<p class="card-summary">基于 Eve-NG 与锐捷 RGOS 的 MPLS VPN 综合实验，从二层 MSTP/VRRP 到 MPLS LDP、MP-BGP VPNv4 与 RR、双域 PE-CE、默认路由链、GRE 站点与双...</p>				<div class="card-tags"><a href="https://codeshy-1119.github.io/tag/wang-luo.html">#网络</a><a href="https://codeshy-1119.github.io/tag/rui-jie.html">#锐捷</a><a href="https://codeshy-1119.github.io/tag/shi-yan.html">#实验</a><a href="https://codeshy-1119.github.io/tag/mpls.html">#MPLS</a><a href="https://codeshy-1119.github.io/tag/vpn.html">#VPN</a><a href="https://codeshy-1119.github.io/tag/bgp.html">#BGP</a><a href="https://codeshy-1119.github.io/tag/vrf.html">#VRF</a><a href="https://codeshy-1119.github.io/tag/ospf.html">#OSPF</a><a href="https://codeshy-1119.github.io/tag/gre.html">#GRE</a><a href="https://codeshy-1119.github.io/tag/nat.html">#NAT</a><a href="https://codeshy-1119.github.io/tag/mstp.html">#MSTP</a><a href="https://codeshy-1119.github.io/tag/vrrp.html">#VRRP</a><a href="https://codeshy-1119.github.io/tag/eve-ng.html">#Eve-NG</a></div>
+				<a class="read-more" href="https://codeshy-1119.github.io/mpls-vpn-enterprise-lab/">阅读全文 ↗</a>
+			</div>
+			<a class="card-image" href="https://codeshy-1119.github.io/mpls-vpn-enterprise-lab/">
+<span>NO IMAGE</span>			</a>
+		</article>
+	</section>
+</main>
+
+<style>
+	.archive-page { max-width: 980px; margin: 7vh auto 80px; padding: 0 24px; position: relative; z-index: 1; }
+	.archive-header { color: #fff; margin-bottom: 32px; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+	.back-link { display: inline-block; margin-bottom: 30px; color: #d4f1e6; text-decoration: none; }
+	.eyebrow { color: #b9ead8; font-size: .75rem; letter-spacing: .16em; font-weight: 700; }
+	.archive-header h1 { margin: 8px 0 6px; font-size: clamp(2rem, 5vw, 3.2rem); }
+	.archive-header p { margin: 0; opacity: .82; }
+	.article-list { display: flex; flex-direction: column; gap: 20px; }
+	.article-card { display: flex; flex-direction: row-reverse; min-height: 220px; overflow: hidden; background: rgba(255,255,255,.92); border-radius: 16px; box-shadow: 0 8px 28px rgba(0,0,0,.15); transition: transform .2s, box-shadow .2s; }
+	.article-card:hover { transform: translateY(-4px); box-shadow: 0 12px 34px rgba(0,0,0,.22); }
+	.card-text { flex: 1; padding: 25px 30px; }
+	.card-number { color: #2a9d8f; font: 700 1rem Georgia, serif; }
+	.card-text h2 { margin: 10px 0 6px; }
+	.card-text h2 a { color: #19372c; text-decoration: none; font-size: 1.3rem; }
+	.card-text h2 a:hover { color: #2a9d8f; }
+	.post-meta { color: #718078; font-size: .82rem; }
+	.card-summary { color: #53625b; line-height: 1.6; margin: 12px 0; }
+	.card-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+	.card-tags a { color: #2a806f; font-size: .78rem; text-decoration: none; }
+	.read-more { color: #1e7868; font-weight: 700; font-size: .88rem; text-decoration: none; }
+	.card-image { flex: 0 0 34%; order: 0; background: #dce9e3; }
+	.card-image img { width: 100%; height: 100%; display: block; object-fit: cover; }
+	.card-image span { display: grid; height: 100%; place-items: center; color: #6d8379; font-size: .75rem; letter-spacing: .12em; }
+	.image-right { flex-direction: row; }
+	@media (max-width: 640px) { .archive-page { margin-top: 5vh; padding: 0 16px; } .article-card, .image-right { flex-direction: column; } .card-image, .image-right .card-image { flex-basis: 150px; } .card-text { padding: 22px; } }
+</style>
+
+    <!-- ===== 底部版权信息 ===== -->
+    <footer style="text-align:center;padding:20px;background:transparent;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,0.5);position:relative;z-index:1;">
+        <p>&copy; 才华恒毅的blog 2026</p>
+    </footer>
+
+    <style>
+        /* 暗色系统首屏：在 body.night 生效前先铺深底，别闪白 */
+        html.pre-dark { background: #0b1118; color-scheme: dark; }
+        html.pre-dark body { background: #0b1118; }
+
+        /* ===== 全局视频背景层 ===== */
+        #global-hero {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        #global-hero img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: cover;
+        }
+
+        /* ===== 导航栏（固定在顶部） ===== */
+        #navbar {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            z-index: 1000 !important;
+            padding: 12px 20px !important;
+            background: rgba(255, 255, 255, 0.15) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.15) !important;
+            box-sizing: border-box !important;
+            transition: background 0.3s !important;
+        }
+        #navbar:hover {
+            background: rgba(255, 255, 255, 0.25) !important;
+        }
+
+        .nav-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+        }
+        .nav-brand {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #fff;
+            text-decoration: none;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+            letter-spacing: 0.5px;
+        }
+        .nav-brand:hover {
+            color: #d4edda;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 6px 14px;
+            flex-wrap: wrap;
+        }
+        .nav-link {
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            font-size: 0.95rem;
+            padding: 6px 12px;
+            border-radius: 30px;
+            transition: background 0.2s, color 0.2s, transform 0.15s;
+            text-shadow: 0 1px 6px rgba(0,0,0,0.4);
+        }
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            transform: scale(1.04);
+        }
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.25);
+            color: #fff;
+        }
+
+        @media (max-width: 640px) {
+            #navbar {
+                padding: 10px 14px !important;
+            }
+            .nav-brand {
+                font-size: 1.05rem;
+            }
+            .nav-link {
+                font-size: 0.8rem;
+                padding: 4px 10px;
+            }
+            .nav-right {
+                gap: 4px 8px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+            #bg-video {
+                display: none;
+            }
+            #global-hero {
+                background: linear-gradient(135deg, #17372e, #2a806f);
+            }
+        }
+
+        /* ===== 给页面内容留出顶部空间 ===== */
+        body {
+            padding-top: 70px !important;
+            margin: 0 !important;
+            background: transparent !important;
+        }
+
+        /* ===== 确保所有内容层级在视频之上 =====
+           注意：这里绝对不能带 #header-fixed。它自己要用 position:fixed
+           贴在视口中间，一旦被这条规则改成 position:relative，它的 top:25%
+           就会变成"按 body 高度算的偏移量"，body 高度又随诗句换行/图片
+           加载而变，于是搜索框会自己往上跑。 */
+        #navbar,
+        #content-drawer,
+        #archives-header,
+        #timeline,
+        #article-content,
+        #author-section,
+        #article-list,
+        #back-home,
+        #toggle-drawer,
+        footer {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== 修复右下角所有按钮的固定位置 ===== */
+        #back-home,
+        #toggle-drawer {
+            position: fixed !important;
+            bottom: 25px !important;
+            right: 25px !important;
+            z-index: 100 !important;
+        }
+
+        /* ===== 页面滚动时保持背景稳定 ===== */
+        /* 主题自带的 `body,html{height:100%}` 会让 body 也变成一个滚动容器：
+           于是外层 html 有一根几乎没行程的滚动条、内层 body 才是真正在滚的，
+           两根叠在一起，拖外面那根会像卡住不动。这里把 body 放开，
+           只让 <html> 滚，全站就只剩一根正常滚动条。 */
+        html {
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        body {
+            height: auto !important;
+            min-height: 100%;
+            overflow-y: visible !important;
+            overflow-x: hidden;
+        }
+
+        /* ===== 页面滚动条：常驻可见、可拖动 =====
+           显式写 ::-webkit-scrollbar 会让 Chrome 从"悬停才浮现"的覆盖式
+           滚动条切回经典滚动条，所以它一定是可见的。 */
+        html {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(42, 157, 143, .6) rgba(15, 26, 33, .08);
+        }
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        html::-webkit-scrollbar-track,
+        body::-webkit-scrollbar-track {
+            background: rgba(15, 26, 33, .06);
+        }
+        html::-webkit-scrollbar-thumb,
+        body::-webkit-scrollbar-thumb {
+            background: rgba(42, 157, 143, .6);
+            border: 3px solid transparent;      /* 用透明边框做出内缩的细条感 */
+            background-clip: padding-box;
+            border-radius: 8px;
+            min-height: 48px;
+        }
+        html::-webkit-scrollbar-thumb:hover,
+        body::-webkit-scrollbar-thumb:hover {
+            background: rgba(42, 157, 143, .9);
+            background-clip: padding-box;
+        }
+        html::-webkit-scrollbar-thumb:active,
+        body::-webkit-scrollbar-thumb:active {
+            background: #2a9d8f;
+            background-clip: padding-box;
+        }
+        /* 夜间：换成浅一点的青，免得在深底上糊成一片 */
+        html.night { background-color: #0b1118; }   /* 滚动条轨道所在的画布也跟着变暗 */
+        html.night { scrollbar-color: rgba(127, 214, 176, .55) rgba(255, 255, 255, .06); }
+        html.night::-webkit-scrollbar-track,
+        body.night::-webkit-scrollbar-track { background: rgba(255, 255, 255, .05); }
+        html.night::-webkit-scrollbar-thumb,
+        body.night::-webkit-scrollbar-thumb {
+            background: rgba(127, 214, 176, .55);
+            background-clip: padding-box;
+        }
+        html.night::-webkit-scrollbar-thumb:hover,
+        body.night::-webkit-scrollbar-thumb:hover {
+            background: rgba(127, 214, 176, .85);
+            background-clip: padding-box;
+        }
+        html.night::-webkit-scrollbar-thumb:active,
+        body.night::-webkit-scrollbar-thumb:active {
+            background: #7fd6b0;
+            background-clip: padding-box;
+        }
+
+        /* ========================================================
+           以下是「极光山谷」背景 + 昼夜开关新增样式
+           ======================================================== */
+
+        /* ---- 场景根容器 ---- */
+        #scene-root {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        /* ---- 场景层：两套图层交替淡入，实现背景轮转 ---- */
+        .scene-layer {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 1.8s ease;
+            will-change: opacity;
+        }
+        .scene-layer.on { opacity: 1; }
+
+        /* 每层里放白天 / 夜晚两版天空，靠透明度切换 */
+        .scene-layer .sky {
+            position: absolute;
+            inset: 0;
+            transition: opacity .7s ease;
+        }
+        .scene-layer .sky.n { opacity: 0; }
+        body.night .scene-layer .sky.d { opacity: 0; }
+        body.night .scene-layer .sky.n { opacity: 1; }
+
+        /* ---- 山峦：颜色由每套场景的变量决定 ---- */
+        .scene-mountains {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 52%;
+            display: block;
+            transition: filter .6s ease;
+        }
+        .scene-mountains .m1 { fill: var(--m1, #8b9aa8); opacity: .5; }
+        .scene-mountains .m2 { fill: var(--m2, #4d5f70); opacity: .72; }
+        .scene-mountains .m3 { fill: var(--m3, #25333f); opacity: .94; }
+        body.night .scene-mountains { filter: brightness(.5) saturate(.75); }
+
+        /* ==========================================================
+           五套场景配色（.sc0 ~ .sc4）
+           想加减场景：复制一段改颜色，再改脚本里的 SCENE_COUNT
+           ========================================================== */
+
+        /* 0 · 晨曦 —— 蓝灰天光 + 米白晨雾 */
+        .sc0 { --m1: #8b9aa8; --m2: #4d5f70; --m3: #25333f; }
+        .sc0 .sky.d {
+            background:
+                radial-gradient(1400px 900px at 82% -6%, rgba(94,190,219,.5) 0%, transparent 76%),
+                radial-gradient(1200px 820px at 4% -2%, rgba(226,140,160,.42) 0%, transparent 78%),
+                radial-gradient(1400px 620px at 50% 82%, rgba(255,246,232,.9) 0%, transparent 80%),
+                linear-gradient(180deg, #5d8099 0%, #7896ab 22%, #a3b7bd 40%, #cdd0c4 55%, #ece2d1 66%, #efe5d4 80%, #d8cbb9 100%);
+        }
+        .sc0 .sky.n {
+            background:
+                radial-gradient(900px 520px at 78% 2%, rgba(60,150,170,.35) 0%, transparent 62%),
+                radial-gradient(760px 460px at 10% 6%, rgba(120,70,110,.32) 0%, transparent 66%),
+                radial-gradient(1100px 500px at 50% 100%, rgba(40,70,90,.6) 0%, transparent 70%),
+                linear-gradient(180deg, #0a1322 0%, #12233a 30%, #1d3550 58%, #2c4a60 100%);
+        }
+
+        /* 1 · 晴午 —— 通透天蓝，云气偏白 */
+        .sc1 { --m1: #93a6b6; --m2: #4a6070; --m3: #22303c; }
+        .sc1 .sky.d {
+            background:
+                radial-gradient(1200px 760px at 72% -4%, rgba(120,200,232,.55) 0%, transparent 72%),
+                radial-gradient(900px 620px at 14% 4%, rgba(186,222,242,.5) 0%, transparent 74%),
+                radial-gradient(1600px 720px at 50% 88%, rgba(255,252,246,.88) 0%, transparent 80%),
+                linear-gradient(180deg, #6f9dbb 0%, #93b8ce 22%, #bfd3dd 44%, #dfe7e1 62%, #f0ebdf 80%, #e2dbcb 100%);
+        }
+        .sc1 .sky.n {
+            background:
+                radial-gradient(900px 540px at 70% 2%, rgba(70,120,180,.36) 0%, transparent 65%),
+                radial-gradient(820px 500px at 18% 8%, rgba(92,82,152,.32) 0%, transparent 68%),
+                linear-gradient(180deg, #0b1626 0%, #142a44 28%, #1f3d58 58%, #2b4d66 100%);
+        }
+
+        /* 2 · 日落 —— 橙粉晚霞，地平线一片暖光 */
+        .sc2 { --m1: #a08a8a; --m2: #5c4a51; --m3: #2b2329; }
+        .sc2 .sky.d {
+            background:
+                radial-gradient(1000px 640px at 78% 78%, rgba(255,196,120,.68) 0%, transparent 70%),
+                radial-gradient(900px 560px at 12% 8%, rgba(214,140,160,.46) 0%, transparent 72%),
+                radial-gradient(1300px 520px at 50% 104%, rgba(255,224,170,.7) 0%, transparent 76%),
+                linear-gradient(180deg, #6b7f9c 0%, #9a93ab 20%, #d3a99b 42%, #f0c9a4 62%, #f7dcb9 78%, #e8cfae 100%);
+        }
+        .sc2 .sky.n {
+            background:
+                radial-gradient(1000px 600px at 72% 92%, rgba(186,96,74,.42) 0%, transparent 72%),
+                radial-gradient(820px 520px at 16% 6%, rgba(110,80,150,.3) 0%, transparent 70%),
+                linear-gradient(180deg, #14101f 0%, #241a33 30%, #3a2740 58%, #4b3340 100%);
+        }
+
+        /* 3 · 雾林 —— 青灰雾白，安静的一版 */
+        .sc3 { --m1: #8fa39a; --m2: #46594f; --m3: #1e2a25; }
+        .sc3 .sky.d {
+            background:
+                radial-gradient(1400px 820px at 50% 6%, rgba(200,225,215,.6) 0%, transparent 76%),
+                radial-gradient(900px 620px at 88% 44%, rgba(150,200,180,.36) 0%, transparent 74%),
+                linear-gradient(180deg, #86a3a0 0%, #a7c0b8 24%, #cfdbd2 48%, #eceee3 70%, #ded9c9 100%);
+        }
+        .sc3 .sky.n {
+            background:
+                radial-gradient(900px 560px at 76% 4%, rgba(60,140,130,.3) 0%, transparent 66%),
+                linear-gradient(180deg, #08161a 0%, #102a2c 32%, #183a38 60%, #22453f 100%);
+        }
+
+        /* 4 · 极光 —— 青绿与淡紫交错，夜里最好看 */
+        .sc4 { --m1: #8ba4ad; --m2: #3f5a63; --m3: #17262c; }
+        .sc4 .sky.d {
+            background:
+                radial-gradient(1100px 720px at 70% -2%, rgba(130,210,225,.52) 0%, transparent 74%),
+                radial-gradient(900px 640px at 20% 14%, rgba(172,152,222,.36) 0%, transparent 76%),
+                radial-gradient(1400px 620px at 52% 86%, rgba(250,248,240,.8) 0%, transparent 80%),
+                linear-gradient(180deg, #7995ad 0%, #9db3c6 22%, #c6d2d6 46%, #e8e7dc 68%, #eee7d4 100%);
+        }
+        .sc4 .sky.n {
+            background:
+                radial-gradient(1000px 640px at 62% 4%, rgba(80,220,190,.34) 0%, transparent 70%),
+                radial-gradient(900px 580px at 22% 16%, rgba(152,122,222,.36) 0%, transparent 72%),
+                linear-gradient(180deg, #050f1c 0%, #0b2233 26%, #123a48 58%, #1b4b4f 100%);
+        }
+
+        /* ---- 星星：白天几乎看不见，夜里闪烁 ---- */
+        .scene-stars {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity .8s ease;
+            pointer-events: none;
+        }
+        body.night .scene-stars { opacity: 1; }
+        .scene-stars i {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            border-radius: 50%;
+            background: #fff;
+            animation: sceneTwinkle var(--dur, 4s) linear infinite;
+        }
+        @keyframes sceneTwinkle {
+            0%, 100% { opacity: 0; transform: scale(.6); }
+            50%      { opacity: var(--op, .9); transform: scale(1); }
+        }
+
+        /* ---- 压暗层：保证白色标题永远压得住 ---- */
+        .scene-scrim {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(180deg, rgba(10,20,35,.1) 0%, rgba(10,20,35,.02) 44%, rgba(10,20,35,0) 68%);
+            transition: background .6s ease;
+        }
+        body.night .scene-scrim {
+            background: linear-gradient(180deg, rgba(3,7,14,.62) 0%, rgba(3,7,14,.34) 46%, rgba(3,7,14,.18) 100%);
+        }
+
+        /* ===== 昼夜开关（结构/数值照搬参考实现） ===== */
+        #dayNightSwitch {
+            position: fixed;
+            z-index: 1200;
+            right: 22px;
+            top: 74px;
+            opacity: .72;
+            cursor: pointer;
+            transition: opacity .2s;
+        }
+        #dayNightSwitch:hover { opacity: 1; }
+        #dayNightSwitch .onOff {
+            background: #324164;
+            width: 65px;
+            height: 25px;
+            border-radius: 25px;
+            box-shadow: 0 15px 10px -10px rgba(0,0,0,.2), 0 5px 10px rgba(0,0,0,.1);
+            border: 2px solid #1e2d50;
+            overflow: hidden;
+            position: relative;
+        }
+        #dayNightSwitch .onOff * { transition: all .4s ease; }
+
+        #dayNightSwitch .onOff.daySwitch { border: 2px solid #52a6bf; }
+        #dayNightSwitch .onOff.daySwitch .sky {
+            width: 65px;
+            height: 25px;
+            border-radius: 25px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            transform: translate(0, 0);
+            animation: none !important;
+        }
+        #dayNightSwitch .onOff.daySwitch .sunMoon {
+            background: #ffdf61;
+            border: 2px solid #d9b31c;
+            left: calc(100% - 23px);
+        }
+        #dayNightSwitch .onOff.daySwitch .sunMoon .crater { transform: scale(0) !important; }
+        #dayNightSwitch .onOff.daySwitch .sunMoon .cloud {
+            opacity: 1;
+            transform: translatex(0);
+            transition-delay: .2s;
+            animation: cloudAnim 2.5s linear infinite;
+        }
+
+        #dayNightSwitch .onOff .sunMoon {
+            background: #f0e1a5;
+            height: 16px;
+            width: 16px;
+            border-radius: 100%;
+            border: 2px solid #ccc091;
+            position: absolute;
+            left: 3px;
+            top: 2.5px;
+        }
+        #dayNightSwitch .onOff .sunMoon .crater {
+            background: #ccc091;
+            width: 5px;
+            height: 5px;
+            border-radius: 13px;
+            position: absolute;
+            left: 50%;
+            top: 20%;
+        }
+        #dayNightSwitch .onOff .sunMoon .crater.crater1 { left: 30%; top: 45%; transform: scale(.5); }
+        #dayNightSwitch .onOff .sunMoon .crater.crater2 { left: 55%; top: 60%; transform: scale(.7); }
+
+        #dayNightSwitch .onOff .sunMoon .cloud {
+            background: #fff;
+            border-radius: 3px;
+            position: absolute;
+            opacity: 0;
+            transform: translatex(-20px);
+            transition-delay: 0s;
+        }
+        #dayNightSwitch .onOff .sunMoon .cloud.part1 {
+            width: 20px; height: 2px; left: -12px; top: calc(50% - 1.5px);
+        }
+        #dayNightSwitch .onOff .sunMoon .cloud.part1:before {
+            content: ""; background: #fff; border-radius: 3px;
+            position: absolute; width: 3px; height: 3px; left: 40%; top: -100%;
+        }
+        #dayNightSwitch .onOff .sunMoon .cloud.part1:after {
+            content: ""; background: #fff; border-radius: 3px;
+            position: absolute; width: 15px; height: 2px; left: 20%; top: -200%;
+        }
+        #dayNightSwitch .onOff .sunMoon .cloud.part2 {
+            width: 3px; height: 3px; left: -1px; top: calc(50% + .3px);
+        }
+        #dayNightSwitch .onOff .sunMoon .cloud.part2:before {
+            content: ""; background: #fff; border-radius: 3px;
+            position: absolute; width: 18px; height: 2px; left: -8px; top: 100%;
+        }
+
+        #dayNightSwitch .onOff .star {
+            background: #5ebedb;
+            width: 5px;
+            height: 5px;
+            border-radius: 5px;
+            position: absolute;
+            left: 50%;
+            top: 10%;
+            transform: translate(20px, 5px);
+        }
+        #dayNightSwitch .onOff .star.star1 { transform: translate(10px, 15px) scale(.3); animation: starAnim1 3s -2.4s linear infinite; }
+        #dayNightSwitch .onOff .star.star2 { transform: translate(15px, -7px) scale(.6); animation: starAnim2 3s -1.1s linear infinite; }
+        #dayNightSwitch .onOff .star.star3 { transform: translate(35px, -12px) scale(.9); animation: starAnim3 3s -1.5s linear infinite; }
+        #dayNightSwitch .onOff .star.star4 { transform: translate(30px, 12px) scale(.4); animation: starAnim4 3s -1.9s linear infinite; }
+        #dayNightSwitch .onOff .star.star5 { transform: translate(0, 0) scale(.6); animation: starAnim5 3s -2.8s linear infinite; }
+        #dayNightSwitch .onOff .star.sky { animation: skyAnim 3s -.4s linear infinite; }
+
+        @keyframes starAnim1 {
+            0% { transform: translate(5px, 30px) scale(.3); }
+            20% { transform: translate(8px, 17px) scale(.3); }
+            50% { transform: translate(10px, 0) scale(.3); }
+            80% { transform: translate(8px, -17px) scale(.3); }
+            100% { transform: translate(5px, -30px) scale(.3); }
+        }
+        @keyframes starAnim2 {
+            0% { transform: translate(10px, 30px) scale(.6); }
+            20% { transform: translate(13px, 17px) scale(.6); }
+            50% { transform: translate(15px, 0) scale(.6); }
+            80% { transform: translate(13px, -17px) scale(.6); }
+            100% { transform: translate(10px, -30px) scale(.6); }
+        }
+        @keyframes starAnim3 {
+            0% { transform: translate(30px, 30px) scale(.9); }
+            20% { transform: translate(33px, 17px) scale(.9); }
+            50% { transform: translate(35px, 0) scale(.9); }
+            80% { transform: translate(33px, -17px) scale(.9); }
+            100% { transform: translate(30px, -30px) scale(.9); }
+        }
+        @keyframes starAnim4 {
+            0% { transform: translate(25px, 30px) scale(.4); }
+            20% { transform: translate(28px, 17px) scale(.4); }
+            50% { transform: translate(30px, 0) scale(.4); }
+            80% { transform: translate(28px, -17px) scale(.4); }
+            100% { transform: translate(25px, -30px) scale(.4); }
+        }
+        @keyframes starAnim5 {
+            0% { transform: translate(-5px, 30px) scale(.6); }
+            20% { transform: translate(-2px, 17px) scale(.6); }
+            50% { transform: translate(0, 0) scale(.6); }
+            80% { transform: translate(-2px, -17px) scale(.6); }
+            100% { transform: translate(-5px, -30px) scale(.6); }
+        }
+        @keyframes skyAnim {
+            0% { transform: translate(15px, 30px) scale(1); }
+            20% { transform: translate(18px, 17px) scale(1); }
+            50% { transform: translate(20px, 0) scale(1); }
+            80% { transform: translate(18px, -17px) scale(1); }
+            100% { transform: translate(15px, -30px) scale(1); }
+        }
+        @keyframes cloudAnim {
+            0%, 100% { transform: translatex(0); }
+            14% { transform: translatex(5px); }
+            56% { transform: translatex(-10px); }
+        }
+
+        /* ========================================================
+           多图背景轮播（HERO_STYLE = 'photos'）
+           两层 img 交替淡入；遮罩强度由脚本按图片亮度算
+           ======================================================== */
+        #hero-photos {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            background: #0d1520;
+        }
+        .photo-layer {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 2s ease;
+            will-change: opacity;
+        }
+        .photo-layer.on { opacity: 1; }
+        /* 注意：必须用带 #global-hero 的选择器压过上面那条老的 `#global-hero img`
+           （ID 权重更高，否则 img 会按固有像素 3200x1800 居中摆放，
+            再被 overflow:hidden 裁成"原图中间的一块"，等效额外放大 25%） */
+        #global-hero .photo-layer img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: none;
+            width: 100%;
+            height: 100%;
+            min-width: 0;
+            min-height: 0;
+            max-width: none;
+            max-height: none;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            transition: filter .8s ease;
+        }
+        /* 亮度遮罩：--veil 由脚本按图片平均亮度写入 */
+        .photo-layer .veil {
+            position: absolute;
+            inset: 0;
+            background: rgba(7, 12, 20, var(--veil, .18));
+            transition: background .8s ease;
+        }
+        /* 上下再压一层：顶部保标题、底部跟内容区过渡 */
+        .photo-layer .veil::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg,
+                rgba(7,12,20,.22) 0%,
+                rgba(7,12,20,.06) 26%,
+                rgba(7,12,20,0) 52%,
+                rgba(7,12,20,.10) 76%,
+                rgba(7,12,20,.38) 100%);
+        }
+        body.night .photo-layer img { filter: brightness(.52) saturate(.78); }
+        body.night .photo-layer .veil::after {
+            background: linear-gradient(180deg,
+                rgba(3,7,14,.58) 0%,
+                rgba(3,7,14,.40) 30%,
+                rgba(3,7,14,.36) 60%,
+                rgba(3,7,14,.62) 100%);
+        }
+
+        /* ===== 首屏文字颜色：白天用深墨色，夜里切回白色 ===== */
+        body { --hero-ink: #16232e; --hero-ink-soft: rgba(22,35,46,.72); }
+        body.night { --hero-ink: #ffffff; --hero-ink-soft: rgba(255,255,255,.78); }
+        /* 图片做背景时不分昼夜，首屏统一白字（暗部交给遮罩） */
+        body.hero-photos { --hero-ink: #ffffff; --hero-ink-soft: rgba(255,255,255,.86); }
+
+        .hero-content {
+            color: var(--hero-ink) !important;
+            text-shadow: none !important;
+            box-sizing: border-box;
+        }
+        .hero-title {
+            color: var(--hero-ink) !important;
+            text-shadow: 0 1px 1px rgba(255,255,255,.4) !important;
+        }
+        body.night .hero-title {
+            text-shadow: 0 2px 16px rgba(0,0,0,.6) !important;
+        }
+        body.hero-photos .hero-content { text-shadow: 0 2px 14px rgba(5,10,18,.55) !important; }
+        body.hero-photos .hero-title {
+            text-shadow: 0 4px 28px rgba(0,0,0,.55), 0 1px 6px rgba(0,0,0,.4) !important;
+        }
+        body.hero-photos .hero-poem .poem-text { text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+
+        /* ===== 搜索框下面那行诗句 ===== */
+        .hero-poem {
+            margin-top: 20px;
+            /* 预留两行的高度：诗句长短不一，换句时整块高度不变，
+               上面的标题和搜索框就不会跟着抖动 */
+            min-height: 88px;
+            text-align: center;
+            color: var(--hero-ink-soft);
+            transition: color .45s ease, opacity .42s ease, transform .42s ease;
+        }
+        /* 背景换图时诗句跟着淡出换句（由 hero:photo 事件触发） */
+        .hero-poem.poem-swapping {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+        .hero-poem .poem-text {
+            font-size: 1rem;
+            letter-spacing: 2.5px;
+            line-height: 1.9;
+            margin: 0;
+            text-shadow: 0 1px 1px rgba(255,255,255,.35);
+        }
+        .hero-poem .poem-from {
+            margin: 6px 0 0;
+            font-size: .78rem;
+            letter-spacing: 1.6px;
+            opacity: .8;
+        }
+        body.night .hero-poem .poem-text { text-shadow: 0 2px 12px rgba(0,0,0,.55); }
+
+        /* photos 模式：背景明暗不一，诗句用白字 + 双层深投影，任何图上都压得住 */
+        body.hero-photos .hero-poem .poem-text,
+        body.hero-photos .hero-poem .poem-from {
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0,0,0,.8), 0 3px 16px rgba(0,0,0,.65);
+        }
+        body.hero-photos .hero-poem .poem-from { opacity: .82; }
+
+        /* ===== 夜间模式：内容区配色 ===== */
+        body.night { color: #d7dde4; }
+        body.night #navbar { background: rgba(8,13,22,.42) !important; }
+        body.night #navbar:hover { background: rgba(8,13,22,.6) !important; }
+        body.night #content { background: rgba(20,25,33,.88) !important; }
+        body.night article { background: rgba(36,42,51,.9) !important; }
+        body.night .article-title a,
+        body.night article h2 a { color: #86d9bc !important; }
+        body.night .article-title a:hover,
+        body.night article h2 a:hover { color: #b6f0da !important; }
+        body.night #content,
+        body.night #content p,
+        body.night #content li { color: #c7d0d9; }
+        body.night #content-drawer { background: rgba(18,22,29,.96) !important; }
+        body.night #search-input {
+            background: rgba(52,65,84,.9) !important;
+            color: #f2f6fa !important;
+            border: 1px solid rgba(255,255,255,.22) !important;
+        }
+        body.night #search-input:focus {
+            background: rgba(62,78,100,.96) !important;
+            box-shadow: 0 0 0 3px rgba(120,200,230,.22) !important;
+        }
+        body.night #search-input::placeholder { color: #94a0ad; }
+        body.night #search-results { background: rgba(24,29,37,.98) !important; }
+        body.night #search-results .result-item {
+            color: #dfe5ea !important;
+            border-bottom-color: #2f3742 !important;
+        }
+        body.night #search-results .result-item:hover { background: rgba(255,255,255,.06) !important; }
+        body.night #toggle-drawer,
+        body.night #back-home { background: rgba(86,178,158,.9) !important; }
+
+        /* ---- 首页「文章」抽屉里的卡片 ---- */
+        body.night .article-card {
+            background: rgba(38,45,55,.92) !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,.4) !important;
+        }
+        body.night .article-card .card-text h2 a { color: #dbe7f0 !important; }
+        body.night .article-card .card-text h2 a:hover { color: #8fe3c2 !important; }
+        body.night .article-card .post-meta { color: #94a1ae !important; }
+        body.night .article-card .post-meta a { color: #7fd6b0 !important; }
+        body.night .article-card .read-more { color: #7fd6b0 !important; }
+        body.night .article-card .card-image { background: #1e252d !important; }
+
+        /* ---- 分类 / 标签 目录页 ----
+           这两页的卡片样式写在自己的模板 <style> 里（白底），夜间需要单独覆盖。
+           选择器权重 body.night .xxx (0,2,0) 高于模板里的 .xxx (0,1,0)，
+           但仍加 !important，避免以后模板里再写内联样式时失效。 */
+        body.night .tag-cloud {
+            background: rgba(16,21,28,.58) !important;
+            border-color: rgba(255,255,255,.09) !important;
+        }
+        body.night .tag-pill,
+        body.night .directory-card {
+            background: rgba(38,45,55,.92) !important;
+            border-color: rgba(255,255,255,.09) !important;
+            color: #dbe7f0 !important;
+            box-shadow: 0 8px 28px rgba(0,0,0,.4) !important;
+        }
+        body.night .tag-pill:hover,
+        body.night .directory-card:hover {
+            background: rgba(50,60,72,.96) !important;
+        }
+        body.night .tag-pill small {
+            background: rgba(86,178,158,.92) !important;
+            color: #0b1a16 !important;
+        }
+        body.night .directory-card-body small { color: #94a1ae !important; }
+        body.night .directory-index,
+        body.night .directory-arrow { color: #7fd6b0 !important; }
+
+        /* ---- 作者 / 关于页 ----
+           该页同样把样式写在自己的模板里，且一条夜间规则都没有 */
+        body.night .author-card {
+            background: rgba(28,34,43,.9) !important;
+            box-shadow: 0 8px 40px rgba(0,0,0,.5) !important;
+        }
+        body.night .author-name { color: #e6f0ea !important; }
+        body.night .author-bio { color: #b9c4ce !important; }
+        body.night .avatar { background: #1e252d !important; }
+        body.night .stats {
+            color: #94a1ae !important;
+            border-top-color: rgba(255,255,255,.12) !important;
+        }
+        body.night .cert-card {
+            background: rgba(32,39,49,.92) !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,.4) !important;
+        }
+        body.night .cert-info h3 { color: #dbe7f0 !important; }
+        body.night .cert-info p { color: #94a1ae !important; }
+        body.night .cert-empty { color: #7c8894 !important; }
+        /* 这页的文章卡片图位是自定义的 #e8ece8，night 规则在上面已经覆盖过，
+           这里只兜底 placeholder 的浅灰 */
+        body.night .placeholder-img { opacity: .18; }
+
+        /* ---- 文章详情页 ---- */
+        body.night #article-content article {
+            background: rgba(30,36,45,.93) !important;
+            color: #d5dde5 !important;
+            box-shadow: 0 8px 40px rgba(0,0,0,.5) !important;
+        }
+        body.night .article-title {
+            color: #eaf1f6 !important;
+            border-bottom-color: #3d8f6d !important;
+        }
+        body.night .article-meta { color: #98a5b2 !important; }
+        body.night .article-meta a { color: #7fd6b0 !important; }
+        body.night .article-body h2,
+        body.night .article-body h3 { color: #cfe8dd !important; }
+        body.night .article-body a { color: #7fd6b0; }
+        /* 代码块夜间保持浅底：语法高亮是给浅色背景配的，硬翻成深底反而难读 */
+        body.night .article-body pre {
+            background: #eef2f6 !important;
+            color: #24292f !important;
+            box-shadow: 0 0 0 1px rgba(255,255,255,.06) !important;
+        }
+        body.night .article-body :not(pre) > code {
+            background: rgba(255,255,255,.1) !important;
+            color: #cfe0ea !important;
+        }
+
+        @media (max-width: 640px) {
+            #dayNightSwitch { right: 12px; top: 62px; }
+            #dayNightSwitch .onOff,
+            #dayNightSwitch .onOff.daySwitch .sky { width: 50px; height: 18px; border-radius: 18px; }
+            #dayNightSwitch .onOff .sunMoon { height: 12px; width: 12px; top: 1px; }
+            #dayNightSwitch .onOff.daySwitch .sunMoon { left: calc(100% - 19px); }
+            /* 窄屏标题必须缩，否则会顶出屏幕 */
+            #header-fixed .hero-title { font-size: 1.9rem !important; }
+            .hero-poem .poem-text { font-size: .9rem; letter-spacing: 1.6px; }
+            .nav-brand { font-size: 1rem !important; }
+            .nav-link { font-size: .78rem !important; padding: 4px 8px !important; }
+        }
+        @media (max-width: 420px) {
+            #header-fixed .hero-title { font-size: 1.6rem !important; }
+        }
+    </style>
+
+    <!-- ===== 随机动态图片切换脚本 ===== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var currentPath = window.location.pathname.replace(/\/$/, '') || '/';
+            document.querySelectorAll('.nav-link').forEach(function(link) {
+                var linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/$/, '') || '/';
+                if (linkPath === currentPath || (linkPath === '/categories.html' && currentPath.indexOf('/category/') === 0) || (linkPath === '/tags.html' && currentPath.indexOf('/tag/') === 0) || (linkPath.indexOf('/author/') === 0 && currentPath.indexOf('/author/') === 0)) {
+                    link.classList.add('active');
+                    link.setAttribute('aria-current', 'page');
+                }
+            });
+
+            var video = document.getElementById('bg-video');
+            if (!video) return;
+
+            var imageList = [
+                '/images/blog.webp',
+                '/images/blog1.webp',
+                '/images/blog2.webp'
+            ];
+
+            var availableImages = [];
+            var checkCount = 0;
+            if (imageList.length === 0) {
+                imageList.push('/images/blog.webp');
+            }
+            imageList.forEach(function(src) {
+                var testImage = new Image();
+                testImage.src = src;
+                testImage.onload = function() {
+                    availableImages.push(src);
+                    checkCount++;
+                    if (checkCount === imageList.length) {
+                        applyRandomImage();
+                    }
+                };
+                testImage.onerror = function() {
+                    checkCount++;
+                    if (checkCount === imageList.length) {
+                        applyRandomImage();
+                    }
+                };
+            });
+
+            function applyRandomImage() {
+                if (availableImages.length === 0) {
+                    availableImages = imageList.slice(0, 1);
+                }
+                var randomIndex = Math.floor(Math.random() * availableImages.length);
+                document.getElementById('bg-video').src = availableImages[randomIndex];
+            }
+        });
+    </script>
+
+    <!-- ===== 星空 + 昼夜模式 ===== -->
+    <script>
+    (function () {
+        /* 1. 随机撒星星（只在 scene 模式下有容器） */
+        var starBox = document.getElementById('scene-stars');
+        if (starBox) {
+            for (var i = 0; i < 80; i++) {
+                var s = document.createElement('i');
+                s.style.left = (Math.random() * 100).toFixed(2) + '%';
+                s.style.top = (Math.random() * 60).toFixed(2) + '%';
+                s.style.setProperty('--dur', (2.5 + Math.random() * 4).toFixed(2) + 's');
+                s.style.setProperty('--op', (0.28 + Math.random() * 0.7).toFixed(2));
+                s.style.animationDelay = (-Math.random() * 6).toFixed(2) + 's';
+                starBox.appendChild(s);
+            }
+        }
+
+        /* 2. 背景轮转：两套图层交替淡入（渐变本身不能 transition，只能整层交叉溶解） */
+        var sceneRoot = document.getElementById('scene-root');
+        var swapLayer = document.getElementById('scene-swap');
+        var firstLayer = sceneRoot ? sceneRoot.querySelector('.scene-layer') : null;
+
+        if (sceneRoot && swapLayer && firstLayer) {
+            var SCENE_COUNT = 5;                                   // 与 CSS 里 .sc0~.sc4 对应
+            var INTERVAL = 18; // 秒，0 = 不轮转
+            var reduceMotion = window.matchMedia &&
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var current = 0;
+
+            swapLayer.innerHTML = firstLayer.innerHTML;            // 备用层复制一份山峦结构
+
+            function swapTo(idx) {
+                var next = firstLayer.classList.contains('on') ? swapLayer : firstLayer;
+                var prev = next === firstLayer ? swapLayer : firstLayer;
+                next.className = 'scene-layer sc' + idx;           // 先隐掉、换配色
+                void next.offsetWidth;                            // 强制回流，让 opacity 从 0 起算
+                next.classList.add('on');
+                prev.classList.remove('on');
+                current = idx;
+            }
+
+            /* 每次刷新随机一个起点（和参考站"刷新换一张"的手感一致） */
+            var start = Math.floor(Math.random() * SCENE_COUNT);
+            if (start !== 0) {
+                firstLayer.className = 'scene-layer sc' + start + ' on';
+            }
+            current = start;
+
+            /* 暴露给控制台，方便手动指定某套：sceneSwitch(2) */
+            window.sceneSwitch = swapTo;
+
+            if (INTERVAL > 0 && !reduceMotion) {
+                setInterval(function () {
+                    if (document.hidden) return;
+                    var n = current;
+                    while (n === current) n = Math.floor(Math.random() * SCENE_COUNT);
+                    swapTo(n);
+                }, INTERVAL * 1000);
+            }
+        }
+
+        /* 3. 图片背景轮播（HERO_STYLE = 'photos'）：两层交替淡入 */
+        (function () {
+            var root = document.getElementById('hero-photos');
+            if (!root) return;
+
+            /* 文章页只有封面这一张：数组长度为 1，下面的轮播逻辑会自动跳过 */
+            var PHOTOS = ["https://codeshy-1119.github.io/images/hero/v3/hero-01.webp","https://codeshy-1119.github.io/images/hero/v3/hero-02.webp","https://codeshy-1119.github.io/images/hero/v3/hero-03.webp","https://codeshy-1119.github.io/images/hero/v3/hero-04.webp","https://codeshy-1119.github.io/images/hero/v3/hero-05.webp","https://codeshy-1119.github.io/images/hero/v3/hero-06.webp"];
+            var SECONDS = 10;
+            var layers = root.querySelectorAll('.photo-layer');
+            var reduceMotion = window.matchMedia &&
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            var active = 0;        // 当前可见的层
+            /* 首图由上面那段脚本随机选定，这里保持一致 */
+            var START = (typeof window.__heroStart === 'number' && PHOTOS[window.__heroStart])
+                ? window.__heroStart : 0;
+            var current = PHOTOS[START];
+            var queue = [];        // 待播队列，一轮播完重新洗牌
+
+            /* 采样平均亮度 → 亮图遮罩压得重一点，暗图轻一点 */
+            function veilFor(img) {
+                try {
+                    var c = document.createElement('canvas');
+                    c.width = 32; c.height = 20;
+                    var x = c.getContext('2d');
+                    x.drawImage(img, 0, 0, 32, 20);
+                    var d = x.getImageData(0, 0, 32, 20).data, sum = 0;
+                    for (var i = 0; i < d.length; i += 4) {
+                        sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                    }
+                    var lum = sum / (d.length / 4);
+                    if (lum > 175) return .36;
+                    if (lum > 135) return .27;
+                    if (lum > 95) return .16;
+                    return .07;
+                } catch (e) {
+                    return .18;
+                }
+            }
+
+            function paint(layer, url) {
+                var img = layer.querySelector('img');
+                var pre = new Image();
+                pre.onload = function () {
+                    layer.style.setProperty('--veil', veilFor(pre));
+                    img.src = url;
+                    /* 等新层真的解码好再淡入，避免中间闪白 */
+                    layer.classList.add('on');
+                    layers[active].classList.remove('on');
+                    active = 1 - active;
+                };
+                pre.src = url;
+            }
+
+            function refill() {
+                /* 只排当前这张以外的，保证不会连着放同一张 */
+                queue = PHOTOS.filter(function (u) { return u !== current; });
+                for (var i = queue.length - 1; i > 0; i--) {
+                    var j = Math.floor(Math.random() * (i + 1));
+                    var t = queue[i]; queue[i] = queue[j]; queue[j] = t;
+                }
+            }
+
+            function tick() {
+                if (document.hidden) return;
+                if (!queue.length) refill();
+                current = queue.shift();
+                paint(layers[1 - active], current);
+                /* 通知首页：背景换图了，诗句跟着换一句 */
+                try {
+                    document.dispatchEvent(new CustomEvent('hero:photo', { detail: { url: current } }));
+                } catch (e) {}
+            }
+
+            /* 首图遮罩算一次 */
+            var firstImg = layers[0].querySelector('img');
+            if (firstImg.complete) {
+                layers[0].style.setProperty('--veil', veilFor(firstImg));
+            } else {
+                firstImg.addEventListener('load', function () {
+                    layers[0].style.setProperty('--veil', veilFor(firstImg));
+                });
+            }
+
+            if (reduceMotion || PHOTOS.length < 2) return;
+
+            /* 从随机的首图之后开始洗牌轮转（首图已由上面的脚本选定） */
+            refill();
+
+            /* 空闲时把其余的图预热，切的时候不卡 */
+            var idle = window.requestIdleCallback || function (fn) { setTimeout(fn, 1200); };
+            idle(function () {
+                for (var i = 0; i < PHOTOS.length; i++) {
+                    if (PHOTOS[i] !== current) new Image().src = PHOTOS[i];
+                }
+            });
+
+            setInterval(tick, SECONDS * 1000);
+        })();
+
+        /* 4. 昼夜模式：手动切过就记住；没切过就跟随系统 */
+        var KEY = 'caihua_isNight';
+        var sw = document.querySelector('#dayNightSwitch .onOff');
+        if (!sw) return;
+
+        /* persist=false 用于"推断出来的默认值"：不写 localStorage，
+           否则第一次按系统深浅色渲染就被固化成手动选择，以后再也跟不上系统了 */
+        function apply(night, persist) {
+            sw.classList.toggle('daySwitch', !night);        // 白天 = 有 daySwitch
+            document.body.classList.toggle('night', night);
+            /* 滚动条挂在 <html> 上，class 要同步一份到 html 才能换色 */
+            document.documentElement.classList.toggle('night', night);
+            /* 手机浏览器地址栏跟着变色 */
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', night ? '#0b1118' : '#2563eb');
+            if (persist) {
+                try { localStorage.setItem(KEY, night ? '1' : '0'); } catch (e) {}
+            }
+        }
+
+        var saved = null;
+        try { saved = localStorage.getItem(KEY); } catch (e) {}
+        var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        apply(saved === null ? !!(mq && mq.matches) : saved === '1', false);
+
+        sw.addEventListener('click', function () {
+            apply(sw.classList.contains('daySwitch'), true);  // 现在是白天 → 切夜间
+        });
+
+        /* 用户没手动选过时，系统切换深浅色要实时跟上 */
+        if (mq) {
+            var onSystemChange = function (e) {
+                var s = null;
+                try { s = localStorage.getItem(KEY); } catch (err) {}
+                if (s === null) apply(e.matches, false);
+            };
+            if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
+            else if (mq.addListener) mq.addListener(onSystemChange);
+        }
+    })();
+    </script>
+
+</body>
+</html>

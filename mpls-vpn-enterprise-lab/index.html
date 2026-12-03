@@ -1,0 +1,3559 @@
+<!DOCTYPE html>
+<html lang="chinese (simplified)">
+<head>
+    <title>才华恒毅的blog</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 尽早定下深浅色，避免暗色系统上先闪一下白底（body 还没解析，只能先标在 <html> 上） -->
+    <script>
+      (function () {
+        try {
+          var s = localStorage.getItem('caihua_isNight');
+          var dark = s === '1' || (s === null && window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.className += ' pre-dark';
+        } catch (e) {}
+      })();
+    </script>
+    <!-- ===== 站点图标 ===== -->
+    <link rel="icon" type="image/svg+xml" href="https://codeshy-1119.github.io/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="https://codeshy-1119.github.io/favicon-32x32.png" />
+    <link rel="shortcut icon" href="https://codeshy-1119.github.io/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="https://codeshy-1119.github.io/apple-touch-icon.png" />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="stylesheet" href="https://codeshy-1119.github.io/theme/css/style.min.css" />
+    <link rel="stylesheet" href="https://codeshy-1119.github.io/theme/css/dark-theme.min.css" />
+    <link rel="stylesheet" href="https://codeshy-1119.github.io/custom.css" />
+</head>
+
+<body class="hero-photos">
+
+    <!-- ===== 全局背景层：photos = 插画轮播；scene = CSS 山谷；image = 原来的随机图 ===== -->
+    <div id="global-hero" data-style="photos">
+        <div id="hero-photos">
+          <div class="photo-layer on">
+            <img alt="" decoding="async" fetchpriority="high">
+            <span class="veil"></span>
+          </div>
+          <div class="photo-layer" aria-hidden="true">
+            <img alt="" decoding="async">
+            <span class="veil"></span>
+          </div>
+        </div>
+        <script>
+          /* 首图在这里就地随机选一张：紧跟在元素后面执行，
+             图片能马上开始下载，不会因为等到底部脚本才请求而闪空。
+             用 sessionStorage 记住上一次的选择，连点几个页面不会出现同一张。 */
+          (function () {
+            var LIST = ["https://codeshy-1119.github.io/images/hero/v3/hero-01.webp","https://codeshy-1119.github.io/images/hero/v3/hero-02.webp","https://codeshy-1119.github.io/images/hero/v3/hero-03.webp","https://codeshy-1119.github.io/images/hero/v3/hero-04.webp","https://codeshy-1119.github.io/images/hero/v3/hero-05.webp","https://codeshy-1119.github.io/images/hero/v3/hero-06.webp"];
+            var K = 'caihua_heroIdx', last = -1, pick = 0, i = 0;
+            try { last = parseInt(sessionStorage.getItem(K), 10); } catch (e) {}
+            for (i = 0; i < 12; i++) {
+              pick = Math.floor(Math.random() * LIST.length);
+              if (LIST.length < 2 || pick !== last) break;
+            }
+            try { sessionStorage.setItem(K, pick); } catch (e) {}
+            window.__heroStart = pick;
+            var img = document.querySelector('#hero-photos .photo-layer img');
+            if (img && LIST[pick]) img.src = LIST[pick];
+          })();
+        </script>
+    </div>
+
+    <!-- ===== 昼夜切换开关（纯 CSS 画的太阳/月亮） ===== -->
+    <div id="dayNightSwitch" title="切换日间 / 夜间">
+      <div class="onOff daySwitch">
+        <div class="star star1"></div>
+        <div class="star star2"></div>
+        <div class="star star3"></div>
+        <div class="star star4"></div>
+        <div class="star star5"></div>
+        <div class="star sky"></div>
+        <div class="sunMoon">
+          <div class="crater crater1"></div>
+          <div class="crater crater2"></div>
+          <div class="crater crater3"></div>
+          <div class="cloud part1"></div>
+          <div class="cloud part2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 顶部导航栏（固定） ===== -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="https://codeshy-1119.github.io/" class="nav-brand">才华恒毅的blog</a>
+            </div>
+            <div class="nav-right">
+                <a href="https://codeshy-1119.github.io/" class="nav-link">首页</a>
+                <a href="https://codeshy-1119.github.io/archives.html" class="nav-link">归档</a>
+                <a href="https://codeshy-1119.github.io/categories.html" class="nav-link">分类</a>
+                <a href="https://codeshy-1119.github.io/tags.html" class="nav-link">标签</a>
+                <a href="https://codeshy-1119.github.io/author/cai-hua-heng-yi.html" class="nav-link">关于</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== 页面内容（子模板填充） ===== -->
+
+<!-- ===== 目录切换按钮（固定在左侧） ===== -->
+<button id="toc-toggle">📑 目录</button>
+
+<!-- ===== 目录面板（左侧滑出） ===== -->
+<div id="toc-panel">
+    <div id="toc-header">
+        <span>📖 文章目录</span>
+        <button id="toc-close">✕</button>
+    </div>
+    <nav id="toc-content"></nav>
+</div>
+
+<!-- ===== 文章内容（浮在背景上的卡片） ===== -->
+<div id="article-content">
+    <article>
+        <header>
+            <h1 class="article-title">MPLS VPN 综合实验全记录：VRF、VPNv4、RR 与 GRE 站点，一台台配到全通</h1>
+            <p class="article-meta">
+                周四 03 十二月 2026
+                    · <a href="https://codeshy-1119.github.io/category/wang-luo-ji-zhu.html">网络技术</a>
+                    · Tagged with
+                        <a href="https://codeshy-1119.github.io/tag/wang-luo.html">网络</a>,                        <a href="https://codeshy-1119.github.io/tag/rui-jie.html">锐捷</a>,                        <a href="https://codeshy-1119.github.io/tag/shi-yan.html">实验</a>,                        <a href="https://codeshy-1119.github.io/tag/mpls.html">MPLS</a>,                        <a href="https://codeshy-1119.github.io/tag/vpn.html">VPN</a>,                        <a href="https://codeshy-1119.github.io/tag/bgp.html">BGP</a>,                        <a href="https://codeshy-1119.github.io/tag/vrf.html">VRF</a>,                        <a href="https://codeshy-1119.github.io/tag/ospf.html">OSPF</a>,                        <a href="https://codeshy-1119.github.io/tag/gre.html">GRE</a>,                        <a href="https://codeshy-1119.github.io/tag/nat.html">NAT</a>,                        <a href="https://codeshy-1119.github.io/tag/mstp.html">MSTP</a>,                        <a href="https://codeshy-1119.github.io/tag/vrrp.html">VRRP</a>,                        <a href="https://codeshy-1119.github.io/tag/eve-ng.html">Eve-NG</a>            </p>
+        </header>
+        <div class="article-body">
+            <!--
+  ▼▼▼ 拓扑图位置（把 Eve-NG 截图存为 topology.png 放到本目录即可自动显示）▼▼▼
+  content/posts/mpls-vpn-enterprise-lab/topology.png
+-->
+
+<p><img alt="MPLS VPN 综合实验拓扑" src="/posts/mpls-vpn-enterprise-lab/topology.png"></p>
+<hr>
+<blockquote>
+<p><strong>实验平台：</strong> Eve-NG 5.1
+<strong>设备厂商：</strong> 锐捷 RGOS（IOL 路由器镜像 + 三层交换机镜像）
+<strong>涉及技术：</strong> VLAN/TRUNK、LACP、MSTP、VRRP、VRF、RD/RT、MPLS、LDP、MP-BGP、VPNv4、路由反射器、OSPF 多进程与 VRF 内 OSPF、默认路由链、GRE、NAT</p>
+</blockquote>
+<hr>
+<h2>目录</h2>
+<ol>
+<li><a href="#这个实验在考什么">这个实验在考什么</a></li>
+<li><a href="#拓扑与地址规划">拓扑与地址规划</a></li>
+<li><a href="#技术全景五层叠加">技术全景：五层叠加</a></li>
+<li><a href="#阶段一二层与网关高可用">阶段一：二层与网关高可用</a></li>
+<li><a href="#阶段二vrf-与接口地址">阶段二：VRF 与接口地址</a></li>
+<li><a href="#阶段三承载网-underlay-ospf-100">阶段三：承载网 Underlay OSPF 100</a></li>
+<li><a href="#阶段四mpls-与-ldp">阶段四：MPLS 与 LDP</a></li>
+<li><a href="#阶段五mp-bgpvpnv4-与-rr">阶段五：MP-BGP、VPNv4 与 RR</a></li>
+<li><a href="#阶段六pe-ce-的三套-ospf">阶段六：PE-CE 的三套 OSPF</a></li>
+<li><a href="#阶段七重分布与那个头号坑">阶段七：重分布与那个头号坑</a></li>
+<li><a href="#阶段八默认路由链与打环">阶段八：默认路由链与打环</a></li>
+<li><a href="#阶段九gre-站点与双-nat">阶段九：GRE 站点与双 NAT</a></li>
+<li><a href="#十个故障的考点对照">十个故障的考点对照</a></li>
+<li><a href="#排错方法论三条能复用的经验">排错方法论：三条能复用的经验</a></li>
+<li><a href="#自测题">自测题</a></li>
+<li><a href="#小结">小结</a></li>
+</ol>
+<hr>
+<h2>这个实验在考什么</h2>
+<p>一句话概括：<strong>三个站点各自使用私网地址，通过运营商的 MPLS 骨干互相通信，彼此的路由不能串、地址可以重复，同时都要能上网。</strong></p>
+<div class="highlight"><pre><span></span><code>总公司 192.168.11.0/24 ──CE1─┐                    ┌─CE2── 192.168.11.0/24（同一个总公司）
+                             ├─ PE1 ─┐    ┌─ PE3 ─┤
+分公司 192.168.21.0/24 ──BR1─┴─ PE4 ─┼────┼─ PE2 ─┴─ GW-CE ── Internet
+                                     └────┘
+                          承载网：OSPF 100 + LDP + MP-BGP VPNv4
+</code></pre></div>
+
+<p>五个区域、五种角色：</p>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>设备</th>
+<th>角色</th>
+<th>关键协议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>区一 总公司</td>
+<td>HR-PC、HR-SW3、HR-SW1-CE1、HR-SW2-CE2</td>
+<td>CE 双归接入承载网</td>
+<td>MSTP、LACP、VRRP、OSPF 11</td>
+</tr>
+<tr>
+<td>区二 分公司</td>
+<td>BR1-CE、BR1-PC</td>
+<td>CE 单归 PE4</td>
+<td>OSPF 21</td>
+</tr>
+<tr>
+<td>区三 公司站点</td>
+<td>BR2、BR2-PC</td>
+<td>互联网出口 + NAT + GRE</td>
+<td>NAT、GRE、OSPF 31</td>
+</tr>
+<tr>
+<td>区四 承载网</td>
+<td>PE1、PE2、PE3、PE4</td>
+<td>MPLS VPN 骨干</td>
+<td>OSPF 100、LDP、BGP 65410 / VPNv4</td>
+</tr>
+<tr>
+<td>区五 互联网区</td>
+<td>GW-CE、Internet</td>
+<td>互联网网关 + 默认路由下发</td>
+<td>OSPF 30、静态默认</td>
+</tr>
+</tbody>
+</table>
+<p>这个题真正的难点不在单条命令，而在<strong>顺序</strong>和<strong>层次</strong>：二层没通就不要配 OSPF，OSPF 没通就不要配 BGP，BGP 没通就不要配默认路由。任何一层跳过去，后面全是「看起来配了、实际不通」。</p>
+<hr>
+<h2>拓扑与地址规划</h2>
+<h3>设备与接口</h3>
+<p><strong>承载网全互联（6 条 /30）</strong></p>
+<table>
+<thead>
+<tr>
+<th>A 端</th>
+<th>A 接口</th>
+<th>B 端</th>
+<th>B 接口</th>
+<th>网段</th>
+<th>A 地址</th>
+<th>B 地址</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PE1</td>
+<td>G0/0</td>
+<td>PE2</td>
+<td>G0/0</td>
+<td>10.12.12.0/30</td>
+<td>.1</td>
+<td>.2</td>
+</tr>
+<tr>
+<td>PE1</td>
+<td>G0/1</td>
+<td>PE3</td>
+<td>G0/1</td>
+<td>10.13.13.0/30</td>
+<td>.1</td>
+<td>.2</td>
+</tr>
+<tr>
+<td>PE1</td>
+<td>G0/2</td>
+<td>PE4</td>
+<td>G0/2</td>
+<td>10.14.14.0/30</td>
+<td>.1</td>
+<td>.2</td>
+</tr>
+<tr>
+<td>PE2</td>
+<td>G0/2</td>
+<td>PE3</td>
+<td>G0/2</td>
+<td>10.23.23.0/30</td>
+<td>.1</td>
+<td>.2</td>
+</tr>
+<tr>
+<td>PE2</td>
+<td>G0/1</td>
+<td>PE4</td>
+<td>G0/1</td>
+<td>10.24.24.0/30</td>
+<td>.1</td>
+<td>.2</td>
+</tr>
+<tr>
+<td>PE3</td>
+<td>G0/0</td>
+<td>PE4</td>
+<td>G0/0</td>
+<td>10.34.34.0/30</td>
+<td>.1</td>
+<td>.2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>接入与互联网区（7 条）</strong></p>
+<table>
+<thead>
+<tr>
+<th>A 端</th>
+<th>A 接口</th>
+<th>B 端</th>
+<th>B 接口</th>
+<th>网段</th>
+<th>A 地址</th>
+<th>B 地址</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PE1</td>
+<td>G0/3</td>
+<td>HR-SW1-CE1</td>
+<td>G0/3</td>
+<td>192.168.111.0/30</td>
+<td>.1</td>
+<td>.2</td>
+</tr>
+<tr>
+<td>PE3</td>
+<td>G0/3</td>
+<td>HR-SW2-CE2</td>
+<td>G0/3</td>
+<td>192.168.111.4/30</td>
+<td><strong>.6</strong></td>
+<td><strong>.5</strong></td>
+</tr>
+<tr>
+<td>PE4</td>
+<td>G0/3</td>
+<td>BR1-CE</td>
+<td>G0/3</td>
+<td>192.168.121.0/30</td>
+<td>.1</td>
+<td>.2</td>
+</tr>
+<tr>
+<td>GW-CE</td>
+<td>G0/3</td>
+<td>PE2</td>
+<td>G0/3</td>
+<td>192.168.103.0/30</td>
+<td><strong>.1</strong></td>
+<td><strong>.2</strong></td>
+</tr>
+<tr>
+<td>GW-CE</td>
+<td>G0/5</td>
+<td>Internet</td>
+<td>G0/5</td>
+<td>100.100.1.0/24</td>
+<td>.1</td>
+<td>.254</td>
+</tr>
+<tr>
+<td>Internet</td>
+<td>G0/0</td>
+<td>BR2</td>
+<td>G0/0</td>
+<td>100.100.3.0/24</td>
+<td>.254</td>
+<td>.1</td>
+</tr>
+<tr>
+<td>GW-CE</td>
+<td>Tunnel 1</td>
+<td>BR2</td>
+<td>Tunnel 1</td>
+<td>192.168.104.0/30</td>
+<td>.1</td>
+<td>.2</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>两处方向容易配反：<strong>CE2 是 .5、PE3 是 .6</strong>；<strong>GW-CE 是 .1、PE2 是 .2</strong>。写反了 OSPF 邻居能起但路由指向错，症状是「邻居 Full、ping 不通」。</p>
+</blockquote>
+<p><strong>园区与终端</strong></p>
+<table>
+<thead>
+<tr>
+<th>设备</th>
+<th>接口</th>
+<th>对端</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HR-SW1-CE1</td>
+<td>G0/1、G0/2</td>
+<td>HR-SW2-CE2 G0/1、G0/2</td>
+<td>LACP 聚合口 Ag1，TRUNK</td>
+</tr>
+<tr>
+<td>HR-SW3</td>
+<td>G0/7 / G0/8</td>
+<td>SW1 G0/0 / SW2 G0/0</td>
+<td>TRUNK</td>
+</tr>
+<tr>
+<td>HR-SW3</td>
+<td>G0/1</td>
+<td>HR-PC</td>
+<td>Access，VLAN 11</td>
+</tr>
+<tr>
+<td>BR1-CE</td>
+<td>G0/1</td>
+<td>BR1-PC</td>
+<td>192.168.21.0/24 网关</td>
+</tr>
+<tr>
+<td>BR2</td>
+<td>G0/1</td>
+<td>BR2-PC</td>
+<td>192.168.31.0/24 网关</td>
+</tr>
+</tbody>
+</table>
+<h3>三层地址与 Loopback</h3>
+<table>
+<thead>
+<tr>
+<th>设备</th>
+<th>Loopback 0</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PE1</td>
+<td>10.1.1.1/32</td>
+<td>OSPF 100 / LDP LSR-ID / BGP router-id</td>
+</tr>
+<tr>
+<td>PE2</td>
+<td>10.2.2.2/32</td>
+<td>同上，同时是 VPNv4 RR</td>
+</tr>
+<tr>
+<td>PE3</td>
+<td>10.3.3.3/32</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>PE4</td>
+<td>10.4.4.4/32</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>GW-CE</td>
+<td>无，显式 <code>router-id 192.168.103.1</code></td>
+<td>与接口地址一致</td>
+</tr>
+<tr>
+<td>HR-SW1-CE1</td>
+<td>无，<code>router-id 192.168.11.253</code></td>
+<td>SVI 地址</td>
+</tr>
+<tr>
+<td>HR-SW2-CE2</td>
+<td>无，<code>router-id 192.168.1.2</code></td>
+<td>故意与 SW1 不同</td>
+</tr>
+<tr>
+<td>BR1-CE</td>
+<td>无，<code>router-id 192.168.21.254</code></td>
+<td>G0/1 地址</td>
+</tr>
+<tr>
+<td>BR2</td>
+<td>无，<code>router-id 192.168.31.254</code></td>
+<td>G0/1 地址</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么 CE 都不配 Loopback</strong>：CE 的物理口地址与计划里的 Lo0 地址是同一个（比如 BR1-CE 的 G0/1 是 192.168.21.254，计划里 Lo0 也是 192.168.21.254/32），配上去会直接报 <code>%IP-4-ADDRCONFLICT: Primary IP address conflict</code>。CE 只需要一个稳定的 router-id，手工指定即可，完全不需要 Lo0 参与选举。</p>
+<h3>VRF / RD / RT</h3>
+<table>
+<thead>
+<tr>
+<th>VRF</th>
+<th>承载</th>
+<th>RD</th>
+<th>export RT</th>
+<th>import RT</th>
+<th>所在 PE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BG1</td>
+<td>总公司</td>
+<td>66:1</td>
+<td>66:1</td>
+<td>66:1 66:2 66:3</td>
+<td>PE1、PE3</td>
+</tr>
+<tr>
+<td>BG2</td>
+<td>分公司</td>
+<td>66:2</td>
+<td>66:2</td>
+<td>66:1 66:2 66:3</td>
+<td>PE4</td>
+</tr>
+<tr>
+<td>BG-Internet</td>
+<td>互联网区</td>
+<td>66:3</td>
+<td>66:3</td>
+<td>66:1 66:2 66:3</td>
+<td>PE2</td>
+</tr>
+</tbody>
+</table>
+<p>三张 VRF 互相 import 全部，是因为业务要求三台 PC 互通、且都能上网。<strong>RD 只负责让前缀在 BGP 里唯一，RT 才决定它进哪张表</strong>——这两个概念必须分清，后面会专门讲。</p>
+<hr>
+<h2>技术全景：五层叠加</h2>
+<p>整条技术链是五层叠加，每层解决一个独立问题，缺一层上层就废：</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>技术</th>
+<th>解决什么</th>
+<th>少了它会怎样</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>VRF</td>
+<td>一台 PE 上多张互不可见的路由表</td>
+<td>三个客户的私网地址互相冲突</td>
+</tr>
+<tr>
+<td>2</td>
+<td>RD</td>
+<td>给相同前缀加唯一前缀，BGP 里能区分</td>
+<td>两个客户都有 192.168.11.0/24 时 BGP 只留一条</td>
+</tr>
+<tr>
+<td>3</td>
+<td>MP-BGP / VPNv4</td>
+<td>把「带 RD 和 RT 的路由」运过骨干</td>
+<td>骨干只传普通 IPv4 路由，VPN 属性全丢</td>
+</tr>
+<tr>
+<td>4</td>
+<td>LDP</td>
+<td>给每条路由分标签，骨干按标签转发</td>
+<td>中间设备必须知道所有私网路由才能转发</td>
+</tr>
+<tr>
+<td>5</td>
+<td>RT</td>
+<td>决定哪条路由装进哪张 VRF 表</td>
+<td>路由到了对端 PE，装不进正确的表</td>
+</tr>
+</tbody>
+</table>
+<h3>报文到底怎么走</h3>
+<p>以 HR-PC（192.168.11.1）ping BR2-PC（192.168.31.1）为例：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>设备</th>
+<th>做什么</th>
+<th>关键点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>HR-PC</td>
+<td>目的不在本网段，发给网关 192.168.11.254</td>
+<td>网关是 VRRP 虚拟地址，实际落在 SW1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>SW1</td>
+<td>查表，192.168.31.0/24 走 OSPF 11，下一跳 192.168.111.1</td>
+<td>CE 只知道「往 PE1 发」</td>
+</tr>
+<tr>
+<td>3</td>
+<td>PE1</td>
+<td>查 <strong>VRF BG1 表</strong>，命中 BGP 路由，压<strong>两层标签</strong></td>
+<td>内层 = VPN 标签（标识前缀），外层 = LDP 标签（去 PE2 的 Lo0）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>PE2</td>
+<td><strong>只换外层标签</strong>，内层原样不动</td>
+<td>中间设备根本不知道 192.168.11.0 存在</td>
+</tr>
+<tr>
+<td>5</td>
+<td>PE2</td>
+<td>弹掉外层，按内层 VPN 标签找到 <strong>VRF BG-Internet</strong></td>
+<td>标签告诉它「这条前缀属于哪张表」</td>
+</tr>
+<tr>
+<td>6</td>
+<td>PE2</td>
+<td>查 BG-Internet 表，转发给 GW-CE</td>
+<td>到这里私网路由的使命结束</td>
+</tr>
+<tr>
+<td>7</td>
+<td>GW-CE → 隧道 → BR2 → PC</td>
+<td>走 GRE 隧道到站点</td>
+<td>站点这一段用 GRE + OSPF 31 串起来</td>
+</tr>
+</tbody>
+</table>
+<p><strong>第 4 步是整个 MPLS VPN 最核心的价值</strong>：骨干上的中间设备完全不知道客户的私网地址，它只看外层标签。所以骨干只需要知道「怎么到各个 PE 的 Lo0」，不需要知道有几万个客户网段。</p>
+<p>两层标签的分工：</p>
+<table>
+<thead>
+<tr>
+<th>标签</th>
+<th>谁分配</th>
+<th>作用</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>外层（LDP）</td>
+<td>LDP，按目的 Lo0 分配</td>
+<td>把包送到正确的出口 PE</td>
+<td>快递单上的「目的地城市」</td>
+</tr>
+<tr>
+<td>内层（VPN）</td>
+<td>MP-BGP，按前缀分配</td>
+<td>告诉出口 PE 这属于哪张 VRF 表</td>
+<td>箱子里的「收件部门」</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>阶段一：二层与网关高可用</h2>
+<p><strong>成果</strong>：HR-PC 能 ping 通网关 192.168.11.254，SW1 是 VRRP Master，SW1 与 SW2 之间双线聚合。</p>
+<h3>SW1（根桥 + VRRP 主）</h3>
+<div class="highlight"><pre><span></span><code><span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="nx">hostname</span><span class="w"> </span><span class="nx">HR</span><span class="o">-</span><span class="nx">SW1</span><span class="o">-</span><span class="nx">CE1</span>
+<span class="nx">ip</span><span class="w"> </span><span class="nx">routing</span>
+
+<span class="nx">vlan</span><span class="w"> </span><span class="mi">11</span>
+<span class="w"> </span><span class="nx">name</span><span class="w"> </span><span class="nx">HR</span><span class="o">-</span><span class="nx">Office</span>
+<span class="nx">exit</span>
+
+<span class="p">!</span><span class="w"> </span><span class="nx">与</span><span class="w"> </span><span class="nx">SW2</span><span class="w"> </span><span class="nx">的聚合口</span><span class="err">：</span><span class="nx">LACP</span><span class="w"> </span><span class="nx">主动模式</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
+<span class="w"> </span><span class="nx">port</span><span class="o">-</span><span class="nx">group</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="nx">mode</span><span class="w"> </span><span class="nx">active</span>
+<span class="nx">exit</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">2</span>
+<span class="w"> </span><span class="nx">port</span><span class="o">-</span><span class="nx">group</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="nx">mode</span><span class="w"> </span><span class="nx">active</span>
+<span class="nx">exit</span>
+
+<span class="kd">interface</span><span class="w"> </span><span class="nx">AggregatePort</span><span class="w"> </span><span class="mi">1</span>
+<span class="w"> </span><span class="nx">switchport</span><span class="w"> </span><span class="nx">mode</span><span class="w"> </span><span class="nx">trunk</span>
+<span class="w"> </span><span class="nx">switchport</span><span class="w"> </span><span class="nx">trunk</span><span class="w"> </span><span class="nx">allowed</span><span class="w"> </span><span class="nx">vlan</span><span class="w"> </span><span class="nx">only</span><span class="w"> </span><span class="mi">11</span>
+<span class="nx">exit</span>
+
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">switchport</span><span class="w"> </span><span class="nx">mode</span><span class="w"> </span><span class="nx">trunk</span>
+<span class="w"> </span><span class="nx">switchport</span><span class="w"> </span><span class="nx">trunk</span><span class="w"> </span><span class="nx">allowed</span><span class="w"> </span><span class="nx">vlan</span><span class="w"> </span><span class="nx">only</span><span class="w"> </span><span class="mi">11</span>
+<span class="nx">exit</span>
+
+<span class="p">!</span><span class="w"> </span><span class="nx">上联</span><span class="w"> </span><span class="nx">PE1</span><span class="w"> </span><span class="nx">的三层口</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">3</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">switchport</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">192.168.111.2</span><span class="w"> </span><span class="m m-Double">255.255.255.252</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+
+<span class="p">!</span><span class="w"> </span><span class="nx">MSTP</span><span class="err">：</span><span class="nx">锐捷必须四步</span><span class="err">，</span><span class="nx">少一步整层静默失效</span>
+<span class="nx">spanning</span><span class="o">-</span><span class="nx">tree</span>
+<span class="nx">spanning</span><span class="o">-</span><span class="nx">tree</span><span class="w"> </span><span class="nx">mode</span><span class="w"> </span><span class="nx">mstp</span>
+<span class="nx">spanning</span><span class="o">-</span><span class="nx">tree</span><span class="w"> </span><span class="nx">mst</span><span class="w"> </span><span class="nx">configuration</span>
+<span class="w"> </span><span class="nx">instance</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="nx">vlan</span><span class="w"> </span><span class="mi">11</span>
+<span class="w"> </span><span class="nx">name</span><span class="w"> </span><span class="nx">HR</span>
+<span class="w"> </span><span class="nx">revision</span><span class="w"> </span><span class="mi">1</span>
+<span class="nx">exit</span>
+<span class="nx">spanning</span><span class="o">-</span><span class="nx">tree</span><span class="w"> </span><span class="nx">mst</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="nx">priority</span><span class="w"> </span><span class="mi">4096</span>
+<span class="nx">spanning</span><span class="o">-</span><span class="nx">tree</span><span class="w"> </span><span class="nx">mst</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="nx">priority</span><span class="w"> </span><span class="mi">4096</span>
+
+<span class="kd">interface</span><span class="w"> </span><span class="nx">VLAN</span><span class="w"> </span><span class="mi">11</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">192.168.11.253</span><span class="w"> </span><span class="m m-Double">255.255.255.0</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="w"> </span><span class="nx">vrrp</span><span class="w"> </span><span class="mi">11</span><span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="m m-Double">192.168.11.254</span>
+<span class="w"> </span><span class="nx">vrrp</span><span class="w"> </span><span class="mi">11</span><span class="w"> </span><span class="nx">priority</span><span class="w"> </span><span class="mi">10</span>
+<span class="w"> </span><span class="nx">vrrp</span><span class="w"> </span><span class="mi">11</span><span class="w"> </span><span class="nx">preempt</span>
+<span class="nx">exit</span>
+<span class="nx">end</span>
+<span class="nx">write</span>
+</code></pre></div>
+
+<p>SW2 结构与 SW1 相同，只改三处：<code>G0/3</code> 是 <code>192.168.111.5</code>、MSTP 优先级 <code>8192</code>、VRRP 优先级 <code>5</code>。</p>
+<p>SW3 是接入层，两条上行分别到 SW1 和 SW2，<strong>也必须执行全局 <code>spanning-tree</code></strong>——它自己就是一个环，不启用生成树会直接广播风暴。</p>
+<h3>这一层的四个坑</h3>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>真因</th>
+<th>修法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC ping 不通网关</td>
+<td>TRUNK 没放行 VLAN 11，或 VLAN 11 没创建</td>
+<td><code>switchport trunk allowed vlan only 11</code></td>
+</tr>
+<tr>
+<td>拔一条线业务就断</td>
+<td>用了静态聚合（<code>port-group 1</code> 不带 mode）</td>
+<td>必须 <code>port-group 1 mode active</code></td>
+</tr>
+<tr>
+<td>Master 变成 SW2</td>
+<td>优先级数值更小，或没开 preempt</td>
+<td>SW1 <code>priority 10</code>、SW2 <code>priority 5</code></td>
+</tr>
+<tr>
+<td><code>show spanning-tree</code> 报 <code>No spanning tree instance exists.</code></td>
+<td><strong>锐捷生成树默认关闭</strong>，<code>spanning-tree mode mstp</code> 只是选模式</td>
+<td>全局补一条 <code>spanning-tree</code></td>
+</tr>
+</tbody>
+</table>
+<p>最后一条是我这次卡了最久的地方。完整的踩坑链是这样的：</p>
+<ol>
+<li>配了 <code>spanning-tree mode mstp</code>，以为开了；</li>
+<li>进 <code>spanning-tree mst configuration</code> 配 <code>instance 1 vlan 11</code>，只回一行 <code>%Warning:you must create vlans before...</code>，不报错，映射被静默丢弃——因为 VLAN 11 还没创建；</li>
+<li>把 VLAN 建好、实例配上，<code>show spanning-tree</code> 仍然报 <code>No spanning tree instance exists.</code>；</li>
+<li>最后才发现：<strong>锐捷的生成树默认是关闭的</strong>，<code>mode</code> 只是选协议版本，必须有一条独立的 <code>spanning-tree</code> 全局命令去启用。</li>
+</ol>
+<p>正确的顺序是三件事：先 <code>vlan 11</code>，再全局 <code>spanning-tree</code>，最后进 <code>mst configuration</code> 建实例。</p>
+<p>还有一个低级但很常见的错：在 <code>SW#</code> 特权模式下直接敲 <code>spanning-tree</code>，会看到 <code>Translating "spanning-tree"...</code>——设备把生词当成主机名去做 telnet 了。先 <code>configure terminal</code> 进配置模式。</p>
+<hr>
+<h2>阶段二：VRF 与接口地址</h2>
+<p><strong>成果</strong>：四台 PE 的 Loopback 与 6 条骨干链路全通，PE 与各自 CE 的直连段在 VRF 内可达。</p>
+<h3>三条铁律</h3>
+<ol>
+<li><strong>每个物理口先 <code>no switchport</code>，再配 IP</strong>。这个 IOL 镜像的物理口默认是二层口，不切三层的话，接口下连 <code>ip vrf</code>、<code>vrf</code> 这些命令都<strong>不存在</strong>，会报 <code>% Unrecognized command.</code>。</li>
+<li><strong>先绑 VRF，后配 IP</strong>。<code>ip vrf forwarding &lt;名字&gt;</code> 会把接口上已有的 IP 清掉，顺序反了等于白配。</li>
+<li><strong>PE 的物理口是 <code>no switchport</code> + <code>ip address</code></strong>，不需要 <code>switchport mode trunk</code>，这层只做三层互联。</li>
+</ol>
+<h3>PE1（其余三台同构）</h3>
+<div class="highlight"><pre><span></span><code><span class="n">configure</span><span class="w"> </span><span class="n">terminal</span>
+<span class="n">hostname</span><span class="w"> </span><span class="n">PE1</span>
+<span class="n">ip</span><span class="w"> </span><span class="n">routing</span>
+
+<span class="n">ip</span><span class="w"> </span><span class="n">vrf</span><span class="w"> </span><span class="n">BG1</span>
+<span class="w"> </span><span class="n">rd</span><span class="w"> </span><span class="mi">66</span><span class="p">:</span><span class="mi">1</span>
+<span class="w"> </span><span class="n">route</span><span class="o">-</span><span class="n">target</span><span class="w"> </span><span class="n">export</span><span class="w"> </span><span class="mi">66</span><span class="p">:</span><span class="mi">1</span>
+<span class="w"> </span><span class="n">route</span><span class="o">-</span><span class="n">target</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="mi">66</span><span class="p">:</span><span class="mi">1</span>
+<span class="w"> </span><span class="n">route</span><span class="o">-</span><span class="n">target</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="mi">66</span><span class="p">:</span><span class="mi">2</span>
+<span class="w"> </span><span class="n">route</span><span class="o">-</span><span class="n">target</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="mi">66</span><span class="p">:</span><span class="mi">3</span>
+<span class="n">exit</span>
+
+<span class="n">interface</span><span class="w"> </span><span class="n">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">10.1.1.1</span><span class="w"> </span><span class="mf">255.255.255.255</span>
+<span class="n">exit</span>
+
+<span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">switchport</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">10.12.12.1</span><span class="w"> </span><span class="mf">255.255.255.252</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">shutdown</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">switchport</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">10.13.13.1</span><span class="w"> </span><span class="mf">255.255.255.252</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">shutdown</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">2</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">switchport</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">10.14.14.1</span><span class="w"> </span><span class="mf">255.255.255.252</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">shutdown</span>
+<span class="n">exit</span>
+
+<span class="err">!</span><span class="w"> </span><span class="n">接</span><span class="w"> </span><span class="n">CE1</span><span class="err">：</span><span class="n">先</span><span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">switchport</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">再绑</span><span class="w"> </span><span class="n">VRF</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">最后配</span><span class="w"> </span><span class="n">IP</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">3</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">switchport</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">vrf</span><span class="w"> </span><span class="n">forwarding</span><span class="w"> </span><span class="n">BG1</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">192.168.111.1</span><span class="w"> </span><span class="mf">255.255.255.252</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">shutdown</span>
+<span class="n">exit</span>
+<span class="n">end</span>
+<span class="n">write</span>
+</code></pre></div>
+
+<p>PE2 用 <code>ip vrf BG-Internet</code> + <code>rd 66:3</code>，G0/3 是 <code>192.168.103.2</code>；PE3 用 <code>BG1</code> + G0/3 <code>192.168.111.6</code>；PE4 用 <code>BG2</code> + <code>rd 66:2</code> + G0/3 <code>192.168.121.1</code>。骨干三个口地址严格按上表，对端都是 .2。</p>
+<h3>知识点：VRF 到底是什么</h3>
+<p>VRF 就是<strong>一台设备里的多张独立路由表</strong>。每张表有自己的接口、自己的路由、自己的转发表；一台 PE 上可以同时存在三张表，互相看不到对方。</p>
+<div class="highlight"><pre><span></span><code>全局表：10.12.12.0/30、10.1.1.1/32 ……      ← 骨干地址
+BG1 表：192.168.11.0/24、192.168.111.0/30   ← 总公司私网
+BG2 表：192.168.21.0/24、192.168.121.0/30   ← 分公司私网
+BG-Internet 表：192.168.103.0/30            ← 互联网区
+</code></pre></div>
+
+<p>最容易错的一点：<code>show ip route</code> <strong>永远看不到私网路由</strong>，<code>show ip route vrf BG1</code> <strong>也永远看不到骨干路由</strong>。这不是故障，是 VRF 的定义。</p>
+<p>接口划进 VRF 靠 <code>ip vrf forwarding</code>，绑定之后这个接口收到的包只会查那张表，流量天然隔离。</p>
+<hr>
+<h2>阶段三：承载网 Underlay OSPF 100</h2>
+<p><strong>成果</strong>：四台 PE 两两 Full，任意一台能 ping 通其他三台的 Loopback。</p>
+<p><strong>只宣告全局接口</strong>：6 条骨干 /30 + 各自 Lo0。<strong>绝对不能宣告 VRF 里的 G0/3</strong>，那条链路属于 PE-CE 的 OSPF 11，混进来会串表。</p>
+<div class="highlight"><pre><span></span><code><span class="o">!</span><span class="w"> </span><span class="nv">PE1</span>
+<span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">100</span>
+<span class="w"> </span><span class="nv">router</span><span class="o">-</span><span class="nv">id</span><span class="w"> </span><span class="mi">10</span>.<span class="mi">1</span>.<span class="mi">1</span>.<span class="mi">1</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">10</span>.<span class="mi">1</span>.<span class="mi">1</span>.<span class="mi">1</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">10</span>.<span class="mi">12</span>.<span class="mi">12</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">3</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">10</span>.<span class="mi">13</span>.<span class="mi">13</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">3</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">10</span>.<span class="mi">14</span>.<span class="mi">14</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">3</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="k">exit</span>
+</code></pre></div>
+
+<p>四台结构一样，只换 router-id 与各自的三个网段。验证：</p>
+<div class="highlight"><pre><span></span><code><span class="k">show</span><span class="w"> </span><span class="nv">ip</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="nv">neighbor</span><span class="w">      </span>→<span class="w"> </span><span class="mi">3</span><span class="w"> </span>个邻居，<span class="nv">State</span><span class="w"> </span>全为<span class="w"> </span><span class="nv">FULL</span>
+<span class="nv">ping</span><span class="w"> </span><span class="mi">10</span>.<span class="mi">4</span>.<span class="mi">4</span>.<span class="mi">4</span><span class="w">              </span>→<span class="w"> </span><span class="nv">Lo0</span><span class="w"> </span>互通，<span class="nv">Underlay</span><span class="w"> </span>收敛完成
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>坑</th>
+<th>真因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>邻居停在 <code>INIT</code> / <code>EXSTART</code></td>
+<td>两端 MTU 不一致，或 router-id 重复</td>
+</tr>
+<tr>
+<td>邻居起不来但接口地址正常</td>
+<td>镜像需显式 <code>ip routing</code>；或掩码写成 <code>255.255.255.252</code>（OSPF 要反掩码 <code>0.0.0.3</code>）</td>
+</tr>
+<tr>
+<td>看不到对方的 Lo0/32</td>
+<td>宣告 Lo0 时用了 <code>0.0.0.255</code> 而不是 <code>0.0.0.0</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>阶段四：MPLS 与 LDP</h2>
+<p><strong>成果</strong>：<code>show mpls ldp neighbor</code> 里看到另外三台的 Lo0，<code>show mpls interface</code> 里只有 3 个核心口。</p>
+<p>LDP 的作用一句话：<strong>在相邻设备之间分配和交换标签，让报文进骨干后按标签转发，不再逐跳查路由表</strong>。LDP 会话靠 Lo0 建 TCP 646，所以必须先保证 Lo0 互通。</p>
+<p>四台统一配置：</p>
+<div class="highlight"><pre><span></span><code><span class="nv">configure</span><span class="w"> </span><span class="nv">terminal</span>
+<span class="nv">mpls</span><span class="w"> </span><span class="nv">ip</span>
+<span class="nv">mpls</span><span class="w"> </span><span class="nv">router</span><span class="w"> </span><span class="nv">ldp</span>
+<span class="w"> </span><span class="nv">ldp</span><span class="w"> </span><span class="nv">router</span><span class="o">-</span><span class="nv">id</span><span class="w"> </span><span class="nv">interface</span><span class="w"> </span><span class="nv">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="k">exit</span>
+
+<span class="nv">interface</span><span class="w"> </span><span class="nv">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="nv">label</span><span class="o">-</span><span class="nv">switching</span>
+<span class="w"> </span><span class="nv">mpls</span><span class="w"> </span><span class="nv">ip</span>
+<span class="k">exit</span>
+<span class="nv">interface</span><span class="w"> </span><span class="nv">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
+<span class="w"> </span><span class="nv">label</span><span class="o">-</span><span class="nv">switching</span>
+<span class="w"> </span><span class="nv">mpls</span><span class="w"> </span><span class="nv">ip</span>
+<span class="k">exit</span>
+<span class="nv">interface</span><span class="w"> </span><span class="nv">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">2</span>
+<span class="w"> </span><span class="nv">label</span><span class="o">-</span><span class="nv">switching</span>
+<span class="w"> </span><span class="nv">mpls</span><span class="w"> </span><span class="nv">ip</span>
+<span class="k">exit</span>
+<span class="k">end</span>
+<span class="nv">write</span>
+</code></pre></div>
+
+<p><code>G0/3</code> 不开——那是客户侧链路，且已在 VRF 里，开了会往 CE 发标签。</p>
+<h3>这个镜像的语法差异</h3>
+<p>网上教程大多写 <code>ldp router-id Loopback 0 force</code>，在这个版本上会连错两次：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ldp router-id Loopback 0 force</code></td>
+<td><code>^</code> 指在 <code>force</code> 上，不认识这个关键字</td>
+</tr>
+<tr>
+<td><code>ldp router-id Loopback 0</code></td>
+<td><code>^</code> 指在 <code>0</code> 上，<code>Loopback</code> 被当成完整关键字，后面不能再跟接口号</td>
+</tr>
+<tr>
+<td><strong><code>ldp router-id interface Loopback 0</code></strong></td>
+<td>✅ 必须有 <code>interface</code> 关键字</td>
+</tr>
+</tbody>
+</table>
+<p><code>ldp router-id ?</code> 的帮助里写得很清楚：<code>A.B.C.D</code> 只用于兼容，官方推荐用 <code>interface</code> 形式。</p>
+<p>验证时重点看一处：<code>show mpls summary</code> 里 <code>Total number of mpls interface is 3</code>，列出 Gi0/0、Gi0/1、Gi0/2，<strong>Gi0/3 不在列表</strong>。这条最容易配错——把客户侧接口卷进标签域，虽然不一定立刻报错，但会往 CE 发标签，属于隐患。</p>
+<hr>
+<h2>阶段五：MP-BGP、VPNv4 与 RR</h2>
+<p><strong>成果</strong>：PE2 上 <code>show ip bgp summary</code> 三个邻居的 <code>State/PfxRcd</code> 列是数字，即全部 Established。</p>
+<h3>为什么用 RR</h3>
+<p>VPNv4 默认要求 PE 之间 iBGP 全互联，4 台两两建邻居就是 6 条，漏一条路由就传不全。用 RR 后 PE2 反射路由，其余三台只跟 PE2 建邻居，星型即可。</p>
+<h3>PE2（RR）</h3>
+<div class="highlight"><pre><span></span><code><span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="nx">router</span><span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="mi">65410</span>
+<span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="nx">router</span><span class="o">-</span><span class="nx">id</span><span class="w"> </span><span class="m m-Double">10.2.2.2</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.1.1.1</span><span class="w"> </span><span class="nx">remote</span><span class="o">-</span><span class="k">as</span><span class="w"> </span><span class="mi">65410</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.1.1.1</span><span class="w"> </span><span class="nx">update</span><span class="o">-</span><span class="nx">source</span><span class="w"> </span><span class="nx">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.3.3.3</span><span class="w"> </span><span class="nx">remote</span><span class="o">-</span><span class="k">as</span><span class="w"> </span><span class="mi">65410</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.3.3.3</span><span class="w"> </span><span class="nx">update</span><span class="o">-</span><span class="nx">source</span><span class="w"> </span><span class="nx">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.4.4.4</span><span class="w"> </span><span class="nx">remote</span><span class="o">-</span><span class="k">as</span><span class="w"> </span><span class="mi">65410</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.4.4.4</span><span class="w"> </span><span class="nx">update</span><span class="o">-</span><span class="nx">source</span><span class="w"> </span><span class="nx">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">address</span><span class="o">-</span><span class="nx">family</span><span class="w"> </span><span class="nx">vpnv4</span>
+<span class="w">  </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.1.1.1</span><span class="w"> </span><span class="nx">activate</span>
+<span class="w">  </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.1.1.1</span><span class="w"> </span><span class="nx">send</span><span class="o">-</span><span class="nx">community</span><span class="w"> </span><span class="nx">extended</span>
+<span class="w">  </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.1.1.1</span><span class="w"> </span><span class="nx">route</span><span class="o">-</span><span class="nx">reflector</span><span class="o">-</span><span class="nx">client</span>
+<span class="w">  </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.3.3.3</span><span class="w"> </span><span class="nx">activate</span>
+<span class="w">  </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.3.3.3</span><span class="w"> </span><span class="nx">send</span><span class="o">-</span><span class="nx">community</span><span class="w"> </span><span class="nx">extended</span>
+<span class="w">  </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.3.3.3</span><span class="w"> </span><span class="nx">route</span><span class="o">-</span><span class="nx">reflector</span><span class="o">-</span><span class="nx">client</span>
+<span class="w">  </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.4.4.4</span><span class="w"> </span><span class="nx">activate</span>
+<span class="w">  </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.4.4.4</span><span class="w"> </span><span class="nx">send</span><span class="o">-</span><span class="nx">community</span><span class="w"> </span><span class="nx">extended</span>
+<span class="w">  </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.4.4.4</span><span class="w"> </span><span class="nx">route</span><span class="o">-</span><span class="nx">reflector</span><span class="o">-</span><span class="nx">client</span>
+<span class="w"> </span><span class="nx">exit</span><span class="o">-</span><span class="nx">address</span><span class="o">-</span><span class="nx">family</span>
+<span class="nx">exit</span>
+<span class="nx">end</span>
+<span class="nx">write</span>
+</code></pre></div>
+
+<h3>PE1 / PE3 / PE4（客户端）</h3>
+<div class="highlight"><pre><span></span><code><span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="nx">router</span><span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="mi">65410</span>
+<span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="nx">router</span><span class="o">-</span><span class="nx">id</span><span class="w"> </span><span class="m m-Double">10.1.1.1</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.2.2.2</span><span class="w"> </span><span class="nx">remote</span><span class="o">-</span><span class="k">as</span><span class="w"> </span><span class="mi">65410</span>
+<span class="w"> </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.2.2.2</span><span class="w"> </span><span class="nx">update</span><span class="o">-</span><span class="nx">source</span><span class="w"> </span><span class="nx">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">address</span><span class="o">-</span><span class="nx">family</span><span class="w"> </span><span class="nx">vpnv4</span>
+<span class="w">  </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.2.2.2</span><span class="w"> </span><span class="nx">activate</span>
+<span class="w">  </span><span class="nx">neighbor</span><span class="w"> </span><span class="m m-Double">10.2.2.2</span><span class="w"> </span><span class="nx">send</span><span class="o">-</span><span class="nx">community</span><span class="w"> </span><span class="nx">extended</span>
+<span class="w"> </span><span class="nx">exit</span><span class="o">-</span><span class="nx">address</span><span class="o">-</span><span class="nx">family</span>
+<span class="nx">exit</span>
+<span class="nx">end</span>
+<span class="nx">write</span>
+</code></pre></div>
+
+<p>三台的差别只有 <code>bgp router-id</code>。</p>
+<h3>三个关键点</h3>
+<table>
+<thead>
+<tr>
+<th>要点</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>send-community extended</code> 不能少</td>
+<td>RT 走 BGP 扩展团体属性。漏了这条，邻居能 Established，但 RT 丢了，对端装不进 VRF 表</td>
+</tr>
+<tr>
+<td><code>route-reflector-client</code> 只配在 RR 上</td>
+<td>客户端不配。它只是标记「这个邻居是客户端」</td>
+</tr>
+<tr>
+<td>客户端之间不建邻居</td>
+<td>PE1 不要配 <code>neighbor 10.3.3.3</code>，RR 反射后自然会有</td>
+</tr>
+</tbody>
+</table>
+<h3>VPNv4 是什么</h3>
+<p>一句话：<strong>VPNv4 = RD + IPv4 前缀 + 一组 BGP 扩展团体（主要是 RT）+ 一个 MPLS 标签。</strong></p>
+<p>普通 BGP 只能传「前缀 + 下一跳 + AS_PATH」，三样关键信息带不了：</p>
+<ul>
+<li><strong>RD</strong>：没有 RD，两个客户的 192.168.11.0/24 就是同一条路由，BGP 只留最优那条；</li>
+<li><strong>RT</strong>：没有 RT，对端不知道这条路由该装进哪张 VRF 表；</li>
+<li><strong>标签</strong>：没有标签，报文到了出口 PE 不知道该往哪个 VRF 送。</li>
+</ul>
+<p>所以需要一个新地址族专门传「带这三样东西的路由」，这就是 VPNv4。它不是一个新协议，是 BGP 的地址族，同一条会话里可以同时跑多个 AF。</p>
+<h3>本镜像的 show 命令差异</h3>
+<table>
+<thead>
+<tr>
+<th>想敲的</th>
+<th>实际情况</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>show bgp vpnv4 unicast summary</code></td>
+<td>不存在 <code>summary</code> 子命令，<code>?</code> 只有 <code>all</code>/<code>rd</code>/<code>vrf</code></td>
+</tr>
+<tr>
+<td><code>show ip bgp vpnv4 unicast rd 66:1 ...</code></td>
+<td>不支持 <code>rd</code>，<code>^</code> 直接指在 <code>rd</code> 上</td>
+</tr>
+<tr>
+<td><strong>可用</strong></td>
+<td><code>show ip bgp summary</code> 看会话；<code>show bgp vpnv4 unicast all</code> 看路由；<code>show bgp vpnv4 unicast rd 66:1 &lt;前缀&gt;</code> 看明细</td>
+</tr>
+</tbody>
+</table>
+<p>规则记一条就够：<strong>看会话用 <code>show ip bgp ...</code>，看 VPNv4 路由用 <code>show bgp vpnv4 ...</code></strong>，两组不能混。</p>
+<p>另外别被列名骗了：<code>State/PfxRcd</code> 在 Established 之后显示的是<strong>收到的前缀数量</strong>，不是状态词。看到 <code>0</code> 或 <code>1</code> 才是好消息。</p>
+<p>判断 VPNv4 是否可用，看 <code>show ip bgp neighbors x.x.x.x</code> 里的 <code>Address family VPNv4 Unicast: advertised and received</code>，<strong>不看 PfxRcd 的数字</strong>。数字为 0 只说明「还没有路由进来」。</p>
+<hr>
+<h2>阶段六：PE-CE 的三套 OSPF</h2>
+<p><strong>成果</strong>：每台 PE 在各自 VRF 里与 CE 建立 OSPF 邻居，VRF 表里出现 CE 侧的园区网段。</p>
+<p><strong>核心要点</strong>：这三个 OSPF 进程都挂在 VRF 里，与骨干的 OSPF 100 完全隔离。写法是 <code>router ospf &lt;pid&gt; vrf &lt;VRF名&gt;</code>，少写 <code>vrf</code> 就变成全局进程，直接和 OSPF 100 打架。</p>
+<div class="highlight"><pre><span></span><code><span class="o">!</span><span class="w"> </span><span class="nv">PE1</span><span class="w"> </span>——<span class="w"> </span>总公司
+<span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">11</span><span class="w"> </span><span class="nv">vrf</span><span class="w"> </span><span class="nv">BG1</span>
+<span class="w"> </span><span class="nv">router</span><span class="o">-</span><span class="nv">id</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">111</span>.<span class="mi">1</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">111</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">3</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="k">exit</span>
+
+<span class="o">!</span><span class="w"> </span><span class="nv">PE3</span><span class="w"> </span>——<span class="w"> </span>总公司另一端
+<span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">11</span><span class="w"> </span><span class="nv">vrf</span><span class="w"> </span><span class="nv">BG1</span>
+<span class="w"> </span><span class="nv">router</span><span class="o">-</span><span class="nv">id</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">111</span>.<span class="mi">6</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">111</span>.<span class="mi">4</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">3</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="k">exit</span>
+
+<span class="o">!</span><span class="w"> </span><span class="nv">PE4</span><span class="w"> </span>——<span class="w"> </span>分公司
+<span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">21</span><span class="w"> </span><span class="nv">vrf</span><span class="w"> </span><span class="nv">BG2</span>
+<span class="w"> </span><span class="nv">router</span><span class="o">-</span><span class="nv">id</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">121</span>.<span class="mi">1</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">121</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">3</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="k">exit</span>
+
+<span class="o">!</span><span class="w"> </span><span class="nv">PE2</span><span class="w"> </span>——<span class="w"> </span>互联网区
+<span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">30</span><span class="w"> </span><span class="nv">vrf</span><span class="w"> </span><span class="nv">BG</span><span class="o">-</span><span class="nv">Internet</span>
+<span class="w"> </span><span class="nv">router</span><span class="o">-</span><span class="nv">id</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">103</span>.<span class="mi">2</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">103</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">3</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="k">exit</span>
+</code></pre></div>
+
+<p>CE 侧是普通全局 OSPF（交换机无需 vrf 关键字）：</p>
+<div class="highlight"><pre><span></span><code><span class="o">!</span><span class="w"> </span><span class="nv">HR</span><span class="o">-</span><span class="nv">SW1</span><span class="o">-</span><span class="nv">CE1</span>
+<span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">11</span>
+<span class="w"> </span><span class="nv">router</span><span class="o">-</span><span class="nv">id</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">11</span>.<span class="mi">253</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">111</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">3</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">11</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">255</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="k">exit</span>
+
+<span class="o">!</span><span class="w"> </span><span class="nv">HR</span><span class="o">-</span><span class="nv">SW2</span><span class="o">-</span><span class="nv">CE2</span>
+<span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">11</span>
+<span class="w"> </span><span class="nv">router</span><span class="o">-</span><span class="nv">id</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">1</span>.<span class="mi">2</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">111</span>.<span class="mi">4</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">3</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">11</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">255</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="k">exit</span>
+
+<span class="o">!</span><span class="w"> </span><span class="nv">BR1</span><span class="o">-</span><span class="nv">CE</span>
+<span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">21</span>
+<span class="w"> </span><span class="nv">router</span><span class="o">-</span><span class="nv">id</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">21</span>.<span class="mi">254</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">121</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">3</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">21</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">255</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="k">exit</span>
+
+<span class="o">!</span><span class="w"> </span><span class="nv">GW</span><span class="o">-</span><span class="nv">CE</span>
+<span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">30</span>
+<span class="w"> </span><span class="nv">router</span><span class="o">-</span><span class="nv">id</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">103</span>.<span class="mi">1</span>
+<span class="w"> </span><span class="nv">network</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">103</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">3</span><span class="w"> </span><span class="nv">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="k">exit</span>
+</code></pre></div>
+
+<h3>一个反直觉的拓扑事实：OSPF 11 是链式单域</h3>
+<p>PE1 的 VRF 表里会看到这样一条：</p>
+<div class="highlight"><pre><span></span><code>O 192.168.111.4/30 [110/3] via 192.168.111.2
+</code></pre></div>
+
+<p><code>192.168.111.4/30</code> 是 PE3 的接口段，PE1 却经 CE 侧学到了，cost 还是 3。这说明 <strong>PE1、SW1、SW2、PE3 四台在同一个 OSPF 11 域里</strong>：</p>
+<div class="highlight"><pre><span></span><code>PE1 ── G0/3 (/30) ── SW1 ── VLAN 11 SVI ── Ag1 ── SW2 ── G0/3 (/30) ── PE3
+                                     同一个 VLAN 11 广播域
+</code></pre></div>
+
+<ul>
+<li>PE1/PE3 的 G0/3 是 <code>/30</code> 路由口，不参与 VLAN 11 桥接，所以两台 PE 不能直接建邻居；</li>
+<li>SW1 与 SW2 的 SVI 在同一广播域，彼此建邻居；两台 CE 再各自与近端 PE 建邻居；</li>
+<li>结论：这是一个<strong>串成链的四节点单域</strong>，不是两个独立域。</li>
+</ul>
+<p>由此有两个必须记住的推论：</p>
+<ol>
+<li><strong>CE1 与 CE2 的 router-id 必须不同</strong>（192.168.11.253 / 192.168.1.2），它们确实同域；配成一样会报 <code>%OSPF-4-DUP_RTRID_NBR</code>，邻居起不来。</li>
+<li><strong>阶段七会看到对方的 PE-CE 互联段进 BGP</strong>（如 PE1 收到 192.168.111.4/30）。这不致命，直连路由 AD 更低不会被抢，但表里出现这些 /30 属正常，别当成配错。</li>
+</ol>
+<h3>Router ID 怎么来的</h3>
+<p>OSPF 选 Router ID 有三条规则，按顺序：手工 <code>router-id</code> → 最大的 Loopback 地址 → 最大的物理口地址。</p>
+<p>这个实验里每个 ID 都有理由：</p>
+<table>
+<thead>
+<tr>
+<th>设备</th>
+<th>ID</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PE1~PE4</td>
+<td>10.x.x.x</td>
+<td>Lo0 地址，同时给 OSPF 100 / LDP / BGP 三用</td>
+</tr>
+<tr>
+<td>PE1/PE3 的 VRF OSPF 11</td>
+<td>192.168.111.1 / .6</td>
+<td>用 PE-CE 接口地址，不用 Lo0——VRF 进程看不到全局 Lo0</td>
+</tr>
+<tr>
+<td>SW1 / SW2</td>
+<td>192.168.11.253 / 192.168.1.2</td>
+<td>前者用 SVI，后者故意错开，避免同域撞 ID</td>
+</tr>
+<tr>
+<td>GW-CE</td>
+<td>192.168.103.1</td>
+<td>接口地址，与题目给定输出一致</td>
+</tr>
+<tr>
+<td>BR2</td>
+<td>192.168.31.254</td>
+<td>无 Lo0，取最大物理口，OSPF 邻居表里就显示成这个</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>阶段七：重分布与那个头号坑</h2>
+<p><strong>成果</strong>：每台 PE 的 <code>show bgp vpnv4 unicast all</code> 里能看到自己 VRF 的路由（weight 32768），也能看到别的 PE 发来的路由。</p>
+<h3>配置（四台各一段）</h3>
+<div class="highlight"><pre><span></span><code><span class="p">!</span><span class="w"> </span><span class="nx">PE1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nx">PE3</span><span class="w"> </span><span class="err">——</span><span class="w"> </span><span class="nx">总公司</span><span class="w"> </span><span class="nx">BG1</span>
+<span class="nx">router</span><span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="mi">65410</span>
+<span class="w"> </span><span class="nx">address</span><span class="o">-</span><span class="nx">family</span><span class="w"> </span><span class="nx">ipv4</span><span class="w"> </span><span class="nx">vrf</span><span class="w"> </span><span class="nx">BG1</span>
+<span class="w">  </span><span class="nx">redistribute</span><span class="w"> </span><span class="nx">ospf</span><span class="w"> </span><span class="mi">11</span>
+<span class="w"> </span><span class="nx">exit</span><span class="o">-</span><span class="nx">address</span><span class="o">-</span><span class="nx">family</span>
+<span class="nx">exit</span>
+
+<span class="p">!</span><span class="w"> </span><span class="nx">PE4</span><span class="w"> </span><span class="err">——</span><span class="w"> </span><span class="nx">分公司</span><span class="w"> </span><span class="nx">BG2</span>
+<span class="nx">router</span><span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="mi">65410</span>
+<span class="w"> </span><span class="nx">address</span><span class="o">-</span><span class="nx">family</span><span class="w"> </span><span class="nx">ipv4</span><span class="w"> </span><span class="nx">vrf</span><span class="w"> </span><span class="nx">BG2</span>
+<span class="w">  </span><span class="nx">redistribute</span><span class="w"> </span><span class="nx">ospf</span><span class="w"> </span><span class="mi">21</span>
+<span class="w"> </span><span class="nx">exit</span><span class="o">-</span><span class="nx">address</span><span class="o">-</span><span class="nx">family</span>
+<span class="nx">exit</span>
+
+<span class="p">!</span><span class="w"> </span><span class="nx">PE2</span><span class="w"> </span><span class="err">——</span><span class="w"> </span><span class="nx">互联网区</span>
+<span class="nx">router</span><span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="mi">65410</span>
+<span class="w"> </span><span class="nx">address</span><span class="o">-</span><span class="nx">family</span><span class="w"> </span><span class="nx">ipv4</span><span class="w"> </span><span class="nx">vrf</span><span class="w"> </span><span class="nx">BG</span><span class="o">-</span><span class="nx">Internet</span>
+<span class="w">  </span><span class="nx">redistribute</span><span class="w"> </span><span class="nx">ospf</span><span class="w"> </span><span class="mi">30</span>
+<span class="w"> </span><span class="nx">exit</span><span class="o">-</span><span class="nx">address</span><span class="o">-</span><span class="nx">family</span>
+<span class="nx">exit</span>
+</code></pre></div>
+
+<p><code>address-family ipv4 vrf &lt;名字&gt;</code> 是「本机 VRF 与 BGP 之间的路由进出口」，与 <code>address-family vpnv4</code>（PE 之间传路由）是两个完全不同的 AF，缺一不可。</p>
+<h3>头号坑：不建 BGP VRF 实例，一条都收不到</h3>
+<p>这是整个实验耗时最久的问题，值得单独讲。</p>
+<p><strong>症状</strong>：四台 PE 的 <code>activate</code>、<code>send-community extended</code>、<code>route-reflector-client</code>、<code>route-target import</code> 全部正确；<code>show ip bgp neighbors</code> 显示 <code>Address family VPNv4 Unicast: advertised and received</code>；发送侧 <code>3 announced prefixes</code>，接收侧却是 <code>0 accepted prefixes</code>，<code>show bgp vpnv4 unicast all</code> 整张表空白，连表头都没有，<code>BGP table version</code> 停在 1。</p>
+<p><strong>真因</strong>：这个镜像在<strong>没有配置 <code>address-family ipv4 vrf &lt;名字&gt;</code> 的 VRF 上不做 RT 匹配</strong>。收到的 VPNv4 路由一律被默认的 route-target filter 丢弃——BGP 里压根没有这个 VRF 的实例，它不知道该拿哪张 RT 表去比对。被丢弃的路由<strong>不计入 accepted</strong>，所以计数器看起来就像「一条都没收到」。</p>
+<p>四条 PE 的对照是决定性的：</p>
+<table>
+<thead>
+<tr>
+<th>设备</th>
+<th>当时有没有 <code>address-family ipv4 vrf</code></th>
+<th>VPNv4 表</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PE1</td>
+<td>有（先做了 <code>redistribute ospf 11</code>）</td>
+<td>3 条 ✅</td>
+</tr>
+<tr>
+<td>PE2</td>
+<td>有（<code>redistribute ospf 30</code>）</td>
+<td>4 条 ✅</td>
+</tr>
+<tr>
+<td>PE3</td>
+<td><strong>没有</strong></td>
+<td>空 ❌</td>
+</tr>
+<tr>
+<td>PE4</td>
+<td><strong>没有</strong></td>
+<td>空 ❌</td>
+</tr>
+</tbody>
+</table>
+<p>给 PE3 补上 <code>address-family ipv4 vrf BG1</code> + <code>redistribute ospf 11</code> 之后，<strong>同一秒内 PE1 的 3 条、PE2 的 1 条全部出现</strong>。配置一补、路由立刻进来，说明前面所有「收发不通」的判断都是这个坑造成的假象。</p>
+<p>排查过程中被逐个排除的方向：RR 配置、update-group、client-to-client reflection、cluster-id、<code>route-target both</code>、LDP 标签、下一跳可达性、<code>not in FIB</code>、clear 同步、<code>no bgp default route-target filter</code>（本镜像没这条命令）。</p>
+<p><strong>结论</strong>：以后遇到「邻居 Established + capability advertised and received + 发送侧有 announced + 接收侧 accepted 为 0」，第一个要查的就是<strong>接收侧有没有建 BGP 的 VRF 实例</strong>，而不是去查 RT 或策略。</p>
+<h3>路由引入为什么只做一个方向</h3>
+<p>VRF 里的 OSPF 和 BGP 是两个独立进程，各管各的表，默认互不通信。</p>
+<div class="highlight"><pre><span></span><code>CE1 ──OSPF 11──→ PE1 的 BG1 表 ──BGP VPNv4──→ PE4 的 BG2 表 ──OSPF 21──→ BR1-CE
+        ↑ 这段路由要进 BGP                              ↑ 这段路由要进 CE
+</code></pre></div>
+
+<p>左边必须做：CE 通过 OSPF 告诉 PE「我这有 192.168.11.0/24」，这条路由躺在 BG1 表里，不引入 BGP 就永远出不了这台 PE。</p>
+<p>右边<strong>不能做</strong>：如果反过来把 BGP 重分布进 OSPF，PE 会把自己刚注入的路由从 CE 侧学回来，形成回环；而且 OSPF 的 AD 是 110，比 iBGP 的 200 小，学回来的会压掉真正该用的那条。</p>
+<p>正确的替代方案是<strong>只下发默认路由</strong>：CE 不需要知道远端明细，只需要一条「不知道的都交给 PE」。这就是阶段八。</p>
+<h3>怎么读一条 BGP 条目</h3>
+<p>在 PE3 上查某条前缀的明细：</p>
+<div class="highlight"><pre><span></span><code><span class="k">show</span><span class="w"> </span><span class="nv">bgp</span><span class="w"> </span><span class="nv">vpnv4</span><span class="w"> </span><span class="nv">unicast</span><span class="w"> </span><span class="nv">rd</span><span class="w"> </span><span class="mi">66</span>:<span class="mi">1</span><span class="w"> </span><span class="mi">192</span>.<span class="mi">168</span>.<span class="mi">11</span>.<span class="mi">0</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="mf">10.1.1.1</span><span class="w"> </span><span class="p">(</span><span class="n">metric</span><span class="w"> </span><span class="mf">1</span><span class="p">)</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="mf">10.2.2.2</span><span class="w"> </span><span class="p">(</span><span class="mf">10.1.1.1</span><span class="p">)</span>
+<span class="w">    </span><span class="ow">Or</span><span class="n">igin</span><span class="w"> </span><span class="n">incomplete</span><span class="p">,</span><span class="w"> </span><span class="n">metric</span><span class="w"> </span><span class="mf">2</span><span class="p">,</span><span class="w"> </span><span class="n">localpref</span><span class="w"> </span><span class="mf">100</span><span class="p">,</span><span class="w"> </span><span class="nb">val</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="nb">int</span><span class="n">ernal</span><span class="p">,</span><span class="w"> </span><span class="n">backup</span>
+<span class="w">    </span><span class="n">Extended</span><span class="w"> </span><span class="n">Community</span><span class="p">:</span><span class="w"> </span><span class="n">RT</span><span class="p">:</span><span class="mf">66</span><span class="p">:</span><span class="mf">1</span><span class="w"> </span><span class="n">OSPF</span><span class="w"> </span><span class="n">ROUTER</span><span class="w"> </span><span class="n">ID</span><span class="p">:</span><span class="mf">192.168.111.1</span><span class="p">:</span><span class="mf">0</span>
+<span class="w">    </span><span class="n">mpls</span><span class="w"> </span><span class="n">labels</span><span class="w"> </span><span class="n">in</span><span class="o">/</span><span class="n">out</span><span class="w"> </span><span class="n">nolabel</span><span class="o">/</span><span class="mf">60928</span>
+<span class="w">    </span><span class="ow">Or</span><span class="n">iginator</span><span class="p">:</span><span class="w"> </span><span class="mf">10.1.1.1</span><span class="p">,</span><span class="w"> </span><span class="n">Cluster</span><span class="w"> </span><span class="kr">list</span><span class="p">:</span><span class="w"> </span><span class="mf">10.2.2.2</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>值</th>
+<th>怎么读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>from 10.2.2.2</code></td>
+<td>邻居地址</td>
+<td><strong>真正的来源</strong>，从 PE2 收到</td>
+</tr>
+<tr>
+<td><code>10.1.1.1</code>（行首）</td>
+<td>下一跳</td>
+<td>被 RR <strong>原样保留</strong>的下一跳，不是来源</td>
+</tr>
+<tr>
+<td><code>Originator: 10.1.1.1</code></td>
+<td>原始发起者</td>
+<td>RR 添加：这条路由最初由 PE1 产生</td>
+</tr>
+<tr>
+<td><code>Cluster list: 10.2.2.2</code></td>
+<td>经过的 RR</td>
+<td>RR 添加：中途经过了 cluster-id 为 10.2.2.2 的反射器</td>
+</tr>
+<tr>
+<td><code>internal</code></td>
+<td>iBGP</td>
+<td>同一 AS 内</td>
+</tr>
+<tr>
+<td><code>backup</code></td>
+<td>备份</td>
+<td>该前缀有更优路径（本机 best 那条），此条降级</td>
+</tr>
+<tr>
+<td><code>mpls labels in/out</code></td>
+<td>标签</td>
+<td>out 的 60928 是发给邻居时用的出标签</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>Originator</code> 与 <code>Cluster list</code> 是路由反射的身份证</strong>：普通 iBGP 邻居之间直接传路由时不会带这两个字段，只有 RR 转发时才添加。判断「这条是反射来的还是直连邻居给的」，看这两个字段最快。</p>
+<p>同前缀另一条：</p>
+<div class="highlight"><pre><span></span><code><span class="mf">192.168.111.5</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="mf">0.0.0.0</span><span class="w"> </span><span class="p">(</span><span class="mf">10.3.3.3</span><span class="p">)</span>
+<span class="w">    </span><span class="n">weight</span><span class="w"> </span><span class="mf">32768</span><span class="p">,</span><span class="w"> </span><span class="nb">val</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">sourced</span><span class="p">,</span><span class="w"> </span><span class="n">best</span>
+</code></pre></div>
+
+<p><code>from 0.0.0.0</code> + <code>sourced</code> + <code>weight 32768</code> 三个特征同时出现，就是<strong>本机产生</strong>。它和上面那条反射路由是同一前缀的两个来源，本机产生的 best、反射来的 backup——这正是 Weight 在起作用。</p>
+<h3>管理距离决定谁赢</h3>
+<table>
+<thead>
+<tr>
+<th>路由来源</th>
+<th>默认 AD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直连</td>
+<td>0</td>
+</tr>
+<tr>
+<td>静态</td>
+<td>1</td>
+</tr>
+<tr>
+<td>eBGP</td>
+<td>20</td>
+</tr>
+<tr>
+<td>OSPF</td>
+<td>110</td>
+</tr>
+<tr>
+<td>iBGP</td>
+<td>200</td>
+</tr>
+</tbody>
+</table>
+<p>三个现象都由这张表解释：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>解释</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PE3 的 192.168.11.0/24 显示成 <code>O</code> 而不是 <code>B</code></td>
+<td>同时有 OSPF 11（110）和 iBGP（200）两种来源，OSPF 赢</td>
+</tr>
+<tr>
+<td>PE4 的同一前缀显示成 <code>B</code></td>
+<td>它没有 OSPF 11 关系，只有 BGP 一条来源</td>
+</tr>
+<tr>
+<td>PE3 本地重分布的那条仍是首选</td>
+<td>本机产生的 BGP 路由 Weight 固定 32768，Weight 是选路第一优先项</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>阶段八：默认路由链与打环</h2>
+<p><strong>目标</strong>：三张 VRF 里都出现 <code>B 0.0.0.0/0</code>，各 CE 的 OSPF 里出现 <code>O*E2 0.0.0.0/0</code>，PC 能 ping 通 114.114.114.114。</p>
+<p><strong>方向搞反就全废</strong>：默认路由是<strong>从 Internet 逐跳往里推</strong>的，不是从里往外指。</p>
+<div class="highlight"><pre><span></span><code>Internet (100.100.1.254)
+   ↑ 静态默认
+GW-CE (100.100.1.1)  ──OSPF 30 default-information originate──▶  PE2
+PE2  VRF BG-Internet ──注入 BGP 的 VRF AF──▶ VPNv4 (RT 66:3)
+PE1/PE3/PE4 各 VRF 收到 B 0.0.0.0/0 ──default-information originate──▶ 各 CE
+</code></pre></div>
+
+<h3>五台设备，CE 一台都不用动</h3>
+<table>
+<thead>
+<tr>
+<th>设备</th>
+<th>配什么</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GW-CE</td>
+<td>静态默认 + <code>router ospf 30</code> 下 <code>default-information originate</code></td>
+<td>默认的源头</td>
+</tr>
+<tr>
+<td>PE2</td>
+<td><code>address-family ipv4 vrf BG-Internet</code> 下注入默认</td>
+<td>把默认变成 VPNv4 前缀</td>
+</tr>
+<tr>
+<td>PE1</td>
+<td><code>router ospf 11 vrf BG1</code> 下 <code>default-information originate</code></td>
+<td>下发给总公司 CE</td>
+</tr>
+<tr>
+<td>PE3</td>
+<td>同上</td>
+<td>另一台接入，<strong>不能漏</strong></td>
+</tr>
+<tr>
+<td>PE4</td>
+<td><code>router ospf 21 vrf BG2</code> 下 <code>default-information originate</code></td>
+<td>下发给分公司 CE</td>
+</tr>
+</tbody>
+</table>
+<p>漏了 PE3 的后果很典型：挂在 SW2 下面的终端没有默认路由，挂在 SW1 下面的正常——「一半好一半坏」，最容易误判成链路问题。</p>
+<div class="highlight"><pre><span></span><code><span class="o">!</span><span class="w"> </span><span class="nv">GW</span><span class="o">-</span><span class="nv">CE</span>
+<span class="nv">ip</span><span class="w"> </span><span class="nv">route</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span><span class="w"> </span><span class="mi">100</span>.<span class="mi">100</span>.<span class="mi">1</span>.<span class="mi">254</span>
+<span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">30</span>
+<span class="w"> </span><span class="nv">default</span><span class="o">-</span><span class="nv">information</span><span class="w"> </span><span class="nv">originate</span>
+<span class="k">exit</span>
+
+<span class="o">!</span><span class="w"> </span><span class="nv">PE1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nv">PE3</span>
+<span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">11</span><span class="w"> </span><span class="nv">vrf</span><span class="w"> </span><span class="nv">BG1</span>
+<span class="w"> </span><span class="nv">default</span><span class="o">-</span><span class="nv">information</span><span class="w"> </span><span class="nv">originate</span>
+<span class="k">exit</span>
+
+<span class="o">!</span><span class="w"> </span><span class="nv">PE4</span>
+<span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">21</span><span class="w"> </span><span class="nv">vrf</span><span class="w"> </span><span class="nv">BG2</span>
+<span class="w"> </span><span class="nv">default</span><span class="o">-</span><span class="nv">information</span><span class="w"> </span><span class="nv">originate</span>
+<span class="k">exit</span>
+</code></pre></div>
+
+<p><code>default-information originate</code> 的逻辑：<strong>本机路由表里有默认路由时，把它作为 <code>O*E2 0.0.0.0/0</code> 宣告进 OSPF</strong>。所以静态默认必须先配，顺序反了这条命令什么也不做。<strong>不要加 <code>always</code></strong>——它会无条件下发，把「VPN 侧默认没通」这个故障掩盖成「能上网但路由表看着正常」。</p>
+<h3>本镜像的坑：AF 下的 originate 无效</h3>
+<p>在 <code>address-family ipv4 vrf BG-Internet</code> 下敲 <code>default-information originate</code>，提示符进入 <code>(config-router-af)#</code>、无报错、<code>write</code> 也成功，但：</p>
+<div class="highlight"><pre><span></span><code>BGP table version is 1        ← 表版本没动
+Total number of prefixes 6    ← 一条没多，没有 0.0.0.0/0
+</code></pre></div>
+
+<p>而 VRF 路由表里<strong>确实有</strong> <code>O*E2 0.0.0.0/0 via 192.168.103.1</code>。命令位置没错、默认也存在，是这个镜像不认这种来源——大概率只接受本机静态默认，不接受 OSPF 外部学来的 <code>O*E2</code>。</p>
+<p>有效写法（三行）：</p>
+<div class="highlight"><pre><span></span><code><span class="nx">ip</span><span class="w"> </span><span class="nx">route</span><span class="w"> </span><span class="nx">vrf</span><span class="w"> </span><span class="nx">BG</span><span class="o">-</span><span class="nx">Internet</span><span class="w"> </span><span class="m m-Double">0.0.0.0</span><span class="w"> </span><span class="m m-Double">0.0.0.0</span><span class="w"> </span><span class="m m-Double">192.168.103.1</span>
+<span class="nx">router</span><span class="w"> </span><span class="nx">bgp</span><span class="w"> </span><span class="mi">65410</span>
+<span class="w"> </span><span class="nx">address</span><span class="o">-</span><span class="nx">family</span><span class="w"> </span><span class="nx">ipv4</span><span class="w"> </span><span class="nx">vrf</span><span class="w"> </span><span class="nx">BG</span><span class="o">-</span><span class="nx">Internet</span>
+<span class="w">  </span><span class="nx">redistribute</span><span class="w"> </span><span class="nx">static</span>
+<span class="w"> </span><span class="nx">exit</span><span class="o">-</span><span class="nx">address</span><span class="o">-</span><span class="nx">family</span>
+</code></pre></div>
+
+<p>生效后：</p>
+<div class="highlight"><pre><span></span><code>show ip route vrf BG-Internet
+S*  0.0.0.0/0 [1/0] via 192.168.103.1        ← O*E2 被 AD 更小的静态压掉，正常
+
+show bgp vpnv4 unicast all
+Route Distinguisher: 66:3
+*&gt;  0.0.0.0/0    192.168.103.1   0    32768    ?
+</code></pre></div>
+
+<p>两个判读点：</p>
+<table>
+<thead>
+<tr>
+<th>看到</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Weight 32768</code></td>
+<td>本机重分布产生，不用怀疑来源</td>
+</tr>
+<tr>
+<td><code>Next Hop 192.168.103.1</code> 而不是 <code>0.0.0.0</code></td>
+<td>重分布保留静态路由的下一跳；发给 iBGP 邻居时会被改写成 PE2 的 Lo0，所以 PE1 那边看到 <code>B* via 10.2.2.2</code> 才是正常的</td>
+</tr>
+</tbody>
+</table>
+<h3>核心故障：PE 从 CE 侧学回默认，形成环路</h3>
+<p>配完上面的 originate 之后，PE1 上出现了这个：</p>
+<div class="highlight"><pre><span></span><code>Gateway of last resort is 192.168.111.2      ← 指向 CE1，不是指向 VPN
+O*E2  0.0.0.0/0 [110/1] via 192.168.111.2
+</code></pre></div>
+
+<p>而 SW1 上的默认恰好反向指向 PE1：</p>
+<div class="highlight"><pre><span></span><code>O*E2  0.0.0.0/0 [110/1] via 192.168.111.1
+</code></pre></div>
+
+<p>两台设备的默认互相指，去往任何未知目的地的包会在 PE1 ↔ SW1 之间来回弹到 TTL 耗尽。</p>
+<p><strong>真因</strong>：<code>default-information originate</code> 是在<strong>整个 OSPF 11 域</strong>里泛洪的。PE1 与 PE3 都配了这条，两家都往同一个域注入 <code>O E2 0.0.0.0/0</code>；于是 PE1 会通过 SW1 收到 <strong>PE3 注入</strong>的那条（下一跳变成 192.168.111.2）。而 OSPF 的 AD 是 110、iBGP 是 200，OSPF 赢，就把本该用的 <code>B* via 10.2.2.2</code> 压掉了。</p>
+<p><strong>修法：让 PE 拒收从 CE 侧学来的默认</strong>（两台 PE 各配一遍）：</p>
+<div class="highlight"><pre><span></span><code><span class="nv">access</span><span class="o">-</span><span class="nv">list</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="nv">deny</span><span class="w"> </span><span class="nv">host</span><span class="w"> </span><span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>.<span class="mi">0</span>
+<span class="nv">access</span><span class="o">-</span><span class="nv">list</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="nv">permit</span><span class="w"> </span><span class="nv">any</span>
+<span class="nv">router</span><span class="w"> </span><span class="nv">ospf</span><span class="w"> </span><span class="mi">11</span><span class="w"> </span><span class="nv">vrf</span><span class="w"> </span><span class="nv">BG1</span>
+<span class="w"> </span><span class="nv">distribute</span><span class="o">-</span><span class="nv">list</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="nv">in</span>
+<span class="k">exit</span>
+</code></pre></div>
+
+<p>三个必须理解的点：</p>
+<table>
+<thead>
+<tr>
+<th>要点</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>deny host 0.0.0.0</code> 只挡默认</td>
+<td><code>permit any</code> 兜底，192.168.11.0/24、192.168.111.4/30 照收</td>
+</tr>
+<tr>
+<td><strong><code>distribute-list in</code> 只影响本机路由表，不影响 LSA 泛洪</strong></td>
+<td>所以 SW1/SW2 依然能从 LSDB 学到 <code>O*E2 0.0.0.0/0</code>，CE 侧的默认不会丢</td>
+</tr>
+<tr>
+<td>过滤后 <code>B*</code> 自动浮上来</td>
+<td>PE 的 VRF 表里 O 没了，AD 200 的 iBGP 成为唯一来源</td>
+</tr>
+</tbody>
+</table>
+<p>修复后：</p>
+<div class="highlight"><pre><span></span><code>Gateway of last resort is 10.2.2.2 to network 0.0.0.0
+B*  0.0.0.0/0 [200/0] via 10.2.2.2
+</code></pre></div>
+
+<p>CE 侧不受影响：</p>
+<div class="highlight"><pre><span></span><code>SW1  show ip route → O*E2 0.0.0.0/0 [110/1] via 192.168.111.1     ✅ 仍指向 PE1
+</code></pre></div>
+
+<p>方向理顺：<strong>PE 从 VPN 拿默认（B<em>），CE 从 PE 拿默认（O</em>E2）</strong>，两者不再互相指。</p>
+<hr>
+<h2>阶段九：GRE 站点与双 NAT</h2>
+<p><strong>成果</strong>：BR2 与 GW-CE 之间 GRE 隧道通、OSPF 31 邻居 Full；BR2-PC 能 ping 通 192.168.11.1（走隧道→VPN），也能 ping 通 114.114.114.114（走 NAT）。</p>
+<h3>数据流向先搞清</h3>
+<div class="highlight"><pre><span></span><code>BR2-PC(192.168.31.1) ──► BR2 G0/1 ──► 隧道 ──► GW-CE ──► PE2(VRF) ──► VPNv4 ──► PE1 ──► HR-PC
+BR2-PC(192.168.31.1) ──► BR2 G0/0 ──► NAT ──► Internet(114.114.114.114)
+</code></pre></div>
+
+<ul>
+<li><strong>去私网走隧道</strong>（G0/1 → Tunnel 1），因为 192.168.11.0/24 有更明细的 OSPF 31 路由；</li>
+<li><strong>去 Internet 走 G0/0</strong>，因为静态默认（AD 1）比隧道里学来的 <code>O*E2</code>（AD 110）更优；</li>
+<li>两条路各走各的，靠「明细 vs 默认」自然分流。</li>
+</ul>
+<h3>第一个坑：Internet 设备根本没有预配置</h3>
+<p>规划文档原本写的是「Internet 预配置、不可改」，实测是<strong>空设备</strong>——接口地址、Loopback 全要自己敲。</p>
+<p>不配的后果非常隐蔽：</p>
+<div class="highlight"><pre><span></span><code><span class="nv">GW</span><span class="o">-</span><span class="nv">CE</span>：<span class="nv">G0</span><span class="o">/</span><span class="mi">5</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span>.<span class="mi">100</span>.<span class="mi">1</span>.<span class="mi">1</span><span class="o">/</span><span class="mi">24</span>，状态<span class="w"> </span><span class="nv">up</span><span class="o">/</span><span class="nv">up</span><span class="w">     </span>←<span class="w"> </span>一切看起来正常
+<span class="nv">GW</span><span class="o">-</span><span class="nv">CE</span>：<span class="nv">ping</span><span class="w"> </span><span class="mi">100</span>.<span class="mi">100</span>.<span class="mi">1</span>.<span class="mi">254</span><span class="w">                     </span>←<span class="w"> </span>不通
+<span class="nv">GW</span><span class="o">-</span><span class="nv">CE</span>：<span class="k">show</span><span class="w"> </span><span class="nv">arp</span><span class="w"> </span>→<span class="w"> </span><span class="mi">100</span>.<span class="mi">100</span>.<span class="mi">1</span>.<span class="mi">254</span><span class="w"> </span><span class="o">&lt;</span><span class="nv">Incomplete</span><span class="o">&gt;</span><span class="w">  </span>←<span class="w"> </span>对端不回应<span class="w"> </span><span class="nv">ARP</span>
+</code></pre></div>
+
+<p>链路 up、地址对、网段对、掩码对，唯独对端是空的。<strong>「直连邻居 ping 不通 + ARP Incomplete」的第一嫌疑永远是对端设备没配或没开。</strong></p>
+<div class="highlight"><pre><span></span><code><span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="nx">hostname</span><span class="w"> </span><span class="nx">Internet</span>
+<span class="nx">ip</span><span class="w"> </span><span class="nx">routing</span>
+
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">5</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">switchport</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">100.100.1.254</span><span class="w"> </span><span class="m m-Double">255.255.255.0</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+
+<span class="kd">interface</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">switchport</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">100.100.3.254</span><span class="w"> </span><span class="m m-Double">255.255.255.0</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+
+<span class="kd">interface</span><span class="w"> </span><span class="nx">Loopback</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">114.114.114.114</span><span class="w"> </span><span class="m m-Double">255.255.255.255</span>
+<span class="nx">exit</span>
+<span class="nx">end</span>
+<span class="nx">write</span>
+</code></pre></div>
+
+<p>两个实测细节：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>真因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>show ip interface brief</code> 只有 <code>VLAN 1</code>，看不到 G0/5 / G0/0</td>
+<td>物理口是<strong>二层口</strong>，必须先 <code>no switchport</code></td>
+</tr>
+<tr>
+<td>Internet 上 ping 100.100.1.254（自己的地址）5/5</td>
+<td><strong>不能作为连通性证据</strong>——ping 本机地址走内部回环，链路断了也通</td>
+</tr>
+</tbody>
+</table>
+<p>真正的判据必须<strong>从对端 ping 过来</strong>：GW-CE <code>ping 100.100.1.254</code> 5/5、BR2 <code>ping 100.100.3.254</code> 5/5，才算公网段落地。</p>
+<p>这台设备<strong>不需要默认路由</strong>——它只有两个直连网段，两个方向都直连可达；给它加默认反而可能在 NAT 缺失时把私网流量绕回来。</p>
+<h3>第二个坑：GW-CE 的 OSPF 31 漏了隧道网段</h3>
+<p>GW-CE 建隧道：</p>
+<div class="highlight"><pre><span></span><code><span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">Tunnel</span><span class="w"> </span><span class="mi">1</span>
+<span class="w"> </span><span class="nx">tunnel</span><span class="w"> </span><span class="nx">mode</span><span class="w"> </span><span class="nx">gre</span><span class="w"> </span><span class="nx">ip</span>
+<span class="w"> </span><span class="nx">tunnel</span><span class="w"> </span><span class="nx">source</span><span class="w"> </span><span class="nx">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">5</span>
+<span class="w"> </span><span class="nx">tunnel</span><span class="w"> </span><span class="nx">destination</span><span class="w"> </span><span class="m m-Double">100.100.3.1</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">192.168.104.1</span><span class="w"> </span><span class="m m-Double">255.255.255.252</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+
+<span class="p">!</span><span class="w"> </span><span class="nx">把总公司</span><span class="err">、</span><span class="nx">分公司的网段指给</span><span class="w"> </span><span class="nx">PE2</span><span class="err">（</span><span class="nx">GW</span><span class="o">-</span><span class="nx">CE</span><span class="w"> </span><span class="nx">没有</span><span class="w"> </span><span class="nx">BGP</span><span class="err">，</span><span class="nx">只能静态</span><span class="err">）</span>
+<span class="nx">ip</span><span class="w"> </span><span class="nx">route</span><span class="w"> </span><span class="m m-Double">192.168.11.0</span><span class="w"> </span><span class="m m-Double">255.255.255.0</span><span class="w"> </span><span class="m m-Double">192.168.103.2</span>
+<span class="nx">ip</span><span class="w"> </span><span class="nx">route</span><span class="w"> </span><span class="m m-Double">192.168.21.0</span><span class="w"> </span><span class="m m-Double">255.255.255.0</span><span class="w"> </span><span class="m m-Double">192.168.103.2</span>
+
+<span class="nx">router</span><span class="w"> </span><span class="nx">ospf</span><span class="w"> </span><span class="mi">31</span>
+<span class="w"> </span><span class="nx">router</span><span class="o">-</span><span class="nx">id</span><span class="w"> </span><span class="m m-Double">192.168.103.1</span>
+<span class="w"> </span><span class="nx">network</span><span class="w"> </span><span class="m m-Double">192.168.104.0</span><span class="w"> </span><span class="m m-Double">0.0.0.3</span><span class="w"> </span><span class="nx">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">redistribute</span><span class="w"> </span><span class="nx">static</span><span class="w"> </span><span class="nx">subnets</span>
+<span class="nx">exit</span>
+<span class="nx">end</span>
+<span class="nx">write</span>
+</code></pre></div>
+
+<p>隧道通了、两边都能 ping 通隧道对端，但 OSPF 31 一个邻居都没有：</p>
+<table>
+<thead>
+<tr>
+<th>检查点</th>
+<th>结果</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GW-CE <code>show ip ospf interface brief</code></td>
+<td>只有 <code>G0/3</code>（PID 30），没有 Tunnel 1</td>
+<td>OSPF 31 进程存在但没有接口</td>
+</tr>
+<tr>
+<td>BR2 <code>show ip ospf interface brief</code></td>
+<td>Tunnel 1 在 PID 31、Area 0、Point-To-Point，<code>Nbrs 0/0</code></td>
+<td>本端正常，对端不响应</td>
+</tr>
+</tbody>
+</table>
+<p>补上 <code>network 192.168.104.0 0.0.0.3 area 0</code> 后，日志立刻出现：</p>
+<div class="highlight"><pre><span></span><code><span class="c">%OSPF-5-ADJCHG: Process 31, Nbr 192.168.31.254-Tunnel 1 from Loading to Full, LoadingDone.</span>
+</code></pre></div>
+
+<p><strong>结论</strong>：OSPF 30 与 OSPF 31 是两个完全独立的进程，各自维护接口表、邻居表、LSDB。G0/3 属于进程 30，不代表 Tunnel 1 会自动进入进程 31——必须显式宣告。</p>
+<p>另外注意一个时序陷阱：<code>show ip ospf neighbor</code> 敲在邻居起来之前的瞬间会得到 <code>0 Neighbors</code>，而随后的日志才打印 <code>Loading to Full</code>。<strong>命令与日志的时序会骗人</strong>，重新敲一次 <code>show</code> 即可。</p>
+<h3>第三个坑：两台 PC 各有一套主机配置错误</h3>
+<p>这台拓扑的两台 PC 都用 IOL 路由器模拟，<strong>必须显式关路由</strong>：</p>
+<div class="highlight"><pre><span></span><code><span class="p">!</span><span class="w"> </span><span class="nx">HR</span><span class="o">-</span><span class="nx">PC</span>
+<span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="nx">no</span><span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">routing</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">Ethernet0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">192.168.11.1</span><span class="w"> </span><span class="m m-Double">255.255.255.0</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="nx">ip</span><span class="w"> </span><span class="k">default</span><span class="o">-</span><span class="nx">gateway</span><span class="w"> </span><span class="m m-Double">192.168.11.254</span>
+<span class="nx">end</span>
+
+<span class="p">!</span><span class="w"> </span><span class="nx">BR2</span><span class="o">-</span><span class="nx">PC</span>
+<span class="nx">configure</span><span class="w"> </span><span class="nx">terminal</span>
+<span class="nx">no</span><span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">routing</span>
+<span class="kd">interface</span><span class="w"> </span><span class="nx">Ethernet0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="nx">ip</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="m m-Double">192.168.31.1</span><span class="w"> </span><span class="m m-Double">255.255.255.0</span>
+<span class="w"> </span><span class="nx">no</span><span class="w"> </span><span class="nx">shutdown</span>
+<span class="nx">exit</span>
+<span class="nx">ip</span><span class="w"> </span><span class="k">default</span><span class="o">-</span><span class="nx">gateway</span><span class="w"> </span><span class="m m-Double">192.168.31.254</span>
+<span class="nx">end</span>
+</code></pre></div>
+
+<p>这次踩的完整链条：</p>
+<ol>
+<li>HR-PC 的 <code>ip default-gateway</code> 被写成 <code>192.168.31.254</code>（BR2-PC 的网关，两台 PC 抄配置串了）；</li>
+<li>而且 HR-PC <strong>没有 <code>no ip routing</code></strong>；</li>
+<li>现象：BR2-PC <code>ping 192.168.11.254</code> 5/5（VRRP 网关在交换机上，不经过 HR-PC）；HR-PC <code>ping 192.168.31.1</code> 0/5；BR2-PC <code>traceroute 192.168.11.1</code> 能到第 5 跳 CE1，第 6 跳 <code>* * *</code>。</li>
+</ol>
+<p><strong>三条同时成立，就说明「网络通、主机错」</strong>，不要去查 VPNv4 或 RT。</p>
+<p>问题出在 <code>ip default-gateway</code> 的生效条件：<strong>只要 <code>ip routing</code> 还开着，这条命令就完全不起作用</strong>。设备会用自己的路由表转发，表里没有目标网段就直接丢弃，永远不会把包交给网关。所以网关那行写什么都白费。</p>
+<p>修法只有两步：改对网关 + <code>no ip routing</code>。改完立刻：</p>
+<div class="highlight"><pre><span></span><code>HR-PC# ping 192.168.31.1
+!!!!.  Success rate is 80 percent (4/5)
+</code></pre></div>
+
+<p><code>4/5</code> 不是故障：首个包到达 BR2 时，G0/1 上还没有对端的 ARP 表项，解析耗时超过了 ICMP 首包时限。<strong>首包丢、后续全通</strong>是「新流量第一次经过一段二层网络」的标准现象。</p>
+<h3>BR2 的完整配置</h3>
+<div class="highlight"><pre><span></span><code><span class="n">configure</span><span class="w"> </span><span class="n">terminal</span>
+<span class="n">hostname</span><span class="w"> </span><span class="n">BR2</span>
+<span class="n">ip</span><span class="w"> </span><span class="n">routing</span>
+
+<span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">switchport</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">100.100</span><span class="o">.</span><span class="mf">3.1</span><span class="w"> </span><span class="mf">255.255</span><span class="o">.</span><span class="mf">255.0</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">nat</span><span class="w"> </span><span class="n">outside</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">shutdown</span>
+<span class="n">exit</span>
+
+<span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">1</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">switchport</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">31.254</span><span class="w"> </span><span class="mf">255.255</span><span class="o">.</span><span class="mf">255.0</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">nat</span><span class="w"> </span><span class="n">inside</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">shutdown</span>
+<span class="n">exit</span>
+
+<span class="n">interface</span><span class="w"> </span><span class="n">Tunnel</span><span class="w"> </span><span class="mi">1</span>
+<span class="w"> </span><span class="n">tunnel</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="n">gre</span><span class="w"> </span><span class="n">ip</span>
+<span class="w"> </span><span class="n">tunnel</span><span class="w"> </span><span class="n">source</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span>
+<span class="w"> </span><span class="n">tunnel</span><span class="w"> </span><span class="n">destination</span><span class="w"> </span><span class="mf">100.100</span><span class="o">.</span><span class="mf">1.1</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">address</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">104.2</span><span class="w"> </span><span class="mf">255.255</span><span class="o">.</span><span class="mf">255.252</span>
+<span class="w"> </span><span class="n">no</span><span class="w"> </span><span class="n">shutdown</span>
+<span class="n">exit</span>
+
+<span class="n">ip</span><span class="w"> </span><span class="n">route</span><span class="w"> </span><span class="mf">0.0</span><span class="o">.</span><span class="mf">0.0</span><span class="w"> </span><span class="mf">0.0</span><span class="o">.</span><span class="mf">0.0</span><span class="w"> </span><span class="mf">100.100</span><span class="o">.</span><span class="mf">3.254</span>
+
+<span class="n">router</span><span class="w"> </span><span class="n">ospf</span><span class="w"> </span><span class="mi">31</span>
+<span class="w"> </span><span class="n">router</span><span class="o">-</span><span class="n">id</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">31.254</span>
+<span class="w"> </span><span class="n">network</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">104.0</span><span class="w"> </span><span class="mf">0.0</span><span class="o">.</span><span class="mf">0.3</span><span class="w"> </span><span class="n">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="n">network</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">31.0</span><span class="w"> </span><span class="mf">0.0</span><span class="o">.</span><span class="mf">0.255</span><span class="w"> </span><span class="n">area</span><span class="w"> </span><span class="mi">0</span>
+<span class="n">exit</span>
+
+<span class="o">!</span><span class="w"> </span><span class="n">NAT</span><span class="err">：只让</span><span class="w"> </span><span class="mi">31</span><span class="w"> </span><span class="err">网段出去，私网互访不翻译</span>
+<span class="n">access</span><span class="o">-</span><span class="n">list</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">deny</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">11.0</span><span class="w"> </span><span class="mf">0.0</span><span class="o">.</span><span class="mf">0.255</span>
+<span class="n">access</span><span class="o">-</span><span class="n">list</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">deny</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">21.0</span><span class="w"> </span><span class="mf">0.0</span><span class="o">.</span><span class="mf">0.255</span>
+<span class="n">access</span><span class="o">-</span><span class="n">list</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">permit</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">31.0</span><span class="w"> </span><span class="mf">0.0</span><span class="o">.</span><span class="mf">0.255</span>
+<span class="n">ip</span><span class="w"> </span><span class="n">nat</span><span class="w"> </span><span class="n">inside</span><span class="w"> </span><span class="n">source</span><span class="w"> </span><span class="n">list</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">0</span><span class="w"> </span><span class="n">overload</span>
+<span class="n">end</span>
+<span class="n">write</span>
+</code></pre></div>
+
+<p>四个要点：</p>
+<ol>
+<li><strong>隧道两端互为源/目的</strong>：GW-CE 源 G0/5（100.100.1.1）→ 目的 100.100.3.1；BR2 源 G0/0（100.100.3.1）→ 目的 100.100.1.1。写反了隧道起不来。</li>
+<li><strong><code>ip nat inside</code> 只配在 G0/1，<code>outside</code> 只配在 G0/0</strong>。隧道口不配 NAT——私网互访本来就该原样过隧道。</li>
+<li><strong>NAT ACL 先 deny 11/21 再 permit 31</strong>。<code>ip nat inside source</code> 只翻译 permit 的；排除两个私网段，防止私网互访被翻译成 100.100.3.1。</li>
+<li><strong>BR2 不要配 Loopback</strong>。计划里的 Lo0 是 192.168.31.254/32，与 G0/1 的 192.168.31.254/24 同址，会直接报 <code>%IP-4-ADDRCONFLICT</code>。</li>
+</ol>
+<h3>第四个坑：总部上网还需要 GW-CE 做 NAT</h3>
+<p>站点由 BR2 自己 NAT，没问题。但 HR-PC 与 BR1-PC 的流量是从 PE 侧经 GW-CE 出 Internet 的，源地址是 192.168.11.x / 192.168.21.x，Internet 设备没有这两个网段的路由，回程会丢。</p>
+<div class="highlight"><pre><span></span><code><span class="n">configure</span><span class="w"> </span><span class="n">terminal</span>
+<span class="n">access</span><span class="o">-</span><span class="n">list</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="n">permit</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">11.0</span><span class="w"> </span><span class="mf">0.0</span><span class="o">.</span><span class="mf">0.255</span>
+<span class="n">access</span><span class="o">-</span><span class="n">list</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="n">permit</span><span class="w"> </span><span class="mf">192.168</span><span class="o">.</span><span class="mf">21.0</span><span class="w"> </span><span class="mf">0.0</span><span class="o">.</span><span class="mf">0.255</span>
+
+<span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">3</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">nat</span><span class="w"> </span><span class="n">inside</span>
+<span class="n">exit</span>
+<span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">5</span>
+<span class="w"> </span><span class="n">ip</span><span class="w"> </span><span class="n">nat</span><span class="w"> </span><span class="n">outside</span>
+<span class="n">exit</span>
+
+<span class="n">ip</span><span class="w"> </span><span class="n">nat</span><span class="w"> </span><span class="n">inside</span><span class="w"> </span><span class="n">source</span><span class="w"> </span><span class="n">list</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="n">interface</span><span class="w"> </span><span class="n">GigabitEthernet</span><span class="w"> </span><span class="mi">0</span><span class="o">/</span><span class="mi">5</span><span class="w"> </span><span class="n">overload</span>
+<span class="n">end</span>
+<span class="n">write</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>要点</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>inside = G0/3（朝 PE2），outside = G0/5（朝 Internet）</td>
+<td>配反则 NAT 不生效，现象是「能 ping 通网关、不能上网」</td>
+</tr>
+<tr>
+<td>ACL 只 permit 11/21 两个私网段</td>
+<td><strong>不要</strong> permit 192.168.31.0/24，站点流量在 BR2 就被翻译了</td>
+</tr>
+<tr>
+<td>隧道口不配 NAT</td>
+<td>私网互访走隧道，翻译了会破坏源地址</td>
+</tr>
+</tbody>
+</table>
+<h3>NAT 表空不等于 NAT 没生效</h3>
+<p><code>ping 114.114.114.114</code> 通了，但 <code>show ip nat translations</code> 是空表——这是正常的。</p>
+<p>原因在 ICMP 的 NAT 映射机制：TCP/UDP 靠端口号标识会话，翻译能维持很久（TCP 86400 秒、UDP 300 秒）；ICMP 没有端口，只能用 Echo 报文里的 Query ID 做临时映射，<strong>很多实现在收到 Echo Reply 后立刻把映射删掉</strong>。ICMP 一问一答就结束，不需要保持状态。</p>
+<p>判断 NAT 有没有生效，看 ping 是否通、看 <code>Hits</code> 计数，而不是盯着一张随时会空掉的表。</p>
+<h3>阶段九验证结果</h3>
+<table>
+<thead>
+<tr>
+<th>设备</th>
+<th>命令</th>
+<th>实测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR2</td>
+<td><code>ping 192.168.104.1</code></td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>BR2</td>
+<td><code>show ip ospf neighbor</code></td>
+<td><code>192.168.31.254 … FULL/ - … Tunnel 1</code></td>
+</tr>
+<tr>
+<td>BR2</td>
+<td><code>show ip route</code></td>
+<td><code>O E2 11.0/24</code>、<code>O E2 21.0/24</code> via 192.168.104.1；<code>S* via 100.100.3.254</code></td>
+</tr>
+<tr>
+<td>BR2-PC</td>
+<td><code>ping 192.168.11.254</code></td>
+<td>5/5，平均 221 ms</td>
+</tr>
+<tr>
+<td>BR2-PC</td>
+<td><code>ping 114.114.114.114</code></td>
+<td>5/5（BR2 NAT）</td>
+</tr>
+<tr>
+<td>HR-PC</td>
+<td><code>ping 192.168.31.1</code></td>
+<td>4/5（首包 ARP 超时）</td>
+</tr>
+<tr>
+<td>HR-PC</td>
+<td><code>ping 114.114.114.114</code></td>
+<td>5/5（GW-CE NAT）</td>
+</tr>
+</tbody>
+</table>
+<p>BR2 的路由表就是「双出口分流」的直接证据：</p>
+<div class="highlight"><pre><span></span><code>S*    0.0.0.0/0        [1/0]     via 100.100.3.254
+O E2  192.168.11.0/24  [110/20] via 192.168.104.1, Tunnel 1
+O E2  192.168.21.0/24  [110/20] via 192.168.104.1, Tunnel 1
+C     192.168.31.0/24  is directly connected, GigabitEthernet 0/1
+C     192.168.104.0/30 is directly connected, Tunnel 1
+</code></pre></div>
+
+<p>顺带一个知识点：BR2 上<strong>没有</strong> <code>O*E2 0.0.0.0/0</code>。因为 <code>redistribute static</code> <strong>不会</strong>把 0.0.0.0/0 注入 OSPF，默认路由只能由 <code>default-information originate</code> 产生。GW-CE 虽然重分发了两条私网静态，默认并没有跟着进隧道。这是好事：BR2 只有一条本地静态默认，出口唯一。</p>
+<hr>
+<h2>十个故障的考点对照</h2>
+<p>这套实验通常以「给一个坏掉的拓扑让你修」的形式出现，十个故障对应十个知识点：</p>
+<table>
+<thead>
+<tr>
+<th>故障</th>
+<th>现象</th>
+<th>考点</th>
+<th>关键命令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一</td>
+<td>HR-PC ping 不通网关 .254</td>
+<td>VLAN / TRUNK / VRRP</td>
+<td><code>show vlan</code>、<code>show interfaces trunk</code>、<code>show vrrp brief</code></td>
+</tr>
+<tr>
+<td>二</td>
+<td>一条链路断了聚合就失效</td>
+<td>LACP 静态 vs 动态</td>
+<td><code>show aggregateport summary</code>、<code>show lacp summary</code></td>
+</tr>
+<tr>
+<td>三</td>
+<td>主网关变成 SW2</td>
+<td>VRRP 优先级与 preempt</td>
+<td><code>show vrrp brief</code></td>
+</tr>
+<tr>
+<td>四</td>
+<td>PE1 环回 ping 不通 PE4，OSPF 邻居全无</td>
+<td>OSPF 100 / 接口宣告 / 网络类型</td>
+<td><code>show ip ospf neighbor</code>、<code>show ip ospf interface</code></td>
+</tr>
+<tr>
+<td>五</td>
+<td>PE3 收不到 CE2 的 192.168.11.0/24</td>
+<td>OSPF 11 + VRF 重分布</td>
+<td><code>show ip route vrf BG1</code></td>
+</tr>
+<tr>
+<td>六</td>
+<td>BR2-PC 无法上网</td>
+<td>NAT（inside/outside、ACL）</td>
+<td><code>show ip nat translations</code></td>
+</tr>
+<tr>
+<td>七</td>
+<td>BR2 与 GW-CE 建不了 OSPF 邻居</td>
+<td>GRE 隧道 + OSPF 31</td>
+<td><code>show ip ospf interface brief</code></td>
+</tr>
+<tr>
+<td>八</td>
+<td>BR1-CE 收不到 192.168.11.0/24</td>
+<td>VPNv4 RT / RD / BGP 重分布</td>
+<td><code>show bgp vpnv4 unicast all</code></td>
+</tr>
+<tr>
+<td>九</td>
+<td>PE2 收不到 192.168.21.0/24</td>
+<td>BG-Internet 的 import RT</td>
+<td><code>show ip route vrf BG-Internet</code></td>
+</tr>
+<tr>
+<td>十</td>
+<td>HR-PC、BR1-PC 上不了网</td>
+<td>默认路由下发链</td>
+<td><code>show ip route</code>、<code>show ip route vrf</code></td>
+</tr>
+</tbody>
+</table>
+<p>每个故障都能用「一句话原理」定位：</p>
+<table>
+<thead>
+<tr>
+<th>故障</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一</td>
+<td>二层不通，一切都免谈；先确认 VLAN 存在、TRUNK 放行、SVI up</td>
+</tr>
+<tr>
+<td>二</td>
+<td>静态聚合不协商，断了不会摘成员口；必须 LACP <code>mode active</code></td>
+</tr>
+<tr>
+<td>三</td>
+<td>VRRP 比优先级，大的赢；相同则比 IP，再相同比 MAC</td>
+</tr>
+<tr>
+<td>四</td>
+<td>OSPF 邻居起不来，先看接口有没有被 network 覆盖、router-id 是否重复</td>
+</tr>
+<tr>
+<td>五</td>
+<td>PE 的 VRF 表没有 CE 网段，先看 CE 有没有宣告，再看 PE 的进程有没有挂 VRF</td>
+</tr>
+<tr>
+<td>六</td>
+<td>NAT 不生效，先看 inside/outside 方向，再看 ACL 顺序</td>
+</tr>
+<tr>
+<td>七</td>
+<td>隧道通不等于 OSPF 通；OSPF 只在被宣告的接口上发 Hello</td>
+</tr>
+<tr>
+<td>八</td>
+<td>邻居通但路由不进表，先查接收侧有没有 <code>address-family ipv4 vrf</code></td>
+</tr>
+<tr>
+<td>九</td>
+<td>路由到了但装不进表，查 import RT 有没有包含对方的 export RT</td>
+</tr>
+<tr>
+<td>十</td>
+<td>默认要从外往里推；每一步都要确认「上一跳真的给我了」</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>排错方法论：三条能复用的经验</h2>
+<h3>一、先分清「哪一层」，再动手</h3>
+<p>这个实验有明确的层次：二层 → 三层直连 → IGP → 标签 → BGP → VRF → 默认 → 隧道。任何一次故障，先用一条命令确定「断在第几层」，再往下查。</p>
+<p>比如 PC 不通，不要一上来就看 BGP：</p>
+<div class="highlight"><pre><span></span><code><span class="nv">ping</span><span class="w"> </span>网关<span class="w">          </span>→<span class="w"> </span>二层<span class="o">/</span><span class="nv">ARP</span>
+<span class="nv">ping</span><span class="w"> </span>直连对端<span class="w">      </span>→<span class="w"> </span>三层地址
+<span class="nv">ping</span><span class="w"> </span>对端<span class="w"> </span><span class="nv">Lo0</span><span class="w">      </span>→<span class="w"> </span><span class="nv">IGP</span>
+<span class="k">show</span><span class="w"> </span><span class="nv">mpls</span><span class="w"> </span><span class="nv">ldp</span><span class="w"> </span>...<span class="w">  </span>→<span class="w"> </span>标签
+<span class="k">show</span><span class="w"> </span><span class="nv">bgp</span><span class="w"> </span><span class="nv">summary</span><span class="w">   </span>→<span class="w"> </span><span class="nv">BGP</span><span class="w"> </span>会话
+<span class="k">show</span><span class="w"> </span><span class="nv">ip</span><span class="w"> </span><span class="nv">route</span><span class="w"> </span><span class="nv">vrf</span><span class="w">  </span>→<span class="w"> </span><span class="nv">VRF</span><span class="w"> </span>装表
+</code></pre></div>
+
+<h3>二、区分「控制面通」和「数据面通」</h3>
+<p>这是这个实验最容易误判的地方：</p>
+<table>
+<thead>
+<tr>
+<th>控制面证据</th>
+<th>数据面证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>邻居 FULL</td>
+<td>ping 通</td>
+</tr>
+<tr>
+<td><code>advertised and received</code></td>
+<td>路由表里有这条</td>
+</tr>
+<tr>
+<td>BGP 表里有前缀</td>
+<td>VRF 表里有这条</td>
+</tr>
+<tr>
+<td>隧道 <code>up/up</code></td>
+<td>隧道口计数在涨、能 ping 对端</td>
+</tr>
+</tbody>
+</table>
+<p>隧道 up 但 RX/TX 双 0，就是「控制面说通了、数据面一个包没走」。判断数据面只认 ping 和计数器。</p>
+<h3>三、「命令输出的时序」也会骗人</h3>
+<ul>
+<li><code>show ip ospf neighbor</code> 显示 0，日志随后打印 <code>Loading to Full</code>——重新敲一次即可；</li>
+<li><code>ping</code> 自己的接口地址永远 5/5，哪怕链路断了；</li>
+<li><code>show ip nat translations</code> 空表，但上网正常——ICMP 映射已释放。</li>
+</ul>
+<p><strong>同一条命令敲两次、换一台设备敲、配合日志一起看</strong>，能排除大半假象。</p>
+<hr>
+<h2>自测题</h2>
+<ol>
+<li>没有 VRF，两个客户都用 192.168.11.0/24 会发生什么？</li>
+<li>RD 和 RT 各解决什么问题？哪个两端必须一致？</li>
+<li>为什么 <code>ip vrf forwarding</code> 必须在 <code>ip address</code> 之前？</li>
+<li>BGP 的 <code>network</code> 和 OSPF 的 <code>network</code> 有什么本质区别？</li>
+<li>普通 IPv4 BGP 为什么传不了 VPN 路由？缺哪三样东西？</li>
+<li>报文在骨干上走的时候，中间设备知道客户的私网地址吗？为什么？</li>
+<li>内层标签和外层标签分别是谁分配的、各起什么作用？</li>
+<li>为什么本实验只做 OSPF→BGP 一个方向？反向引入会打什么样的环？靠什么替代？</li>
+<li>RR 破了 iBGP 的哪条规矩？它靠什么防环？</li>
+<li>为什么 <code>show bgp</code> 里 <code>from 10.2.2.2</code> 但下一跳是 <code>10.1.1.1</code>、还带 <code>Originator</code> 和 <code>Cluster list</code>？这三样分别说明什么？</li>
+<li><code>*b</code> 标记代表什么状态？为什么本地重分布的那条总是 best？</li>
+<li>同一前缀在 PE3 显示 <code>O</code>、在 PE4 显示 <code>B</code>，为什么？</li>
+<li>默认路由链为什么必须从 Internet 一侧开始配？在 CE 上先写默认会有什么后果？</li>
+<li><code>default-information originate</code> 为什么会造成 PE 与 CE 的默认互指？<code>distribute-list in</code> 为什么能修好它、又不影响 CE？</li>
+<li>隧道 up/up 但业务不通，你会按什么顺序查？</li>
+<li><code>ip default-gateway</code> 在什么情况下完全失效？</li>
+</ol>
+<hr>
+<h2>小结</h2>
+<p>这个实验表面上配了九种技术，实际上是<strong>一条链</strong>：</p>
+<div class="highlight"><pre><span></span><code>二层通 → 直连通 → IGP 通 → 标签通 → BGP 通 → VRF 装表 → 默认下发 → 站点打通
+</code></pre></div>
+
+<p>每一层都为下一层提供前提，任何一层跳过，后面全是假象。</p>
+<p>真正值得记住的不是命令，而是四个判断：</p>
+<ol>
+<li><strong>VRF 是表，RD 是唯一标识，RT 是准入证</strong>——三者各管一件事，不能混。</li>
+<li><strong>控制面通不等于数据面通</strong>——邻居 Full、路由有、隧道 up，都要用 ping 和计数器验证。</li>
+<li><strong>管理距离决定谁赢</strong>——OSPF 110 压 iBGP 200，这是默认互指打环的根因。</li>
+<li><strong>主机侧的错最像网络的错</strong>——网关串台、<code>ip routing</code> 没关，现象和「VPN 不通」一模一样。</li>
+</ol>
+<p>排错时最省时间的做法，永远是先用一条命令确定「断在第几层」，而不是从自己最熟悉的那一层开始猜。</p>
+        </div>
+    </article>
+</div>
+
+<!-- ===== 右下角返回按钮 ===== -->
+<button id="back-home" onclick="window.location.href='https://codeshy-1119.github.io/'">🏠 返回</button>
+
+<style>
+    /* ===== 全局重置 ===== */
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow-y: auto;
+        background: transparent;
+    }
+
+    /* ===== 文章内容（毛玻璃卡片，居中） ===== */
+    #article-content {
+        position: relative;
+        z-index: 1;
+        margin-top: 10vh;
+        margin-bottom: 10vh;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 20px;
+    }
+    #article-content article {
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 40px 45px;
+        box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+        color: #222;
+        line-height: 1.8;
+        font-size: 1.05rem;
+    }
+
+    /* ===== 文章标题 ===== */
+    .article-title {
+        font-size: 2.2rem;
+        margin-bottom: 10px;
+        color: #1a3a2a;
+        text-align: left;
+        border-bottom: 3px solid #2a8a5a;
+        padding-bottom: 15px;
+    }
+    .article-meta {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 25px;
+        text-align: left;
+    }
+    .article-meta a {
+        color: #2a7a5a;
+        text-decoration: none;
+    }
+    .article-meta a:hover {
+        text-decoration: underline;
+    }
+
+    /* ===== 文章正文 ===== */
+    .article-body {
+        text-align: left;
+    }
+    .article-body p {
+        margin-bottom: 1.2em;
+    }
+    .article-body h2, .article-body h3 {
+        margin-top: 1.8em;
+        margin-bottom: 0.6em;
+        color: #1a3a2a;
+    }
+    .article-body img {
+        max-width: 100%;
+        border-radius: 10px;
+        margin: 20px 0;
+        display: block;
+    }
+    .article-body pre, .article-body code {
+        background: #f0f0f0;
+        border-radius: 6px;
+        padding: 2px 6px;
+        font-size: 0.95rem;
+    }
+    .article-body pre {
+        padding: 16px;
+        overflow-x: auto;
+    }
+
+    /* ===== 返回按钮 ===== */
+    #back-home {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        z-index: 10;
+        padding: 14px 22px;
+        background: rgba(42, 157, 143, 0.9);
+        color: #fff;
+        border: none;
+        border-radius: 40px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        backdrop-filter: blur(4px);
+        transition: background 0.2s, transform 0.2s;
+    }
+    #back-home:hover {
+        background: rgba(42, 157, 143, 1);
+        transform: scale(1.05);
+    }
+    #back-home:active {
+        transform: scale(0.95);
+    }
+
+    /* ============================================================ */
+    /* ===== 目录相关样式 ===== */
+    /* ============================================================ */
+
+    /* ----- 目录切换按钮（固定左侧） ----- */
+    #toc-toggle {
+        position: fixed;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 100;
+        padding: 12px 14px;
+        background: rgba(42, 157, 143, 0.85);
+        color: #fff;
+        border: none;
+        border-radius: 30px;
+        font-size: 1.1rem;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+        backdrop-filter: blur(4px);
+        transition: background 0.2s, transform 0.2s;
+        writing-mode: vertical-lr;
+        letter-spacing: 4px;
+        border-radius: 20px;
+    }
+    #toc-toggle:hover {
+        background: rgba(42, 157, 143, 1);
+        transform: translateY(-50%) scale(1.05);
+    }
+
+    /* ----- 目录面板（左侧滑出） ----- */
+    #toc-panel {
+        position: fixed;
+        left: -320px;          /* 默认隐藏 */
+        top: 0;
+        width: 300px;
+        height: 100vh;
+        z-index: 200;
+        background: rgba(20, 30, 25, 0.92);
+        backdrop-filter: blur(12px);
+        box-shadow: 2px 0 30px rgba(0,0,0,0.3);
+        transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        padding: 20px 10px 20px 20px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid rgba(255,255,255,0.1);
+        overflow: hidden;
+    }
+    #toc-panel.open {
+        left: 0;
+    }
+
+    #toc-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #e0f0e8;
+        font-size: 1.1rem;
+        font-weight: bold;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(255,255,255,0.15);
+        flex-shrink: 0;
+    }
+    #toc-close {
+        background: none;
+        border: none;
+        color: #ccc;
+        font-size: 1.4rem;
+        cursor: pointer;
+        padding: 0 8px;
+        transition: color 0.2s;
+    }
+    #toc-close:hover {
+        color: #fff;
+    }
+
+    #toc-content {
+        flex: 1;
+        overflow-y: auto;
+        padding-top: 16px;
+        padding-right: 8px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255,255,255,0.2) transparent;
+    }
+    #toc-content::-webkit-scrollbar {
+        width: 4px;
+    }
+    #toc-content::-webkit-scrollbar-thumb {
+        background: rgba(255,255,255,0.2);
+        border-radius: 4px;
+    }
+
+    #toc-content ul {
+        list-style: none;
+        padding-left: 0;
+        margin: 0;
+    }
+    #toc-content li {
+        margin-bottom: 6px;
+        line-height: 1.5;
+    }
+    #toc-content li.has-children > ul {
+        display: none;
+    }
+    #toc-content li.has-children.expanded > ul {
+        display: block;
+    }
+    #toc-content .toc-disclosure {
+        width: 22px;
+        height: 28px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #bdd9d0;
+        cursor: pointer;
+        font-size: 0.9rem;
+        line-height: 28px;
+        text-align: center;
+        vertical-align: top;
+    }
+    #toc-content .toc-disclosure:hover {
+        color: #fff;
+    }
+    #toc-content li.has-children > a {
+        display: inline-block;
+        width: calc(100% - 26px);
+        box-sizing: border-box;
+    }
+    #toc-content a {
+        color: #bdd9d0;
+        text-decoration: none;
+        font-size: 0.92rem;
+        display: block;
+        padding: 4px 10px 4px 6px;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+        word-break: break-word;
+    }
+    #toc-content a:hover {
+        background: rgba(255,255,255,0.08);
+        color: #fff;
+    }
+    /* 层级缩进 */
+    #toc-content ul ul {
+        padding-left: 18px;
+    }
+    /* 当前高亮（滚动时） */
+    #toc-content a.active {
+        background: rgba(42, 157, 143, 0.3);
+        color: #7ad0b5;
+        border-left: 3px solid #2a8a5a;
+    }
+
+    /* 跳锚点时给固定导航栏留位置，否则标题会被顶栏压住 */
+    .article-body h2,
+    .article-body h3,
+    .article-body h4,
+    .article-body h5 { scroll-margin-top: 90px; }
+
+    /* 移动端适配：窄屏时调整按钮位置和面板宽度 */
+    @media (max-width: 700px) {
+        #toc-toggle {
+            left: 10px;
+            padding: 10px 10px;
+            font-size: 0.9rem;
+            border-radius: 16px;
+        }
+        #toc-panel {
+            width: 260px;
+            left: -280px;
+        }
+        #toc-panel.open {
+            left: 0;
+        }
+        #toc-content a {
+            font-size: 0.85rem;
+        }
+        #toc-content .toc-disclosure {
+            width: 20px;
+        }
+    }
+
+    /* ===== 隐藏原主题侧边栏、footer ===== */
+    .row .col-sm-3,
+    .row .col-md-3,
+    .row .col-lg-3 {
+        display: none !important;
+    }
+    .row .col-sm-9,
+    .row .col-md-9,
+    .row .col-lg-9 {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+    }
+    footer {
+        display: none !important;
+    }
+</style>
+
+<!-- ===== JavaScript：生成目录 + 交互 ===== -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ----- 1. 从文章正文提取标题生成目录 -----
+    var articleBody = document.querySelector('.article-body');
+    if (!articleBody) return;
+
+    // 只取正文里的 h2~h4：h1 是文章标题本身，混进来目录会多一条
+    var headings = Array.prototype.slice.call(
+        articleBody.querySelectorAll('h2, h3, h4')
+    );
+    var tocToggle = document.getElementById('toc-toggle');
+    // 只有一个小标题的时候目录没有意义，直接不显示
+    if (headings.length < 2) {
+        if (tocToggle) tocToggle.style.display = 'none';
+        return;
+    }
+
+    var tocList = document.createElement('ul');
+    var stack = [tocList];
+    // 从第一个标题的级别起步，否则正文以 h2 开头时会多套一层空缩进
+    var parentLevel = parseInt(headings[0].tagName.charAt(1), 10);
+
+    headings.forEach(function(heading) {
+        var level = parseInt(heading.tagName.charAt(1));
+
+        // 生成锚点 id（如果没有）
+        if (!heading.id) {
+            heading.id = 'toc-' + heading.textContent.trim()
+                .replace(/\s+/g, '-')
+                .replace(/[^a-zA-Z0-9\u4e00-\u9fa5\-]/g, '');
+        }
+
+        // 调整层级栈
+        while (level > parentLevel) {
+            var newList = document.createElement('ul');
+            var lastLi = stack[stack.length-1].lastElementChild;
+            if (lastLi && lastLi.tagName === 'LI') {
+                lastLi.appendChild(newList);
+                stack.push(newList);
+                parentLevel++;
+            } else {
+                var li = document.createElement('li');
+                li.style.listStyle = 'none';
+                stack[stack.length-1].appendChild(li);
+                var subUl = document.createElement('ul');
+                li.appendChild(subUl);
+                stack.push(subUl);
+                parentLevel++;
+            }
+        }
+        while (level < parentLevel) {
+            stack.pop();
+            parentLevel--;
+        }
+
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + heading.id;
+        a.textContent = heading.textContent.trim();
+        a.addEventListener('click', function(e) {
+            e.preventDefault();
+            var target = document.getElementById(this.getAttribute('href').substring(1));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            closeToc();          // 手机上面板是盖在正文上的，点完得让位
+        });
+        li.appendChild(a);
+        stack[stack.length-1].appendChild(li);
+    });
+
+    var tocContainer = document.getElementById('toc-content');
+    tocContainer.appendChild(tocList);
+
+    // ----- 2. 为有子目录的条目添加展开/收起按钮 -----
+    tocContainer.querySelectorAll('li').forEach(function(li) {
+        var childList = li.querySelector(':scope > ul');
+        if (!childList) return;
+
+        li.classList.add('has-children');
+        var link = li.querySelector(':scope > a');
+        var disclosure = document.createElement('button');
+        disclosure.type = 'button';
+        disclosure.className = 'toc-disclosure';
+        disclosure.textContent = '▸';
+        disclosure.setAttribute('aria-expanded', 'false');
+        disclosure.setAttribute('aria-label', '展开子目录');
+        disclosure.addEventListener('click', function() {
+            var expanded = li.classList.toggle('expanded');
+            disclosure.textContent = expanded ? '▾' : '▸';
+            disclosure.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            disclosure.setAttribute('aria-label', expanded ? '收起子目录' : '展开子目录');
+        });
+        li.insertBefore(disclosure, link);
+    });
+
+    // ----- 3. 面板展开/收起 -----
+    var panel = document.getElementById('toc-panel');
+    var toggleBtn = document.getElementById('toc-toggle');
+    var closeBtn = document.getElementById('toc-close');
+
+    function openToc() {
+        panel.classList.add('open');
+    }
+    function closeToc() {
+        panel.classList.remove('open');
+    }
+
+    toggleBtn.addEventListener('click', function() {
+        if (panel.classList.contains('open')) {
+            closeToc();
+        } else {
+            openToc();
+        }
+    });
+    closeBtn.addEventListener('click', closeToc);
+
+    document.addEventListener('click', function(e) {
+        if (panel.classList.contains('open')) {
+            var target = e.target;
+            if (!panel.contains(target) && target !== toggleBtn && !toggleBtn.contains(target)) {
+                closeToc();
+            }
+        }
+    });
+
+    // ----- 4. 滚动时高亮当前标题 -----
+    var tocLinks = document.querySelectorAll('#toc-content a');
+    function setActiveLink() {
+        var activeId = null;
+        headings.forEach(function(h) {
+            var rect = h.getBoundingClientRect();
+            if (rect.top <= 120) {
+                activeId = h.id;
+            }
+        });
+        tocLinks.forEach(function(link) {
+            link.classList.remove('active');
+            if (activeId && link.getAttribute('href') === '#' + activeId) {
+                link.classList.add('active');
+                var parent = link.parentElement;
+                while (parent && parent !== tocContainer) {
+                    if (parent.tagName === 'LI' && parent.classList.contains('has-children')) {
+                        parent.classList.add('expanded');
+                        var button = parent.querySelector(':scope > .toc-disclosure');
+                        if (button) {
+                            button.textContent = '▾';
+                            button.setAttribute('aria-expanded', 'true');
+                            button.setAttribute('aria-label', '收起子目录');
+                        }
+                    }
+                    parent = parent.parentElement;
+                }
+            }
+        });
+    }
+    window.addEventListener('scroll', setActiveLink);
+    setActiveLink();
+});
+</script>
+
+
+    <!-- ===== 底部版权信息 ===== -->
+    <footer style="text-align:center;padding:20px;background:transparent;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,0.5);position:relative;z-index:1;">
+        <p>&copy; 才华恒毅的blog 2026</p>
+    </footer>
+
+    <style>
+        /* 暗色系统首屏：在 body.night 生效前先铺深底，别闪白 */
+        html.pre-dark { background: #0b1118; color-scheme: dark; }
+        html.pre-dark body { background: #0b1118; }
+
+        /* ===== 全局视频背景层 ===== */
+        #global-hero {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        #global-hero img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: cover;
+        }
+
+        /* ===== 导航栏（固定在顶部） ===== */
+        #navbar {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            z-index: 1000 !important;
+            padding: 12px 20px !important;
+            background: rgba(255, 255, 255, 0.15) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.15) !important;
+            box-sizing: border-box !important;
+            transition: background 0.3s !important;
+        }
+        #navbar:hover {
+            background: rgba(255, 255, 255, 0.25) !important;
+        }
+
+        .nav-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+        }
+        .nav-brand {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #fff;
+            text-decoration: none;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+            letter-spacing: 0.5px;
+        }
+        .nav-brand:hover {
+            color: #d4edda;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 6px 14px;
+            flex-wrap: wrap;
+        }
+        .nav-link {
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            font-size: 0.95rem;
+            padding: 6px 12px;
+            border-radius: 30px;
+            transition: background 0.2s, color 0.2s, transform 0.15s;
+            text-shadow: 0 1px 6px rgba(0,0,0,0.4);
+        }
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            transform: scale(1.04);
+        }
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.25);
+            color: #fff;
+        }
+
+        @media (max-width: 640px) {
+            #navbar {
+                padding: 10px 14px !important;
+            }
+            .nav-brand {
+                font-size: 1.05rem;
+            }
+            .nav-link {
+                font-size: 0.8rem;
+                padding: 4px 10px;
+            }
+            .nav-right {
+                gap: 4px 8px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+            #bg-video {
+                display: none;
+            }
+            #global-hero {
+                background: linear-gradient(135deg, #17372e, #2a806f);
+            }
+        }
+
+        /* ===== 给页面内容留出顶部空间 ===== */
+        body {
+            padding-top: 70px !important;
+            margin: 0 !important;
+            background: transparent !important;
+        }
+
+        /* ===== 确保所有内容层级在视频之上 =====
+           注意：这里绝对不能带 #header-fixed。它自己要用 position:fixed
+           贴在视口中间，一旦被这条规则改成 position:relative，它的 top:25%
+           就会变成"按 body 高度算的偏移量"，body 高度又随诗句换行/图片
+           加载而变，于是搜索框会自己往上跑。 */
+        #navbar,
+        #content-drawer,
+        #archives-header,
+        #timeline,
+        #article-content,
+        #author-section,
+        #article-list,
+        #back-home,
+        #toggle-drawer,
+        footer {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== 修复右下角所有按钮的固定位置 ===== */
+        #back-home,
+        #toggle-drawer {
+            position: fixed !important;
+            bottom: 25px !important;
+            right: 25px !important;
+            z-index: 100 !important;
+        }
+
+        /* ===== 页面滚动时保持背景稳定 ===== */
+        /* 主题自带的 `body,html{height:100%}` 会让 body 也变成一个滚动容器：
+           于是外层 html 有一根几乎没行程的滚动条、内层 body 才是真正在滚的，
+           两根叠在一起，拖外面那根会像卡住不动。这里把 body 放开，
+           只让 <html> 滚，全站就只剩一根正常滚动条。 */
+        html {
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        body {
+            height: auto !important;
+            min-height: 100%;
+            overflow-y: visible !important;
+            overflow-x: hidden;
+        }
+
+        /* ===== 页面滚动条：常驻可见、可拖动 =====
+           显式写 ::-webkit-scrollbar 会让 Chrome 从"悬停才浮现"的覆盖式
+           滚动条切回经典滚动条，所以它一定是可见的。 */
+        html {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(42, 157, 143, .6) rgba(15, 26, 33, .08);
+        }
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        html::-webkit-scrollbar-track,
+        body::-webkit-scrollbar-track {
+            background: rgba(15, 26, 33, .06);
+        }
+        html::-webkit-scrollbar-thumb,
+        body::-webkit-scrollbar-thumb {
+            background: rgba(42, 157, 143, .6);
+            border: 3px solid transparent;      /* 用透明边框做出内缩的细条感 */
+            background-clip: padding-box;
+            border-radius: 8px;
+            min-height: 48px;
+        }
+        html::-webkit-scrollbar-thumb:hover,
+        body::-webkit-scrollbar-thumb:hover {
+            background: rgba(42, 157, 143, .9);
+            background-clip: padding-box;
+        }
+        html::-webkit-scrollbar-thumb:active,
+        body::-webkit-scrollbar-thumb:active {
+            background: #2a9d8f;
+            background-clip: padding-box;
+        }
+        /* 夜间：换成浅一点的青，免得在深底上糊成一片 */
+        html.night { background-color: #0b1118; }   /* 滚动条轨道所在的画布也跟着变暗 */
+        html.night { scrollbar-color: rgba(127, 214, 176, .55) rgba(255, 255, 255, .06); }
+        html.night::-webkit-scrollbar-track,
+        body.night::-webkit-scrollbar-track { background: rgba(255, 255, 255, .05); }
+        html.night::-webkit-scrollbar-thumb,
+        body.night::-webkit-scrollbar-thumb {
+            background: rgba(127, 214, 176, .55);
+            background-clip: padding-box;
+        }
+        html.night::-webkit-scrollbar-thumb:hover,
+        body.night::-webkit-scrollbar-thumb:hover {
+            background: rgba(127, 214, 176, .85);
+            background-clip: padding-box;
+        }
+        html.night::-webkit-scrollbar-thumb:active,
+        body.night::-webkit-scrollbar-thumb:active {
+            background: #7fd6b0;
+            background-clip: padding-box;
+        }
+
+        /* ========================================================
+           以下是「极光山谷」背景 + 昼夜开关新增样式
+           ======================================================== */
+
+        /* ---- 场景根容器 ---- */
+        #scene-root {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        /* ---- 场景层：两套图层交替淡入，实现背景轮转 ---- */
+        .scene-layer {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 1.8s ease;
+            will-change: opacity;
+        }
+        .scene-layer.on { opacity: 1; }
+
+        /* 每层里放白天 / 夜晚两版天空，靠透明度切换 */
+        .scene-layer .sky {
+            position: absolute;
+            inset: 0;
+            transition: opacity .7s ease;
+        }
+        .scene-layer .sky.n { opacity: 0; }
+        body.night .scene-layer .sky.d { opacity: 0; }
+        body.night .scene-layer .sky.n { opacity: 1; }
+
+        /* ---- 山峦：颜色由每套场景的变量决定 ---- */
+        .scene-mountains {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 52%;
+            display: block;
+            transition: filter .6s ease;
+        }
+        .scene-mountains .m1 { fill: var(--m1, #8b9aa8); opacity: .5; }
+        .scene-mountains .m2 { fill: var(--m2, #4d5f70); opacity: .72; }
+        .scene-mountains .m3 { fill: var(--m3, #25333f); opacity: .94; }
+        body.night .scene-mountains { filter: brightness(.5) saturate(.75); }
+
+        /* ==========================================================
+           五套场景配色（.sc0 ~ .sc4）
+           想加减场景：复制一段改颜色，再改脚本里的 SCENE_COUNT
+           ========================================================== */
+
+        /* 0 · 晨曦 —— 蓝灰天光 + 米白晨雾 */
+        .sc0 { --m1: #8b9aa8; --m2: #4d5f70; --m3: #25333f; }
+        .sc0 .sky.d {
+            background:
+                radial-gradient(1400px 900px at 82% -6%, rgba(94,190,219,.5) 0%, transparent 76%),
+                radial-gradient(1200px 820px at 4% -2%, rgba(226,140,160,.42) 0%, transparent 78%),
+                radial-gradient(1400px 620px at 50% 82%, rgba(255,246,232,.9) 0%, transparent 80%),
+                linear-gradient(180deg, #5d8099 0%, #7896ab 22%, #a3b7bd 40%, #cdd0c4 55%, #ece2d1 66%, #efe5d4 80%, #d8cbb9 100%);
+        }
+        .sc0 .sky.n {
+            background:
+                radial-gradient(900px 520px at 78% 2%, rgba(60,150,170,.35) 0%, transparent 62%),
+                radial-gradient(760px 460px at 10% 6%, rgba(120,70,110,.32) 0%, transparent 66%),
+                radial-gradient(1100px 500px at 50% 100%, rgba(40,70,90,.6) 0%, transparent 70%),
+                linear-gradient(180deg, #0a1322 0%, #12233a 30%, #1d3550 58%, #2c4a60 100%);
+        }
+
+        /* 1 · 晴午 —— 通透天蓝，云气偏白 */
+        .sc1 { --m1: #93a6b6; --m2: #4a6070; --m3: #22303c; }
+        .sc1 .sky.d {
+            background:
+                radial-gradient(1200px 760px at 72% -4%, rgba(120,200,232,.55) 0%, transparent 72%),
+                radial-gradient(900px 620px at 14% 4%, rgba(186,222,242,.5) 0%, transparent 74%),
+                radial-gradient(1600px 720px at 50% 88%, rgba(255,252,246,.88) 0%, transparent 80%),
+                linear-gradient(180deg, #6f9dbb 0%, #93b8ce 22%, #bfd3dd 44%, #dfe7e1 62%, #f0ebdf 80%, #e2dbcb 100%);
+        }
+        .sc1 .sky.n {
+            background:
+                radial-gradient(900px 540px at 70% 2%, rgba(70,120,180,.36) 0%, transparent 65%),
+                radial-gradient(820px 500px at 18% 8%, rgba(92,82,152,.32) 0%, transparent 68%),
+                linear-gradient(180deg, #0b1626 0%, #142a44 28%, #1f3d58 58%, #2b4d66 100%);
+        }
+
+        /* 2 · 日落 —— 橙粉晚霞，地平线一片暖光 */
+        .sc2 { --m1: #a08a8a; --m2: #5c4a51; --m3: #2b2329; }
+        .sc2 .sky.d {
+            background:
+                radial-gradient(1000px 640px at 78% 78%, rgba(255,196,120,.68) 0%, transparent 70%),
+                radial-gradient(900px 560px at 12% 8%, rgba(214,140,160,.46) 0%, transparent 72%),
+                radial-gradient(1300px 520px at 50% 104%, rgba(255,224,170,.7) 0%, transparent 76%),
+                linear-gradient(180deg, #6b7f9c 0%, #9a93ab 20%, #d3a99b 42%, #f0c9a4 62%, #f7dcb9 78%, #e8cfae 100%);
+        }
+        .sc2 .sky.n {
+            background:
+                radial-gradient(1000px 600px at 72% 92%, rgba(186,96,74,.42) 0%, transparent 72%),
+                radial-gradient(820px 520px at 16% 6%, rgba(110,80,150,.3) 0%, transparent 70%),
+                linear-gradient(180deg, #14101f 0%, #241a33 30%, #3a2740 58%, #4b3340 100%);
+        }
+
+        /* 3 · 雾林 —— 青灰雾白，安静的一版 */
+        .sc3 { --m1: #8fa39a; --m2: #46594f; --m3: #1e2a25; }
+        .sc3 .sky.d {
+            background:
+                radial-gradient(1400px 820px at 50% 6%, rgba(200,225,215,.6) 0%, transparent 76%),
+                radial-gradient(900px 620px at 88% 44%, rgba(150,200,180,.36) 0%, transparent 74%),
+                linear-gradient(180deg, #86a3a0 0%, #a7c0b8 24%, #cfdbd2 48%, #eceee3 70%, #ded9c9 100%);
+        }
+        .sc3 .sky.n {
+            background:
+                radial-gradient(900px 560px at 76% 4%, rgba(60,140,130,.3) 0%, transparent 66%),
+                linear-gradient(180deg, #08161a 0%, #102a2c 32%, #183a38 60%, #22453f 100%);
+        }
+
+        /* 4 · 极光 —— 青绿与淡紫交错，夜里最好看 */
+        .sc4 { --m1: #8ba4ad; --m2: #3f5a63; --m3: #17262c; }
+        .sc4 .sky.d {
+            background:
+                radial-gradient(1100px 720px at 70% -2%, rgba(130,210,225,.52) 0%, transparent 74%),
+                radial-gradient(900px 640px at 20% 14%, rgba(172,152,222,.36) 0%, transparent 76%),
+                radial-gradient(1400px 620px at 52% 86%, rgba(250,248,240,.8) 0%, transparent 80%),
+                linear-gradient(180deg, #7995ad 0%, #9db3c6 22%, #c6d2d6 46%, #e8e7dc 68%, #eee7d4 100%);
+        }
+        .sc4 .sky.n {
+            background:
+                radial-gradient(1000px 640px at 62% 4%, rgba(80,220,190,.34) 0%, transparent 70%),
+                radial-gradient(900px 580px at 22% 16%, rgba(152,122,222,.36) 0%, transparent 72%),
+                linear-gradient(180deg, #050f1c 0%, #0b2233 26%, #123a48 58%, #1b4b4f 100%);
+        }
+
+        /* ---- 星星：白天几乎看不见，夜里闪烁 ---- */
+        .scene-stars {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity .8s ease;
+            pointer-events: none;
+        }
+        body.night .scene-stars { opacity: 1; }
+        .scene-stars i {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            border-radius: 50%;
+            background: #fff;
+            animation: sceneTwinkle var(--dur, 4s) linear infinite;
+        }
+        @keyframes sceneTwinkle {
+            0%, 100% { opacity: 0; transform: scale(.6); }
+            50%      { opacity: var(--op, .9); transform: scale(1); }
+        }
+
+        /* ---- 压暗层：保证白色标题永远压得住 ---- */
+        .scene-scrim {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(180deg, rgba(10,20,35,.1) 0%, rgba(10,20,35,.02) 44%, rgba(10,20,35,0) 68%);
+            transition: background .6s ease;
+        }
+        body.night .scene-scrim {
+            background: linear-gradient(180deg, rgba(3,7,14,.62) 0%, rgba(3,7,14,.34) 46%, rgba(3,7,14,.18) 100%);
+        }
+
+        /* ===== 昼夜开关（结构/数值照搬参考实现） ===== */
+        #dayNightSwitch {
+            position: fixed;
+            z-index: 1200;
+            right: 22px;
+            top: 74px;
+            opacity: .72;
+            cursor: pointer;
+            transition: opacity .2s;
+        }
+        #dayNightSwitch:hover { opacity: 1; }
+        #dayNightSwitch .onOff {
+            background: #324164;
+            width: 65px;
+            height: 25px;
+            border-radius: 25px;
+            box-shadow: 0 15px 10px -10px rgba(0,0,0,.2), 0 5px 10px rgba(0,0,0,.1);
+            border: 2px solid #1e2d50;
+            overflow: hidden;
+            position: relative;
+        }
+        #dayNightSwitch .onOff * { transition: all .4s ease; }
+
+        #dayNightSwitch .onOff.daySwitch { border: 2px solid #52a6bf; }
+        #dayNightSwitch .onOff.daySwitch .sky {
+            width: 65px;
+            height: 25px;
+            border-radius: 25px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            transform: translate(0, 0);
+            animation: none !important;
+        }
+        #dayNightSwitch .onOff.daySwitch .sunMoon {
+            background: #ffdf61;
+            border: 2px solid #d9b31c;
+            left: calc(100% - 23px);
+        }
+        #dayNightSwitch .onOff.daySwitch .sunMoon .crater { transform: scale(0) !important; }
+        #dayNightSwitch .onOff.daySwitch .sunMoon .cloud {
+            opacity: 1;
+            transform: translatex(0);
+            transition-delay: .2s;
+            animation: cloudAnim 2.5s linear infinite;
+        }
+
+        #dayNightSwitch .onOff .sunMoon {
+            background: #f0e1a5;
+            height: 16px;
+            width: 16px;
+            border-radius: 100%;
+            border: 2px solid #ccc091;
+            position: absolute;
+            left: 3px;
+            top: 2.5px;
+        }
+        #dayNightSwitch .onOff .sunMoon .crater {
+            background: #ccc091;
+            width: 5px;
+            height: 5px;
+            border-radius: 13px;
+            position: absolute;
+            left: 50%;
+            top: 20%;
+        }
+        #dayNightSwitch .onOff .sunMoon .crater.crater1 { left: 30%; top: 45%; transform: scale(.5); }
+        #dayNightSwitch .onOff .sunMoon .crater.crater2 { left: 55%; top: 60%; transform: scale(.7); }
+
+        #dayNightSwitch .onOff .sunMoon .cloud {
+            background: #fff;
+            border-radius: 3px;
+            position: absolute;
+            opacity: 0;
+            transform: translatex(-20px);
+            transition-delay: 0s;
+        }
+        #dayNightSwitch .onOff .sunMoon .cloud.part1 {
+            width: 20px; height: 2px; left: -12px; top: calc(50% - 1.5px);
+        }
+        #dayNightSwitch .onOff .sunMoon .cloud.part1:before {
+            content: ""; background: #fff; border-radius: 3px;
+            position: absolute; width: 3px; height: 3px; left: 40%; top: -100%;
+        }
+        #dayNightSwitch .onOff .sunMoon .cloud.part1:after {
+            content: ""; background: #fff; border-radius: 3px;
+            position: absolute; width: 15px; height: 2px; left: 20%; top: -200%;
+        }
+        #dayNightSwitch .onOff .sunMoon .cloud.part2 {
+            width: 3px; height: 3px; left: -1px; top: calc(50% + .3px);
+        }
+        #dayNightSwitch .onOff .sunMoon .cloud.part2:before {
+            content: ""; background: #fff; border-radius: 3px;
+            position: absolute; width: 18px; height: 2px; left: -8px; top: 100%;
+        }
+
+        #dayNightSwitch .onOff .star {
+            background: #5ebedb;
+            width: 5px;
+            height: 5px;
+            border-radius: 5px;
+            position: absolute;
+            left: 50%;
+            top: 10%;
+            transform: translate(20px, 5px);
+        }
+        #dayNightSwitch .onOff .star.star1 { transform: translate(10px, 15px) scale(.3); animation: starAnim1 3s -2.4s linear infinite; }
+        #dayNightSwitch .onOff .star.star2 { transform: translate(15px, -7px) scale(.6); animation: starAnim2 3s -1.1s linear infinite; }
+        #dayNightSwitch .onOff .star.star3 { transform: translate(35px, -12px) scale(.9); animation: starAnim3 3s -1.5s linear infinite; }
+        #dayNightSwitch .onOff .star.star4 { transform: translate(30px, 12px) scale(.4); animation: starAnim4 3s -1.9s linear infinite; }
+        #dayNightSwitch .onOff .star.star5 { transform: translate(0, 0) scale(.6); animation: starAnim5 3s -2.8s linear infinite; }
+        #dayNightSwitch .onOff .star.sky { animation: skyAnim 3s -.4s linear infinite; }
+
+        @keyframes starAnim1 {
+            0% { transform: translate(5px, 30px) scale(.3); }
+            20% { transform: translate(8px, 17px) scale(.3); }
+            50% { transform: translate(10px, 0) scale(.3); }
+            80% { transform: translate(8px, -17px) scale(.3); }
+            100% { transform: translate(5px, -30px) scale(.3); }
+        }
+        @keyframes starAnim2 {
+            0% { transform: translate(10px, 30px) scale(.6); }
+            20% { transform: translate(13px, 17px) scale(.6); }
+            50% { transform: translate(15px, 0) scale(.6); }
+            80% { transform: translate(13px, -17px) scale(.6); }
+            100% { transform: translate(10px, -30px) scale(.6); }
+        }
+        @keyframes starAnim3 {
+            0% { transform: translate(30px, 30px) scale(.9); }
+            20% { transform: translate(33px, 17px) scale(.9); }
+            50% { transform: translate(35px, 0) scale(.9); }
+            80% { transform: translate(33px, -17px) scale(.9); }
+            100% { transform: translate(30px, -30px) scale(.9); }
+        }
+        @keyframes starAnim4 {
+            0% { transform: translate(25px, 30px) scale(.4); }
+            20% { transform: translate(28px, 17px) scale(.4); }
+            50% { transform: translate(30px, 0) scale(.4); }
+            80% { transform: translate(28px, -17px) scale(.4); }
+            100% { transform: translate(25px, -30px) scale(.4); }
+        }
+        @keyframes starAnim5 {
+            0% { transform: translate(-5px, 30px) scale(.6); }
+            20% { transform: translate(-2px, 17px) scale(.6); }
+            50% { transform: translate(0, 0) scale(.6); }
+            80% { transform: translate(-2px, -17px) scale(.6); }
+            100% { transform: translate(-5px, -30px) scale(.6); }
+        }
+        @keyframes skyAnim {
+            0% { transform: translate(15px, 30px) scale(1); }
+            20% { transform: translate(18px, 17px) scale(1); }
+            50% { transform: translate(20px, 0) scale(1); }
+            80% { transform: translate(18px, -17px) scale(1); }
+            100% { transform: translate(15px, -30px) scale(1); }
+        }
+        @keyframes cloudAnim {
+            0%, 100% { transform: translatex(0); }
+            14% { transform: translatex(5px); }
+            56% { transform: translatex(-10px); }
+        }
+
+        /* ========================================================
+           多图背景轮播（HERO_STYLE = 'photos'）
+           两层 img 交替淡入；遮罩强度由脚本按图片亮度算
+           ======================================================== */
+        #hero-photos {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            background: #0d1520;
+        }
+        .photo-layer {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 2s ease;
+            will-change: opacity;
+        }
+        .photo-layer.on { opacity: 1; }
+        /* 注意：必须用带 #global-hero 的选择器压过上面那条老的 `#global-hero img`
+           （ID 权重更高，否则 img 会按固有像素 3200x1800 居中摆放，
+            再被 overflow:hidden 裁成"原图中间的一块"，等效额外放大 25%） */
+        #global-hero .photo-layer img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: none;
+            width: 100%;
+            height: 100%;
+            min-width: 0;
+            min-height: 0;
+            max-width: none;
+            max-height: none;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            transition: filter .8s ease;
+        }
+        /* 亮度遮罩：--veil 由脚本按图片平均亮度写入 */
+        .photo-layer .veil {
+            position: absolute;
+            inset: 0;
+            background: rgba(7, 12, 20, var(--veil, .18));
+            transition: background .8s ease;
+        }
+        /* 上下再压一层：顶部保标题、底部跟内容区过渡 */
+        .photo-layer .veil::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg,
+                rgba(7,12,20,.22) 0%,
+                rgba(7,12,20,.06) 26%,
+                rgba(7,12,20,0) 52%,
+                rgba(7,12,20,.10) 76%,
+                rgba(7,12,20,.38) 100%);
+        }
+        body.night .photo-layer img { filter: brightness(.52) saturate(.78); }
+        body.night .photo-layer .veil::after {
+            background: linear-gradient(180deg,
+                rgba(3,7,14,.58) 0%,
+                rgba(3,7,14,.40) 30%,
+                rgba(3,7,14,.36) 60%,
+                rgba(3,7,14,.62) 100%);
+        }
+
+        /* ===== 首屏文字颜色：白天用深墨色，夜里切回白色 ===== */
+        body { --hero-ink: #16232e; --hero-ink-soft: rgba(22,35,46,.72); }
+        body.night { --hero-ink: #ffffff; --hero-ink-soft: rgba(255,255,255,.78); }
+        /* 图片做背景时不分昼夜，首屏统一白字（暗部交给遮罩） */
+        body.hero-photos { --hero-ink: #ffffff; --hero-ink-soft: rgba(255,255,255,.86); }
+
+        .hero-content {
+            color: var(--hero-ink) !important;
+            text-shadow: none !important;
+            box-sizing: border-box;
+        }
+        .hero-title {
+            color: var(--hero-ink) !important;
+            text-shadow: 0 1px 1px rgba(255,255,255,.4) !important;
+        }
+        body.night .hero-title {
+            text-shadow: 0 2px 16px rgba(0,0,0,.6) !important;
+        }
+        body.hero-photos .hero-content { text-shadow: 0 2px 14px rgba(5,10,18,.55) !important; }
+        body.hero-photos .hero-title {
+            text-shadow: 0 4px 28px rgba(0,0,0,.55), 0 1px 6px rgba(0,0,0,.4) !important;
+        }
+        body.hero-photos .hero-poem .poem-text { text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+
+        /* ===== 搜索框下面那行诗句 ===== */
+        .hero-poem {
+            margin-top: 20px;
+            /* 预留两行的高度：诗句长短不一，换句时整块高度不变，
+               上面的标题和搜索框就不会跟着抖动 */
+            min-height: 88px;
+            text-align: center;
+            color: var(--hero-ink-soft);
+            transition: color .45s ease, opacity .42s ease, transform .42s ease;
+        }
+        /* 背景换图时诗句跟着淡出换句（由 hero:photo 事件触发） */
+        .hero-poem.poem-swapping {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+        .hero-poem .poem-text {
+            font-size: 1rem;
+            letter-spacing: 2.5px;
+            line-height: 1.9;
+            margin: 0;
+            text-shadow: 0 1px 1px rgba(255,255,255,.35);
+        }
+        .hero-poem .poem-from {
+            margin: 6px 0 0;
+            font-size: .78rem;
+            letter-spacing: 1.6px;
+            opacity: .8;
+        }
+        body.night .hero-poem .poem-text { text-shadow: 0 2px 12px rgba(0,0,0,.55); }
+
+        /* photos 模式：背景明暗不一，诗句用白字 + 双层深投影，任何图上都压得住 */
+        body.hero-photos .hero-poem .poem-text,
+        body.hero-photos .hero-poem .poem-from {
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0,0,0,.8), 0 3px 16px rgba(0,0,0,.65);
+        }
+        body.hero-photos .hero-poem .poem-from { opacity: .82; }
+
+        /* ===== 夜间模式：内容区配色 ===== */
+        body.night { color: #d7dde4; }
+        body.night #navbar { background: rgba(8,13,22,.42) !important; }
+        body.night #navbar:hover { background: rgba(8,13,22,.6) !important; }
+        body.night #content { background: rgba(20,25,33,.88) !important; }
+        body.night article { background: rgba(36,42,51,.9) !important; }
+        body.night .article-title a,
+        body.night article h2 a { color: #86d9bc !important; }
+        body.night .article-title a:hover,
+        body.night article h2 a:hover { color: #b6f0da !important; }
+        body.night #content,
+        body.night #content p,
+        body.night #content li { color: #c7d0d9; }
+        body.night #content-drawer { background: rgba(18,22,29,.96) !important; }
+        body.night #search-input {
+            background: rgba(52,65,84,.9) !important;
+            color: #f2f6fa !important;
+            border: 1px solid rgba(255,255,255,.22) !important;
+        }
+        body.night #search-input:focus {
+            background: rgba(62,78,100,.96) !important;
+            box-shadow: 0 0 0 3px rgba(120,200,230,.22) !important;
+        }
+        body.night #search-input::placeholder { color: #94a0ad; }
+        body.night #search-results { background: rgba(24,29,37,.98) !important; }
+        body.night #search-results .result-item {
+            color: #dfe5ea !important;
+            border-bottom-color: #2f3742 !important;
+        }
+        body.night #search-results .result-item:hover { background: rgba(255,255,255,.06) !important; }
+        body.night #toggle-drawer,
+        body.night #back-home { background: rgba(86,178,158,.9) !important; }
+
+        /* ---- 首页「文章」抽屉里的卡片 ---- */
+        body.night .article-card {
+            background: rgba(38,45,55,.92) !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,.4) !important;
+        }
+        body.night .article-card .card-text h2 a { color: #dbe7f0 !important; }
+        body.night .article-card .card-text h2 a:hover { color: #8fe3c2 !important; }
+        body.night .article-card .post-meta { color: #94a1ae !important; }
+        body.night .article-card .post-meta a { color: #7fd6b0 !important; }
+        body.night .article-card .read-more { color: #7fd6b0 !important; }
+        body.night .article-card .card-image { background: #1e252d !important; }
+
+        /* ---- 分类 / 标签 目录页 ----
+           这两页的卡片样式写在自己的模板 <style> 里（白底），夜间需要单独覆盖。
+           选择器权重 body.night .xxx (0,2,0) 高于模板里的 .xxx (0,1,0)，
+           但仍加 !important，避免以后模板里再写内联样式时失效。 */
+        body.night .tag-cloud {
+            background: rgba(16,21,28,.58) !important;
+            border-color: rgba(255,255,255,.09) !important;
+        }
+        body.night .tag-pill,
+        body.night .directory-card {
+            background: rgba(38,45,55,.92) !important;
+            border-color: rgba(255,255,255,.09) !important;
+            color: #dbe7f0 !important;
+            box-shadow: 0 8px 28px rgba(0,0,0,.4) !important;
+        }
+        body.night .tag-pill:hover,
+        body.night .directory-card:hover {
+            background: rgba(50,60,72,.96) !important;
+        }
+        body.night .tag-pill small {
+            background: rgba(86,178,158,.92) !important;
+            color: #0b1a16 !important;
+        }
+        body.night .directory-card-body small { color: #94a1ae !important; }
+        body.night .directory-index,
+        body.night .directory-arrow { color: #7fd6b0 !important; }
+
+        /* ---- 作者 / 关于页 ----
+           该页同样把样式写在自己的模板里，且一条夜间规则都没有 */
+        body.night .author-card {
+            background: rgba(28,34,43,.9) !important;
+            box-shadow: 0 8px 40px rgba(0,0,0,.5) !important;
+        }
+        body.night .author-name { color: #e6f0ea !important; }
+        body.night .author-bio { color: #b9c4ce !important; }
+        body.night .avatar { background: #1e252d !important; }
+        body.night .stats {
+            color: #94a1ae !important;
+            border-top-color: rgba(255,255,255,.12) !important;
+        }
+        body.night .cert-card {
+            background: rgba(32,39,49,.92) !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,.4) !important;
+        }
+        body.night .cert-info h3 { color: #dbe7f0 !important; }
+        body.night .cert-info p { color: #94a1ae !important; }
+        body.night .cert-empty { color: #7c8894 !important; }
+        /* 这页的文章卡片图位是自定义的 #e8ece8，night 规则在上面已经覆盖过，
+           这里只兜底 placeholder 的浅灰 */
+        body.night .placeholder-img { opacity: .18; }
+
+        /* ---- 文章详情页 ---- */
+        body.night #article-content article {
+            background: rgba(30,36,45,.93) !important;
+            color: #d5dde5 !important;
+            box-shadow: 0 8px 40px rgba(0,0,0,.5) !important;
+        }
+        body.night .article-title {
+            color: #eaf1f6 !important;
+            border-bottom-color: #3d8f6d !important;
+        }
+        body.night .article-meta { color: #98a5b2 !important; }
+        body.night .article-meta a { color: #7fd6b0 !important; }
+        body.night .article-body h2,
+        body.night .article-body h3 { color: #cfe8dd !important; }
+        body.night .article-body a { color: #7fd6b0; }
+        /* 代码块夜间保持浅底：语法高亮是给浅色背景配的，硬翻成深底反而难读 */
+        body.night .article-body pre {
+            background: #eef2f6 !important;
+            color: #24292f !important;
+            box-shadow: 0 0 0 1px rgba(255,255,255,.06) !important;
+        }
+        body.night .article-body :not(pre) > code {
+            background: rgba(255,255,255,.1) !important;
+            color: #cfe0ea !important;
+        }
+
+        @media (max-width: 640px) {
+            #dayNightSwitch { right: 12px; top: 62px; }
+            #dayNightSwitch .onOff,
+            #dayNightSwitch .onOff.daySwitch .sky { width: 50px; height: 18px; border-radius: 18px; }
+            #dayNightSwitch .onOff .sunMoon { height: 12px; width: 12px; top: 1px; }
+            #dayNightSwitch .onOff.daySwitch .sunMoon { left: calc(100% - 19px); }
+            /* 窄屏标题必须缩，否则会顶出屏幕 */
+            #header-fixed .hero-title { font-size: 1.9rem !important; }
+            .hero-poem .poem-text { font-size: .9rem; letter-spacing: 1.6px; }
+            .nav-brand { font-size: 1rem !important; }
+            .nav-link { font-size: .78rem !important; padding: 4px 8px !important; }
+        }
+        @media (max-width: 420px) {
+            #header-fixed .hero-title { font-size: 1.6rem !important; }
+        }
+    </style>
+
+    <!-- ===== 随机动态图片切换脚本 ===== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var currentPath = window.location.pathname.replace(/\/$/, '') || '/';
+            document.querySelectorAll('.nav-link').forEach(function(link) {
+                var linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/$/, '') || '/';
+                if (linkPath === currentPath || (linkPath === '/categories.html' && currentPath.indexOf('/category/') === 0) || (linkPath === '/tags.html' && currentPath.indexOf('/tag/') === 0) || (linkPath.indexOf('/author/') === 0 && currentPath.indexOf('/author/') === 0)) {
+                    link.classList.add('active');
+                    link.setAttribute('aria-current', 'page');
+                }
+            });
+
+            var video = document.getElementById('bg-video');
+            if (!video) return;
+
+            var imageList = [
+                '/images/blog.webp',
+                '/images/blog1.webp',
+                '/images/blog2.webp'
+            ];
+
+            var availableImages = [];
+            var checkCount = 0;
+            if (imageList.length === 0) {
+                imageList.push('/images/blog.webp');
+            }
+            imageList.forEach(function(src) {
+                var testImage = new Image();
+                testImage.src = src;
+                testImage.onload = function() {
+                    availableImages.push(src);
+                    checkCount++;
+                    if (checkCount === imageList.length) {
+                        applyRandomImage();
+                    }
+                };
+                testImage.onerror = function() {
+                    checkCount++;
+                    if (checkCount === imageList.length) {
+                        applyRandomImage();
+                    }
+                };
+            });
+
+            function applyRandomImage() {
+                if (availableImages.length === 0) {
+                    availableImages = imageList.slice(0, 1);
+                }
+                var randomIndex = Math.floor(Math.random() * availableImages.length);
+                document.getElementById('bg-video').src = availableImages[randomIndex];
+            }
+        });
+    </script>
+
+    <!-- ===== 星空 + 昼夜模式 ===== -->
+    <script>
+    (function () {
+        /* 1. 随机撒星星（只在 scene 模式下有容器） */
+        var starBox = document.getElementById('scene-stars');
+        if (starBox) {
+            for (var i = 0; i < 80; i++) {
+                var s = document.createElement('i');
+                s.style.left = (Math.random() * 100).toFixed(2) + '%';
+                s.style.top = (Math.random() * 60).toFixed(2) + '%';
+                s.style.setProperty('--dur', (2.5 + Math.random() * 4).toFixed(2) + 's');
+                s.style.setProperty('--op', (0.28 + Math.random() * 0.7).toFixed(2));
+                s.style.animationDelay = (-Math.random() * 6).toFixed(2) + 's';
+                starBox.appendChild(s);
+            }
+        }
+
+        /* 2. 背景轮转：两套图层交替淡入（渐变本身不能 transition，只能整层交叉溶解） */
+        var sceneRoot = document.getElementById('scene-root');
+        var swapLayer = document.getElementById('scene-swap');
+        var firstLayer = sceneRoot ? sceneRoot.querySelector('.scene-layer') : null;
+
+        if (sceneRoot && swapLayer && firstLayer) {
+            var SCENE_COUNT = 5;                                   // 与 CSS 里 .sc0~.sc4 对应
+            var INTERVAL = 18; // 秒，0 = 不轮转
+            var reduceMotion = window.matchMedia &&
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var current = 0;
+
+            swapLayer.innerHTML = firstLayer.innerHTML;            // 备用层复制一份山峦结构
+
+            function swapTo(idx) {
+                var next = firstLayer.classList.contains('on') ? swapLayer : firstLayer;
+                var prev = next === firstLayer ? swapLayer : firstLayer;
+                next.className = 'scene-layer sc' + idx;           // 先隐掉、换配色
+                void next.offsetWidth;                            // 强制回流，让 opacity 从 0 起算
+                next.classList.add('on');
+                prev.classList.remove('on');
+                current = idx;
+            }
+
+            /* 每次刷新随机一个起点（和参考站"刷新换一张"的手感一致） */
+            var start = Math.floor(Math.random() * SCENE_COUNT);
+            if (start !== 0) {
+                firstLayer.className = 'scene-layer sc' + start + ' on';
+            }
+            current = start;
+
+            /* 暴露给控制台，方便手动指定某套：sceneSwitch(2) */
+            window.sceneSwitch = swapTo;
+
+            if (INTERVAL > 0 && !reduceMotion) {
+                setInterval(function () {
+                    if (document.hidden) return;
+                    var n = current;
+                    while (n === current) n = Math.floor(Math.random() * SCENE_COUNT);
+                    swapTo(n);
+                }, INTERVAL * 1000);
+            }
+        }
+
+        /* 3. 图片背景轮播（HERO_STYLE = 'photos'）：两层交替淡入 */
+        (function () {
+            var root = document.getElementById('hero-photos');
+            if (!root) return;
+
+            /* 文章页只有封面这一张：数组长度为 1，下面的轮播逻辑会自动跳过 */
+            var PHOTOS = ["https://codeshy-1119.github.io/images/hero/v3/hero-01.webp","https://codeshy-1119.github.io/images/hero/v3/hero-02.webp","https://codeshy-1119.github.io/images/hero/v3/hero-03.webp","https://codeshy-1119.github.io/images/hero/v3/hero-04.webp","https://codeshy-1119.github.io/images/hero/v3/hero-05.webp","https://codeshy-1119.github.io/images/hero/v3/hero-06.webp"];
+            var SECONDS = 10;
+            var layers = root.querySelectorAll('.photo-layer');
+            var reduceMotion = window.matchMedia &&
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            var active = 0;        // 当前可见的层
+            /* 首图由上面那段脚本随机选定，这里保持一致 */
+            var START = (typeof window.__heroStart === 'number' && PHOTOS[window.__heroStart])
+                ? window.__heroStart : 0;
+            var current = PHOTOS[START];
+            var queue = [];        // 待播队列，一轮播完重新洗牌
+
+            /* 采样平均亮度 → 亮图遮罩压得重一点，暗图轻一点 */
+            function veilFor(img) {
+                try {
+                    var c = document.createElement('canvas');
+                    c.width = 32; c.height = 20;
+                    var x = c.getContext('2d');
+                    x.drawImage(img, 0, 0, 32, 20);
+                    var d = x.getImageData(0, 0, 32, 20).data, sum = 0;
+                    for (var i = 0; i < d.length; i += 4) {
+                        sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                    }
+                    var lum = sum / (d.length / 4);
+                    if (lum > 175) return .36;
+                    if (lum > 135) return .27;
+                    if (lum > 95) return .16;
+                    return .07;
+                } catch (e) {
+                    return .18;
+                }
+            }
+
+            function paint(layer, url) {
+                var img = layer.querySelector('img');
+                var pre = new Image();
+                pre.onload = function () {
+                    layer.style.setProperty('--veil', veilFor(pre));
+                    img.src = url;
+                    /* 等新层真的解码好再淡入，避免中间闪白 */
+                    layer.classList.add('on');
+                    layers[active].classList.remove('on');
+                    active = 1 - active;
+                };
+                pre.src = url;
+            }
+
+            function refill() {
+                /* 只排当前这张以外的，保证不会连着放同一张 */
+                queue = PHOTOS.filter(function (u) { return u !== current; });
+                for (var i = queue.length - 1; i > 0; i--) {
+                    var j = Math.floor(Math.random() * (i + 1));
+                    var t = queue[i]; queue[i] = queue[j]; queue[j] = t;
+                }
+            }
+
+            function tick() {
+                if (document.hidden) return;
+                if (!queue.length) refill();
+                current = queue.shift();
+                paint(layers[1 - active], current);
+                /* 通知首页：背景换图了，诗句跟着换一句 */
+                try {
+                    document.dispatchEvent(new CustomEvent('hero:photo', { detail: { url: current } }));
+                } catch (e) {}
+            }
+
+            /* 首图遮罩算一次 */
+            var firstImg = layers[0].querySelector('img');
+            if (firstImg.complete) {
+                layers[0].style.setProperty('--veil', veilFor(firstImg));
+            } else {
+                firstImg.addEventListener('load', function () {
+                    layers[0].style.setProperty('--veil', veilFor(firstImg));
+                });
+            }
+
+            if (reduceMotion || PHOTOS.length < 2) return;
+
+            /* 从随机的首图之后开始洗牌轮转（首图已由上面的脚本选定） */
+            refill();
+
+            /* 空闲时把其余的图预热，切的时候不卡 */
+            var idle = window.requestIdleCallback || function (fn) { setTimeout(fn, 1200); };
+            idle(function () {
+                for (var i = 0; i < PHOTOS.length; i++) {
+                    if (PHOTOS[i] !== current) new Image().src = PHOTOS[i];
+                }
+            });
+
+            setInterval(tick, SECONDS * 1000);
+        })();
+
+        /* 4. 昼夜模式：手动切过就记住；没切过就跟随系统 */
+        var KEY = 'caihua_isNight';
+        var sw = document.querySelector('#dayNightSwitch .onOff');
+        if (!sw) return;
+
+        /* persist=false 用于"推断出来的默认值"：不写 localStorage，
+           否则第一次按系统深浅色渲染就被固化成手动选择，以后再也跟不上系统了 */
+        function apply(night, persist) {
+            sw.classList.toggle('daySwitch', !night);        // 白天 = 有 daySwitch
+            document.body.classList.toggle('night', night);
+            /* 滚动条挂在 <html> 上，class 要同步一份到 html 才能换色 */
+            document.documentElement.classList.toggle('night', night);
+            /* 手机浏览器地址栏跟着变色 */
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', night ? '#0b1118' : '#2563eb');
+            if (persist) {
+                try { localStorage.setItem(KEY, night ? '1' : '0'); } catch (e) {}
+            }
+        }
+
+        var saved = null;
+        try { saved = localStorage.getItem(KEY); } catch (e) {}
+        var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        apply(saved === null ? !!(mq && mq.matches) : saved === '1', false);
+
+        sw.addEventListener('click', function () {
+            apply(sw.classList.contains('daySwitch'), true);  // 现在是白天 → 切夜间
+        });
+
+        /* 用户没手动选过时，系统切换深浅色要实时跟上 */
+        if (mq) {
+            var onSystemChange = function (e) {
+                var s = null;
+                try { s = localStorage.getItem(KEY); } catch (err) {}
+                if (s === null) apply(e.matches, false);
+            };
+            if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
+            else if (mq.addListener) mq.addListener(onSystemChange);
+        }
+    })();
+    </script>
+
+</body>
+</html>
