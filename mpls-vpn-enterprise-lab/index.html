@@ -32,32 +32,10 @@
     <div id="global-hero" data-style="photos">
         <div id="hero-photos">
           <div class="photo-layer on">
-            <img alt="" decoding="async" fetchpriority="high">
-            <span class="veil"></span>
-          </div>
-          <div class="photo-layer" aria-hidden="true">
-            <img alt="" decoding="async">
+            <img src="https://codeshy-1119.github.io/posts/mpls-vpn-enterprise-lab/封面.png" alt="" decoding="async" fetchpriority="high">
             <span class="veil"></span>
           </div>
         </div>
-        <script>
-          /* 首图在这里就地随机选一张：紧跟在元素后面执行，
-             图片能马上开始下载，不会因为等到底部脚本才请求而闪空。
-             用 sessionStorage 记住上一次的选择，连点几个页面不会出现同一张。 */
-          (function () {
-            var LIST = ["https://codeshy-1119.github.io/images/hero/v3/hero-01.webp","https://codeshy-1119.github.io/images/hero/v3/hero-02.webp","https://codeshy-1119.github.io/images/hero/v3/hero-03.webp","https://codeshy-1119.github.io/images/hero/v3/hero-04.webp","https://codeshy-1119.github.io/images/hero/v3/hero-05.webp","https://codeshy-1119.github.io/images/hero/v3/hero-06.webp"];
-            var K = 'caihua_heroIdx', last = -1, pick = 0, i = 0;
-            try { last = parseInt(sessionStorage.getItem(K), 10); } catch (e) {}
-            for (i = 0; i < 12; i++) {
-              pick = Math.floor(Math.random() * LIST.length);
-              if (LIST.length < 2 || pick !== last) break;
-            }
-            try { sessionStorage.setItem(K, pick); } catch (e) {}
-            window.__heroStart = pick;
-            var img = document.querySelector('#hero-photos .photo-layer img');
-            if (img && LIST[pick]) img.src = LIST[pick];
-          })();
-        </script>
     </div>
 
     <!-- ===== 昼夜切换开关（纯 CSS 画的太阳/月亮） ===== -->
@@ -3419,7 +3397,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!root) return;
 
             /* 文章页只有封面这一张：数组长度为 1，下面的轮播逻辑会自动跳过 */
-            var PHOTOS = ["https://codeshy-1119.github.io/images/hero/v3/hero-01.webp","https://codeshy-1119.github.io/images/hero/v3/hero-02.webp","https://codeshy-1119.github.io/images/hero/v3/hero-03.webp","https://codeshy-1119.github.io/images/hero/v3/hero-04.webp","https://codeshy-1119.github.io/images/hero/v3/hero-05.webp","https://codeshy-1119.github.io/images/hero/v3/hero-06.webp"];
+            var PHOTOS = ["https://codeshy-1119.github.io/posts/mpls-vpn-enterprise-lab/封面.png"];
             var SECONDS = 10;
             var layers = root.querySelectorAll('.photo-layer');
             var reduceMotion = window.matchMedia &&
